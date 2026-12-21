@@ -1,0 +1,49 @@
+id: sip.register_headers
+version: 1
+category: sip
+display_name: SIP 注册消息头一致性（REGISTER→401/407→鉴权→200）
+applicability:
+  modules: [辅助功能]
+  interface_pairs: [[IP用户(SIP), SIP中继]]
+slots:
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+  - {name: expect_status, kind: enum, values: ["200"], required: false, default: "200"}
+steps:
+  - name: run_register
+    action: sipp
+    description: "SIPp 注册头域一致性：${slots.local.account} → ${slots.peer.ip}:${slots.peer.port}"
+    params:
+      scenario_id: sip_register_headers
+      scenario_file: sipp/register_auth_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.local.account}"
+        auth_username: "${slots.local.account}"
+        auth_password: "${slots.local.password}"
+assertions:
+  - id: register_sequence
+    type: sip_signal
+    require_sequence: [REGISTER, "200"]
+    require:
+      final_status: "${slots.expect_status}"
+      header_checks:
+        - {direction: sent, method: REGISTER, header: "Via", present: true}
+        - {direction: sent, method: REGISTER, header: "From", present: true}
+        - {direction: sent, method: REGISTER, header: "To", present: true}
+        - {direction: sent, method: REGISTER, header: "Call-ID", present: true}
+        - {direction: sent, method: REGISTER, header: "CSeq", contains: REGISTER}
+        - {direction: sent, method: REGISTER, header: "Contact", present: true}
+        - {direction: sent, method: REGISTER, header: "Max-Forwards", equals: "70"}
+        - {direction: sent, method: REGISTER, header: "Expires", present: true}
+        - {direction: sent, method: REGISTER, header: "Content-Length", present: true}
+        - {direction: sent, method: REGISTER, header: [Authorization, Proxy-Authorization], present: true}
+        - {direction: received, status_code: "200", header: "CSeq", contains: REGISTER}
+evidence:
+  required: [register_sequence]

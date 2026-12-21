@@ -1,0 +1,56 @@
+# Promtail 配置：把 JSONL span 与应用日志推送到本机 Loki (3100)。
+# 宿主机/systemd 部署时路径为容器内挂载的 /opt/AutoTestForIPPBX/data/logs；
+# 如使用 docker-compose，请把 ./data/logs 挂载到相同路径并让 promtail 能读取。
+server:
+  http_listen_address: 127.0.0.1
+  http_listen_port: 9080
+  grpc_listen_address: 127.0.0.1
+  grpc_listen_port: 0
+  log_level: warn
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://127.0.0.1:3100/loki/api/v1/push
+
+scrape_configs:
+  # OTel 风格 JSONL span（默认 tracing 路径 data/logs/traces.jsonl）
+  - job_name: ippbx-traces
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: ippbx
+          service: ippbx-api
+          log_type: trace
+          __path__: /opt/AutoTestForIPPBX/data/logs/traces.jsonl
+    pipeline_stages:
+      # 仅解析 traces.jsonl（Span.to_record 输出的一行一个 JSON 对象）。
+      # drop_malformed=false：残缺/非 JSON 行（如写入中断的半个行）不会被丢弃，
+      # 原样转发且不附加 span_* 标签，避免日志丢失。
+      - json:
+          expressions:
+            span_name: name
+            span_status: status
+            duration_ms: duration_ms
+            trace_id: trace_id
+            span_id: span_id
+            error_message: error_message
+          drop_malformed: false
+      # 只把有界的枚举字段提升为 Loki 标签（当前 span name 仅 test_case/test_suite，
+      # status 仅 ok/error）。trace_id/span_id/error_message/attributes 基数无界或
+      # 可能含敏感/自由文本，不建标签，保留在原始日志行中按需 `| json` 查询。
+      - labels:
+          span_name:
+          span_status:
+  # 应用运行日志 data/logs/app.log（含轮转文件 app.log.1 ...）
+  - job_name: ippbx-app-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: ippbx
+          service: ippbx-api
+          log_type: app
+          __path__: /opt/AutoTestForIPPBX/data/logs/app.log*

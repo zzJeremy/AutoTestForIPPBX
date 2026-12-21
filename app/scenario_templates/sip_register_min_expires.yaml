@@ -1,0 +1,41 @@
+id: sip.register_min_expires
+version: 1
+category: sip
+display_name: SIP 注册 Expires 下限协商（Expires=1→423/200）
+applicability:
+  modules: [辅助功能]
+  interface_pairs: [[IP用户(SIP), SIP中继]]
+slots:
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_min_expires
+    action: sipp
+    description: "SIPp 注册 Expires 下限边界：${slots.local.account} → ${slots.peer.ip}:${slots.peer.port}"
+    params:
+      scenario_id: sip_register_min_expires
+      scenario_file: sipp/register_min_expires_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.local.account}"
+        auth_username: "${slots.local.account}"
+        auth_password: "${slots.local.password}"
+assertions:
+  - id: min_expires_handled
+    type: sip_signal
+    require_sequence: [REGISTER, "200"]
+    require:
+      response: ["423", "200"]
+      final_status: "200"
+      response_absent: ["500", "503"]
+      header_checks:
+        - {direction: sent, method: REGISTER, header: "Expires", equals: "1", present: true}
+        - {direction: sent, method: REGISTER, header: "CSeq", contains: REGISTER}
+evidence:
+  required: [min_expires_handled]

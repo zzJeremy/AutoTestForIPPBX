@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autotest.ippbx/schemas/case-plan.schema.json",
+  "title": "IPPBX Case Plan",
+  "description": "AI 拆分产物：只允许选择场景模板并填充槽位，禁止输出执行步骤。",
+  "type": "object",
+  "required": ["case_id", "case_kind", "slots", "coverage", "confidence"],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": { "type": "string", "minLength": 1 },
+    "case_kind": {
+      "enum": ["functional", "capacity", "manual"],
+      "description": "functional=可套功能模板；capacity=容量/压力验收；manual=无法自动化"
+    },
+    "scenario_id": { "type": "string", "description": "必须来自 templates.json" },
+    "scenario_version": { "type": "integer", "minimum": 1 },
+    "matrix": {
+      "type": "object",
+      "description": "可选：固定场景矩阵坐标；用于覆盖统计与拆分，不替代 scenario_id",
+      "additionalProperties": false,
+      "properties": {
+        "path_id": { "type": "string" },
+        "flow_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "signaling_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "routing_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }
+    },
+    "slots": {
+      "type": "object",
+      "description": "槽位值。actor 类型槽位形如 {number, account} 或 {number, fxs_port}"
+    },
+    "assertions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string" },
+          "type": {
+            "enum": ["sip_signal", "cdr", "rtp", "phone_status", "web", "ssh", "alarm", "device_config", "capacity"]
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "description": "原句归属：每句 test_steps 必须在此或 uncovered 中出现",
+      "items": {
+        "type": "object",
+        "required": ["sentence", "covered_by"],
+        "additionalProperties": false,
+        "properties": {
+          "sentence": { "type": "string" },
+          "covered_by": { "type": "string", "description": "step:<name> / assertion:<id> / manual:<说明>" }
+        }
+      }
+    },
+    "uncovered": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "明确声明不自动化的句子"
+    },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "needs_review": { "type": "boolean" }
+  }
+}

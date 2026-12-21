@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "generated_from": "app/scenario_templates/*.yaml",
+  "templates": [
+    {
+      "id": "call.ip_to_ip",
+      "version": 1,
+      "category": "call",
+      "display_name": "IP-IP 基本呼叫（同局）",
+      "applicability": {
+        "modules": [
+          "基本呼叫"
+        ],
+        "interface_pairs": [
+          [
+            "IP用户(SIP)",
+            "IP用户(SIP)"
+          ]
+        ],
+        "protocols": [
+          "SIP"
+        ],
+        "exclude_case_types": [
+          "性能测试",
+          "可靠性测试"
+        ],
+        "forbid_keywords": [
+          "并发",
+          "呼损",
+          "BHSA",
+          "BHCA",
+          "次/秒",
+          "压力",
+          "吞吐"
+        ]
+      },
+      "slots": [
+        {
+          "name": "caller",
+          "kind": "actor",
+          "required": true
+        },
+        {
+          "name": "callee",
+          "kind": "actor",
+          "required": true
+        },
+        {
+          "name": "talk_duration",
+          "kind": "duration",
+          "required": false,
+          "default": 5,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "id": "sup.call_forward",
+      "version": 1,
+      "category": "supplementary",
+      "display_name": "呼叫前转（登记 → 触发 → 撤销）",
+      "applicability": {
+        "modules": [
+          "补充业务"
+        ],
+        "interface_pairs": [
+          [
+            "IP用户(SIP)",
+            "IP用户(SIP)"
+          ],
+          [
+            "FXS模拟用户",
+            "IP用户(SIP)"
+          ]
+        ],
+        "exclude_case_types": [
+          "性能测试",
+          "可靠性测试"
+        ]
+      },
+      "slots": [
+        {
+          "name": "a",
+          "kind": "actor",
+          "required": true
+        },
+        {
+          "name": "b",
+          "kind": "actor",
+          "required": true
+        },
+        {
+          "name": "c",
+          "kind": "actor",
+          "required": true
+        },
+        {
+          "name": "forward_type",
+          "kind": "enum",
+          "values": [
+            "unconditional",
+            "busy",
+            "no_answer"
+          ],
+          "required": true
+        },
+        {
+          "name": "register_code",
+          "kind": "literal",
+          "required": true
+        },
+        {
+          "name": "cancel_code",
+          "kind": "literal",
+          "required": true
+        },
+        {
+          "name": "no_answer_timeout",
+          "kind": "duration",
+          "required": false,
+          "default": 30,
+          "unit": "s"
+        },
+        {
+          "name": "skip_cancel",
+          "kind": "bool",
+          "required": false,
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "trunk.sip_outbound",
+      "version": 1,
+      "category": "trunk",
+      "display_name": "SIP 中继出局（含号码变换校验）",
+      "applicability": {
+        "modules": [
+          "中继对接",
+          "路由呼叫"
+        ],
+        "interface_pairs": [
+          [
+            "IP用户(SIP)",
+            "SIP中继"
+          ],
+          [
+            "FXS模拟用户",
+            "SIP中继"
+          ]
+        ],
+        "exclude_case_types": [
+          "性能测试",
+          "可靠性测试"
+        ]
+      },
+      "slots": [
+        {
+          "name": "caller",
+          "kind": "actor",
+          "required": true
+        },
+        {
+          "name": "dialed_number",
+          "kind": "literal",
+          "required": true
+        },
+        {
+          "name": "trunk_id",
+          "kind": "literal",
+          "required": true
+        },
+        {
+          "name": "transformed_number",
+          "kind": "literal",
+          "required": false
+        },
+        {
+          "name": "talk_duration",
+          "kind": "duration",
+          "required": false,
+          "default": 3,
+          "unit": "s"
+        }
+      ]
+    }
+  ]
+}

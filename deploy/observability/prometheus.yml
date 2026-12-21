@@ -1,0 +1,23 @@
+# Prometheus 抓取配置：采集 IPPBX 自动化测试平台 API 的 /metrics。
+# 使用方法见 deploy/observability/README.md；如部署在 compose 网络内，
+# 可将 targets 改为 api:8003（同一 docker 网络）或宿主机 IP:8003。
+global:
+  scrape_interval: 15s
+  scrape_timeout: 5s
+  evaluation_interval: 15s
+  external_labels:
+    env: local
+    project: ippbx-test
+
+scrape_configs:
+  - job_name: ippbx-api
+    scheme: http
+    metrics_path: /metrics
+    scrape_interval: 15s
+    scrape_timeout: 5s
+    static_configs:
+      - targets:
+          - 127.0.0.1:8003
+        labels:
+          service: ippbx-api
+          component: api

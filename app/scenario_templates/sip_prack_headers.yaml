@@ -1,0 +1,46 @@
+id: sip.prack_headers
+version: 1
+category: sip
+display_name: SIP 183/PRACK 头域一致性（Require/RSeq/RAck）
+applicability:
+  modules: [基本呼叫, 辅助功能]
+  interface_pairs: [[IP用户(SIP), IP用户(SIP)], [IP用户(SIP), SIP中继]]
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_prack_headers
+    action: sipp
+    description: "SIPp PRACK 头域一致性：${slots.caller.number} → ${slots.callee.number}"
+    params:
+      scenario_id: sip_prack_headers
+      scenario_file: sipp/uac_prack_full_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.caller.number}"
+        field1: "${slots.callee.number}"
+assertions:
+  - id: prack_conformance
+    type: sip_signal
+    require_sequence: [INVITE, "183", PRACK, "200", "200", ACK, BYE, "200"]
+    require:
+      final_status: "200"
+      response_absent: ["500", "503"]
+      header_checks:
+        - {direction: sent, method: INVITE, header: "Supported", contains: 100rel}
+        - {direction: sent, method: INVITE, header: "Supported", contains: timer}
+        - {direction: received, status_code: "183", header: "RSeq", present: true}
+        - {direction: received, status_code: "183", header: [Require, "Require"], contains: 100rel}
+        - {direction: sent, method: PRACK, header: "RAck", present: true}
+        - {direction: sent, method: PRACK, header: "CSeq", contains: PRACK}
+        - {direction: received, status_code: "200", header: "CSeq", contains: PRACK}
+evidence:
+  required: [prack_conformance]

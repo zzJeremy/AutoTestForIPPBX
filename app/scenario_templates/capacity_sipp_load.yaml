@@ -1,0 +1,32 @@
+id: capacity.sipp_load
+version: 1
+category: capacity
+display_name: SIPp 容量负载（PBX 注册中继链路）
+applicability:
+  modules: [辅助功能]
+slots:
+  - {name: codec, kind: enum, values: [g711a, g711u, g722, g729, g723, amr, amrwb], required: true, default: g711a}
+  - {name: ncalls, kind: int, required: true, default: 100}
+  - {name: concurrency, kind: int, required: true, default: 50}
+  - {name: rate, kind: int, required: true, default: 10}
+  - {name: talk_seconds, kind: int, required: false, default: 10}
+steps:
+  - name: sipp_capacity_load
+    action: capacity_load
+    description: "${slots.codec} 容量负载：${slots.ncalls} 呼 / 并发 ${slots.concurrency} / 速率 ${slots.rate}/s / 通话 ${slots.talk_seconds}s"
+    params:
+      codec: "${slots.codec}"
+      ncalls: "${slots.ncalls}"
+      concurrency: "${slots.concurrency}"
+      rate: "${slots.rate}"
+      talk_seconds: "${slots.talk_seconds}"
+assertions:
+  - id: load_completed
+    type: capacity
+    require:
+      min_completed: "${slots.ncalls}"
+      max_failed: 0
+      min_success_rate: 1.0
+      verdict: PASS
+evidence:
+  required: [load_completed]

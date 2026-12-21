@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE scenario SYSTEM "sipp.dtd">
+<!--
+================================================================================
+ 文件名   : register.xml
+ 角色     : UAC 注册侧（向注册服务器发起 REGISTER）
+ 行为     : 发 REGISTER，收到 401 后用 [authentication] 重发带凭据的 REGISTER，收 200 OK
+ 用途     : 批量注册账号到注册服务器 198.51.100.1:5060（账号 7634001-7634999，密码默认 ExampleSipPass01）
+ 适用版本 : SIPp 3.7.5
+ 注意     : 注释内禁止连续两个连字符，禁止原始尖括号
+            CSV 的 field0=账号，field1=整段鉴权串 [authentication username=账号 password=1234]
+            （格式对齐 /root/sipp/csvGen.sh）；REG_AUTH 阶段用 [field1] 直接生成 Authorization 头
+================================================================================
+-->
+<scenario name="register">
+
+  <!-- ==========================================================================
+       STEP 1 : 首次 REGISTER（不带鉴权头）
+       start_txn="reg" 让后续响应精确归属。
+       Expires: 0 申请一小时注册有效期。
+       ========================================================================== -->
+  <send retrans="500" start_txn="reg">
+    <![CDATA[
+      REGISTER sip:[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];rport;branch=[branch]
+      Max-Forwards: 70
+      From: <sip:[field0]@[remote_ip]:[remote_port]>;tag=[pid]SIPpTagReg[call_number]
+      To: <sip:[field0]@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: [cseq] REGISTER
+      Contact: <sip:[field0]@[local_ip]:[local_port];transport=[transport]>
+      Expires: 0
+      User-Agent: SIPp-UAC
+      Content-Length: [len]
+
+    ]]>
+  </send>
+
+  <!-- ==========================================================================
+       重要：SIPp 只会从当前索引向后扫描【连续的 optional】消息，
+       一旦遇到强制 recv 就停止。因此所有 optional 分支必须写在强制 recv 之前，
+       写在后面的 optional 永远匹配不到，对应响应会被判 unexpected message 而 abort。
+       ========================================================================== -->
+  <recv response="100" optional="true" response_txn="reg"/>
+  <!-- 401/407 挑战：auth="true" 捕获 challenge，next 跳去重发带凭据的 REGISTER -->
+  <recv response="401" optional="true" auth="true" response_txn="reg" next="REG_AUTH"/>
+  <recv response="407" optional="true" auth="true" response_txn="reg" next="REG_AUTH"/>
+  <!-- 首轮就被拒：不做鉴权重试，直接走失败收尾，避免被记成 unexpected -->
+  <recv response="403" optional="true" response_txn="reg" next="REG_FAIL"/>
+  <recv response="404" optional="true" response_txn="reg" next="REG_FAIL"/>
+  <recv response="503" optional="true" response_txn="reg" next="REG_FAIL"/>
+  <!-- 若服务器不挑战（已信任），直接 200 视为注册成功 -->
+  <recv response="200" rtd="true" response_txn="reg" timeout="32000" ontimeout="REG_FAIL"/>
+
+  <!-- 成功路径：直接 200 到达，跳收尾 -->
+  <label id="REG_DONE"/>
+  <nop next="CLEANUP"/>
+
+  <!-- ==========================================================================
+       STEP 2 : 鉴权重试
+       [field1] 即 CSV 的整段鉴权串（[authentication username=账号 password=密码]），
+       由 gen_csv.sh 生成（格式对齐 /root/sipp/csvGen.sh）；SIPp 据此生成 Authorization 头。
+       CSeq 经 [cseq] 自动加一。
+       ========================================================================== -->
+  <label id="REG_AUTH"/>
+  <send retrans="500" start_txn="reg2">
+    <![CDATA[
+      REGISTER sip:[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];rport;branch=[branch]
+      Max-Forwards: 70
+      From: <sip:[field0]@[remote_ip]:[remote_port]>;tag=[pid]SIPpTagReg[call_number]
+      To: <sip:[field0]@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: [cseq] REGISTER
+      Contact: <sip:[field0]@[local_ip]:[local_port];transport=[transport]>
+      Expires: 0
+      [field1]
+      User-Agent: SIPp-UAC
+      Content-Length: [len]
+
+    ]]>
+  </send>
+
+  <recv response="100" optional="true" response_txn="reg2"/>
+  <!-- 失败类响应全部写在强制 recv 之前，理由同 STEP 1 的说明 -->
+  <!-- 403 账号/密码错误或服务拒绝；401/407 二次挑战说明凭据不被接受，不再重试防死循环 -->
+  <recv response="403" optional="true" response_txn="reg2" next="REG_FAIL"/>
+  <recv response="401" optional="true" response_txn="reg2" next="REG_FAIL"/>
+  <recv response="407" optional="true" response_txn="reg2" next="REG_FAIL"/>
+  <recv response="404" optional="true" response_txn="reg2" next="REG_FAIL"/>
+  <recv response="503" optional="true" response_txn="reg2" next="REG_FAIL"/>
+  <recv response="200" rtd="true" response_txn="reg2" timeout="32000" ontimeout="REG_FAIL" next="CLEANUP"/>
+
+  <label id="REG_FAIL"/>
+  <nop next="CLEANUP"/>
+
+  <label id="CLEANUP"/>
+  <timewait milliseconds="2000"/>
+
+</scenario>

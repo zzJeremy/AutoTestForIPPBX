@@ -1,0 +1,41 @@
+id: sip.invite_not_found
+version: 1
+category: sip
+display_name: SIP 空号/未分配号码 404 负向分支
+applicability:
+  modules: [基本呼叫, 辅助功能]
+  interface_pairs: [[IP用户(SIP), IP用户(SIP)], [IP用户(SIP), SIP中继]]
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_reject_404
+    action: sipp
+    description: "SIPp 空号 404 负向：${slots.caller.number} → ${slots.callee.number}"
+    params:
+      scenario_id: sip_invite_not_found
+      scenario_file: sipp/uac_reject_404_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.caller.number}"
+        field1: "${slots.callee.number}"
+assertions:
+  - id: not_found_branch
+    type: sip_signal
+    require_sequence: [INVITE, "404", ACK]
+    require:
+      final_status: "404"
+      response_absent: ["200"]
+      header_checks:
+        - {direction: received, status_code: "404", header: "CSeq", contains: INVITE}
+        - {direction: sent, method: ACK, header: "CSeq", contains: ACK}
+evidence:
+  required: [not_found_branch]

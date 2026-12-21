@@ -1,0 +1,33 @@
+id: sip.call_cancel
+version: 1
+category: sip
+display_name: SIP CANCEL（183 后取消 → 487）
+applicability:
+  modules: [辅助功能]
+  interface_pairs: [[IP用户(SIP), SIP中继], [IP用户(SIP), IP用户(SIP)]]
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_cancel
+    action: sipp
+    description: "SIPp 呼叫后 CANCEL：${slots.caller.number} → ${slots.callee.number}"
+    params:
+      scenario_id: sip_call_cancel
+      scenario_file: sipp/uac_cancel_after183.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.caller.number}"
+        field1: "${slots.callee.number}"
+assertions:
+  - {id: cancel_487, type: sip_signal, require_sequence: [INVITE, "183", CANCEL, "200", "487", ACK]}
+evidence:
+  required: [cancel_487]

@@ -1,0 +1,19 @@
+# 覆盖率配置（M17）
+[run]
+source = app
+branch = true
+
+[report]
+skip_empty = true
+show_missing = true
+# 全局门槛：首次 CI 运行后，把 TOTAL 行的百分比（向下取整）填到这里。只升不降。
+# 本计划重构过的模块另有 90% 门槛，见 scripts/ci/backend-checks.sh。
+fail_under = 53
+exclude_lines =
+    pragma: no cover
+    if TYPE_CHECKING:
+    raise NotImplementedError
+    if __name__ == .__main__.:
+
+[xml]
+output = coverage.xml

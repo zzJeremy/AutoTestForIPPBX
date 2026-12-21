@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autotestforippbx.local/loop/receipt.schema.json",
+  "title": "Loop receipt（loopctl → /opt/loop/outbox/receipts/<LOOP-NNN>.json；只读视图）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "loop_id", "source", "title", "severity", "status", "updated_at"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "loop_id": {"type": "string", "pattern": "^LOOP-\\d{3,}$"},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["round_id", "local_id"],
+      "properties": {
+        "round_id": {"type": "string", "pattern": "^L\\d{8}-\\d{2}$"},
+        "local_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{2,31}$"}
+      }
+    },
+    "title": {"type": "string", "minLength": 1, "maxLength": 200},
+    "severity": {"enum": ["blocker", "major", "minor", "trivial"]},
+    "status": {
+      "enum": [
+        "queued",
+        "in_progress",
+        "blocked",
+        "rejected",
+        "duplicate",
+        "fixed_pending_retest",
+        "reopened",
+        "closed",
+        "not_a_bug",
+        "env_issue",
+        "test_issue",
+        "needs_human"
+      ]
+    },
+    "disposition": {"type": "string", "maxLength": 40},
+    "run_id": {"type": "string", "maxLength": 80},
+    "fix_commit": {"type": "string", "maxLength": 40},
+    "release_git": {"type": "string", "maxLength": 40},
+    "deployed_at": {"type": "string", "maxLength": 40},
+    "gates": {"type": "object"},
+    "verified_specs": {"type": "array", "maxItems": 30, "items": {"type": "string", "maxLength": 300}},
+    "message": {"type": "string", "maxLength": 2000},
+    "evidence_refs": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 300}},
+    "blocked_reason": {"type": "string", "maxLength": 500},
+    "reject_reason": {"type": "string", "maxLength": 500},
+    "updated_at": {"type": "string", "minLength": 10, "maxLength": 40}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "blocked"}}, "required": ["status"]},
+      "then": {"required": ["blocked_reason"]}
+    },
+    {
+      "if": {"properties": {"status": {"const": "rejected"}}, "required": ["status"]},
+      "then": {"required": ["reject_reason"]}
+    },
+    {
+      "if": {"properties": {"status": {"const": "fixed_pending_retest"}}, "required": ["status"]},
+      "then": {"required": ["fix_commit", "release_git"]}
+    }
+  ]
+}

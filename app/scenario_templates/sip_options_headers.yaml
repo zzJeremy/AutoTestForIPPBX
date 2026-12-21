@@ -1,0 +1,44 @@
+id: sip.options_headers
+version: 1
+category: sip
+display_name: SIP OPTIONS 消息头与 200 响应一致性
+applicability:
+  modules: [辅助功能]
+  interface_pairs: [[IP用户(SIP), SIP中继]]
+slots:
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_options_headers
+    action: sipp
+    description: "SIPp OPTIONS 头域一致性：${slots.peer.ip}:${slots.peer.port}"
+    params:
+      scenario_id: sip_options_headers
+      scenario_file: sipp/uac_options.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 30
+      parameters:
+        field0: "${slots.local.account}"
+assertions:
+  - id: options_conformance
+    type: sip_signal
+    require_sequence: [OPTIONS, "200"]
+    require:
+      final_status: "200"
+      response_absent: ["405", "501", "503"]
+      header_checks:
+        - {direction: sent, method: OPTIONS, header: "Via", present: true}
+        - {direction: sent, method: OPTIONS, header: "From", present: true}
+        - {direction: sent, method: OPTIONS, header: "To", present: true}
+        - {direction: sent, method: OPTIONS, header: "Call-ID", present: true}
+        - {direction: sent, method: OPTIONS, header: "CSeq", contains: OPTIONS}
+        - {direction: sent, method: OPTIONS, header: "Contact", present: true}
+        - {direction: sent, method: OPTIONS, header: "Max-Forwards", equals: "70"}
+        - {direction: received, status_code: "200", header: "CSeq", contains: OPTIONS}
+evidence:
+  required: [options_conformance]

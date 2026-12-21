@@ -1,0 +1,2116 @@
+# IPPBX 自动化测试平台 — 架构设计文档 v2.0
+
+## Linux服务器 + Web网管架构
+
+```
+══════════════════════════════════════════════════════════════════
+  版本:  v2.0 (架构重构)
+  变更:  迁移至Linux服务器, 新增Web网管层
+  日期:  2026-06-24
+══════════════════════════════════════════════════════════════════
+```
+
+---
+
+## 目录
+
+```
+ 1. 架构变更总览
+ 2. 总体架构
+ 3. Linux服务器层
+ 4. Web网管平台
+ 5. SIP终端引擎 (Linux PJSIP)
+ 6. Web自动化层 (Playwright Headless)
+ 7. 测试引擎与调度
+ 8. 数据层
+ 9. API层
+10. E1/SIP中继测试 (保留)
+11. 信令跟踪集成 (保留)
+12. 部署架构
+13. 实施路线图
+```
+
+---
+
+## 1. 架构变更总览
+
+### 1.1 变更对比
+
+```
+v1.0 架构 (原方案)
+═══════════════════════════════════════════════════════════════
+  测试人员 ──► CLI/IDE ──► pytest ──► PJSIP + Playwright ──► IPPBX
+                                │
+                          本地运行, 命令行驱动
+                          单机单用户
+                          报告: pytest-html静态文件
+
+v2.0 架构 (新方案)
+═══════════════════════════════════════════════════════════════
+  测试人员 ──► 浏览器 ──► Web网管 ──► Linux服务器 ──► PJSIP + Playwright ──► IPPBX
+                                │
+                          服务端常驻, Web驱动
+                          多用户并发
+                          报告: Web实时看板 + 历史趋势
+```
+
+### 1.2 变更驱动因素
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  驱动因素                    影响                             │
+├──────────────────────────────────────────────────────────────┤
+│  PJSIP Linux原生优先    →  服务器端运行, 编译/调优更方便       │
+│  多人协作需求           →  Web网管多用户并发访问              │
+│  产线集成               →  Web API供产线MES系统调用           │
+│  远程执行               →  测试设备在实验室, 人员在办公室      │
+│  历史数据管理           →  数据库存储, Web可视化              │
+│  权限管理               →  不同角色看不同内容                 │
+└──────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 2. 总体架构
+
+### 2.1 架构全景图
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              用户层                                         │
+│                                                                             │
+│    ┌──────────────┐   ┌──────────────┐   ┌──────────────┐                  │
+│    │ 测试工程师    │   │ 产线操作员    │   │ 管理员       │                  │
+│    │ 浏览器       │   │ 浏览器       │   │ 浏览器       │                  │
+│    └──────┬───────┘   └──────┬───────┘   └──────┬───────┘                  │
+│           │                  │                   │                          │
+│           └──────────────────┼───────────────────┘                          │
+│                              │ HTTP/HTTPS/WSS                               │
+│                              ▼                                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                          Linux 测试服务器                                    │
+│                                                                             │
+│  ┌───────────────────────────────────────────────────────────────────────┐  │
+│  │                        Web网管平台 (Nginx + Vue)                       │  │
+│  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐   │  │
+│  │  │ 仪表盘    │ │ 用例管理  │ │ 执行监控  │ │ 报告中心  │ │ 系统管理  │   │  │
+│  │  │Dashboard │ │ TestCase │ │ Monitor  │ │ Reports  │ │ Settings │   │  │
+│  │  └──────────┘ └──────────┘ └──────────┘ └──────────┘ └──────────┘   │  │
+│  └──────────────────────────────┬────────────────────────────────────────┘  │
+│                                 │                                           │
+│  ┌──────────────────────────────▼────────────────────────────────────────┐  │
+│  │                        API服务层 (FastAPI)                             │  │
+│  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐   │  │
+│  │  │ 测试API  │ │ 用例API  │ │ 设备API  │ │ 报告API  │ │ 系统API  │   │  │
+│  │  │/api/test │ │/api/case │ │/api/dev  │ │/api/rpt  │ │/api/sys  │   │  │
+│  │  └──────────┘ └──────────┘ └──────────┘ └──────────┘ └──────────┘   │  │
+│  │                                                                       │  │
+│  │  ┌────────────────────────────────────────────────────────────────┐   │  │
+│  │  │                 WebSocket 服务 (实时状态推送)                    │   │  │
+│  │  │  /ws/execution  — 测试执行实时状态                              │   │  │
+│  │  │  /ws/sip-events — SIP事件实时推送                              │   │  │
+│  │  │  /ws/signaling  — 信令跟踪实时数据                              │   │  │
+│  │  └────────────────────────────────────────────────────────────────┘   │  │
+│  └──────────────────────────────┬────────────────────────────────────────┘  │
+│                                 │                                           │
+│  ┌──────────────────────────────▼────────────────────────────────────────┐  │
+│  │                        测试引擎层                                      │  │
+│  │  ┌───────────────┐  ┌───────────────┐  ┌───────────────┐             │  │
+│  │  │  测试调度器    │  │  执行器池      │  │  结果收集器    │             │  │
+│  │  │  Scheduler    │  │  ExecutorPool │  │  ResultCollect│             │  │
+│  │  └───────┬───────┘  └───────┬───────┘  └───────┬───────┘             │  │
+│  │          │                  │                   │                     │  │
+│  │  ┌───────▼──────────────────▼───────────────────▼───────┐            │  │
+│  │  │                  能力插件注册表 (14个)                     │            │  │
+│  │  │  SipTerminal | WebPage | SignalingTrace | E1Trunk        │            │  │
+│  │  │  SipTrunk | MediaQuality | Fax | Video                   │            │  │
+│  │  │  AaIvr | Alarm | Fxo | DtmfFeature | LoadTest            │            │  │
+│  │  └───────────────────────┬───────────────────────────────┘            │  │
+│  └──────────────────────────┼────────────────────────────────────────────┘  │
+│                             │                                               │
+│  ┌──────────────────────────▼────────────────────────────────────────────┐  │
+│  │                        协议与驱动层                                    │  │
+│  │                                                                       │  │
+│  │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────────┐   │  │
+│  │  │ PJSIP 引擎      │  │ Playwright      │  │ REST Client         │   │  │
+│  │  │ (C库+Python绑定) │  │ (Chromium Headl)│  │ (httpx)             │   │  │
+│  │  │                 │  │                 │  │                     │   │  │
+│  │  │ ● 注册/注销     | ● 视频呼叫       │  │ ● IPPBX Web自动化│  │ ● IPPBX REST API   │   │  │
+│  │  │ ● 呼叫控制      | ● T.38传真       │  │ ● 信令跟踪页面   │  │ ● 设备状态查询      │   │  │
+│  │  │ ● DTMF          | ● DTMF功能码     │  │ ● 配置管理      │  │ ● 配置下发          │   │  │
+│  │  │ ● RTP收发       | ● 大话务量压测   │  │ ● 状态监控      │  │ ● 告警查询          │   │  │
+│  │  │ ● SRTP          | ● IVR/AA         │  │ ● 截图/导出     │  │ ● CDR查询           │   │  │
+│  │  └────────┬────────┘  └────────┬────────┘  └──────────┬──────────┘   │  │
+│  └───────────┼────────────────────┼───────────────────────┼──────────────┘  │
+│              │                    │                       │                 │
+├──────────────┼────────────────────┼───────────────────────┼─────────────────┤
+│              │        被测环境     │                       │                 │
+│  ┌───────────▼────────────────────▼───────────────────────▼──────────────┐  │
+│  │                              IPPBX                                    │  │
+│  │   ┌──────────┐   ┌──────────┐   ┌──────────────────────────────┐     │  │
+│  │   │SIP Server│   │Web管理   │   │    E1/SIP中继接口             │     │  │
+│  │   │:5060     │   │:80/443   │   │    ┌─────┐  ┌──────┐       │     │  │
+│  │   └────┬─────┘   └──────────┘   │    │ E1  │  │SIP   │       │     │  │
+│  │        │                        │    │中继  │  │Trunk │       │     │  │
+│  └────────┼────────────────────────┴────┴──┬──┴──┴───┬──┴───────┘     │  │
+│           │                                │         │                │  │
+│    ┌──────▼──────┐                  ┌──────▼───┐  ┌──▼────────┐      │  │
+│    │ 被测话机     │                  │ 配合局    │  │ ITSP/     │      │  │
+│    │ DUT (IP Phone)                 │ PBX/E1   │  │ 对端SIP   │      │  │
+│    └─────────────┘                  └──────────┘  └───────────┘      │  │
+└──────────────────────────────────────────────────────────────────────────┘  │
+                                                                             │
+│  ┌──────────────────────────────────────────────────────────────────────┐  │
+│  │                        数据层                                        │  │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐               │  │
+│  │  │ PostgreSQL   │  │ Redis        │  │ MinIO/本地FS  │               │  │
+│  │  │              │  │              │  │              │               │  │
+│  │  │ 测试用例     │  │ 执行队列     │  │ PCAP文件     │               │  │
+│  │  │ 执行记录     │  │ 实时状态     │  │ 截图文件     │               │  │
+│  │  │ 结果数据     │  │ 会话缓存     │  │ 报告文件     │               │  │
+│  │  │ 设备信息     │  │ 锁管理       │  │ 信令日志     │               │  │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘               │  │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 2.2 核心设计原则
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  1. 服务化运行                                                  │
+│     所有组件作为Linux系统服务常驻, 无需人工启停                    │
+│                                                                  │
+│  2. Web驱动一切                                                 │
+│     测试用例的管理、执行、监控、报告全部通过Web网管完成             │
+│     CLI仅作为开发调试辅助                                         │
+│                                                                  │
+│  3. API优先                                                    │
+│     Web前端和产线MES通过同一套REST API操作                         │
+│                                                                  │
+│  4. 实时可见                                                    │
+│     WebSocket推送测试执行过程中的每一步状态变化                    │
+│                                                                  │
+│  5. PJSIP原生集成                                               │
+│     Linux编译PJSIP, Python通过ctypes/cffi直接调用                │
+│     无需Windows兼容层, 性能最优                                   │
+│                                                                  │
+│  6. 数据持久化                                                  │
+│     所有测试数据入PostgreSQL, 文件存MinIO/本地                    │
+│     支持历史回溯和趋势分析                                        │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 3. Linux服务器层
+
+### 3.1 服务进程模型
+
+```
+Linux Server (Ubuntu 22.04 / CentOS 9)
+═══════════════════════════════════════════════════════════════
+
+  systemd 管理的服务单元:
+  ┌─────────────────────────────────────────────────────────────┐
+  │                                                             │
+  │  ┌─────────────────────────────────────────────────┐       │
+  │  │  ippbx-test-api.service                         │       │
+  │  │  FastAPI应用 (uvicorn workers=4)                │       │
+  │  │  端口: 8000                                      │       │
+  │  │  职责: REST API + WebSocket                      │       │
+  │  └─────────────────────────────────────────────────┘       │
+  │                                                             │
+  │  ┌─────────────────────────────────────────────────┐       │
+  │  │  ippbx-test-worker.service                      │       │
+  │  │  Celery Worker (concurrency=4)                  │       │
+  │  │  职责: 异步测试执行、长时间任务                    │       │
+  │  └─────────────────────────────────────────────────┘       │
+  │                                                             │
+  │  ┌─────────────────────────────────────────────────┐       │
+  │  │  ippbx-test-scheduler.service                   │       │
+  │  │  Celery Beat                                    │       │
+  │  │  职责: 定时任务、周期性回归测试                    │       │
+  │  └─────────────────────────────────────────────────┘       │
+  │                                                             │
+  │  ┌─────────────────────────────────────────────────┐       │
+  │  │  ippbx-test-sip.service                         │       │
+  │  │  SIP终端管理进程                                 │       │
+  │  │  管理多个PJSIP UA实例的生命周期                   │       │
+  │  │  与FastAPI通过Unix Socket通信                    │       │
+  │  └─────────────────────────────────────────────────┘       │
+  │                                                             │
+  │  ┌─────────────────────────────────────────────────┐       │
+  │  │  nginx.service                                  │       │
+  │  │  反向代理 + 静态文件服务                          │       │
+  │  │  端口: 80/443                                    │       │
+  │  │  ──► /api/  → FastAPI :8000                     │       │
+  │  │  ──► /ws/   → FastAPI :8000 (WebSocket)         │       │
+  │  │  ──► /      → Vue静态文件                        │       │
+  │  └─────────────────────────────────────────────────┘       │
+  │                                                             │
+  │  基础服务:                                                   │
+  │  ├── postgresql.service  (5432)                            │
+  │  ├── redis.service       (6379)                            │
+  │  └── chrony.service      (NTP时间同步 — SIP/信令时间戳)     │
+  └─────────────────────────────────────────────────────────────┘
+```
+
+### 3.2 目录结构
+
+```
+/opt/ippbx-test/
+├── app/                           # 主应用
+│   ├── main.py                    # FastAPI入口
+│   ├── config.py                  # 配置管理
+│   │
+│   ├── api/                       # REST API路由
+│   │   ├── __init__.py
+│   │   ├── test_api.py            # /api/test/* 测试执行
+│   │   ├── case_api.py            # /api/case/* 用例管理
+│   │   ├── device_api.py          # /api/device/* 设备管理
+│   │   ├── report_api.py          # /api/report/* 报告
+│   │   ├── system_api.py          # /api/system/* 系统配置
+│   │   └── ws_api.py              # WebSocket endpoints
+│   │
+│   ├── models/                    # 数据模型
+│   │   ├── test_case.py           # 测试用例模型
+│   │   ├── test_execution.py      # 执行记录模型
+│   │   ├── test_result.py         # 结果模型
+│   │   ├── device.py              # 设备模型
+│   │   └── signaling_trace.py     # 信令跟踪模型
+│   │
+│   ├── services/                  # 业务逻辑
+│   │   ├── test_service.py        # 测试管理服务
+│   │   ├── device_service.py      # 设备管理服务
+│   │   ├── report_service.py      # 报告生成服务
+│   │   └── signaling_service.py   # 信令跟踪服务
+│   │
+│   ├── engine/                    # 测试引擎
+│   │   ├── scheduler.py           # 测试调度器
+│   │   ├── executor.py            # 测试执行器
+│   │   ├── context.py             # 测试上下文
+│   │   ├── plugin_registry.py     # 插件注册表
+│   │   └── result_collector.py    # 结果收集器
+│   │
+│   ├── protocol/                  # 协议层
+│   │   ├── sip/
+│   │   │   ├── sip_manager.py     # SIP UA管理器(管理多个UA)
+│   │   │   ├── sip_user_agent.py  # 单个UA封装
+│   │   │   ├── sip_call.py        # 呼叫封装
+│   │   │   └── sip_events.py      # SIP事件定义
+│   │   │
+│   │   └── web/
+│   │       ├── browser_pool.py    # Playwright浏览器池
+│   │       ├── page_objects/      # IPPBX Web页面对象
+│   │       └── rest_client.py     # IPPBX REST客户端
+│   │
+│   ├── capabilities/              # 能力插件 (14个)
+│   │   ├── base_plugin.py
+│   │   ├── sip_terminal_plugin.py     # SIP终端(注册/呼叫/DTMF)
+│   │   ├── web_page_plugin.py         # Web网管页面操作
+│   │   ├── signaling_trace_plugin.py  # 信令跟踪
+│   │   ├── e1_trunk_plugin.py         # E1中继(SS7/PRI/中国1号)
+│   │   ├── sip_trunk_plugin.py        # SIP中继(注册/对等)
+│   │   ├── media_quality_plugin.py    # 媒体质量(MOS/回声/去抖)
+│   │   ├── fax_plugin.py         # [新增] T.38/T.30传真
+│   │   ├── video_plugin.py       # [新增] 视频通话
+│   │   ├── aa_ivr_plugin.py      # [新增] 自动总机/IVR
+│   │   ├── alarm_plugin.py       # [新增] 告警验证与查询
+│   │   ├── fxo_plugin.py         # [新增] FXO环路中继
+│   │   ├── dtmf_feature_plugin.py# [新增] DTMF功能码业务
+│   │   └── load_test_plugin.py   # [新增] 大话务量并发压测
+│   │
+│   ├── assertions/                # 断言引擎
+│   │   ├── sip_assertions.py
+│   │   ├── signaling_assertions.py
+│   │   ├── media_assertions.py
+│   │   └── web_assertions.py
+│   │
+│   ├── scenarios/                 # 场景定义
+│   │   ├── e1_trunk_scenario.py
+│   │   ├── sip_trunk_scenario.py
+│   │   ├── fax_scenario.py       # [新增] 传真T.38
+│   │   ├── video_scenario.py     # [新增] 视频通话
+│   │   ├── aa_ivr_scenario.py    # [新增] 自动总机
+│   │   └── load_test_scenario.py # [新增] 大话务量压测
+│   │
+│   └── workers/                   # Celery任务
+│       ├── celery_app.py          # Celery配置
+│       ├── test_tasks.py          # 测试执行任务
+│       └── maintenance_tasks.py   # 维护任务
+│
+├── web/                           # 前端 (Vue3)
+│   ├── src/
+│   │   ├── App.vue
+│   │   ├── router/
+│   │   ├── views/
+│   │   │   ├── Dashboard.vue
+│   │   │   ├── TestCaseList.vue
+│   │   │   ├── TestExecution.vue
+│   │   │   ├── ExecutionMonitor.vue
+│   │   │   ├── ReportDetail.vue
+│   │   │   ├── DeviceManage.vue
+│   │   │   └── SystemSettings.vue
+│   │   ├── components/
+│   │   │   ├── SipEventStream.vue
+│   │   │   ├── SignalingTraceView.vue
+│   │   │   ├── TestProgress.vue
+│   │   │   └── ResultChart.vue
+│   │   ├── stores/
+│   │   ├── composables/
+│   │   │   └── useWebSocket.ts
+│   │   └── api/
+│   │       └── client.ts
+│   └── dist/                      # 构建产物 → nginx静态服务
+│
+├── tests/                         # 测试用例定义
+│   ├── test_basic_config.py       # 基础配置与接口(TC-01)
+│   ├── test_call_features.py      # 基本呼叫业务(TC-03)
+│   ├── test_call_control.py       # 通话控制(TC-03/06)
+│   ├── test_call_transfer.py      # 呼叫转接(TC-06)
+│   ├── test_network.py            # 网络配置(TC-01)
+│   ├── test_directory.py          # 号码配置(TC-01)
+│   ├── test_function_keys.py      # 功能键(TC-06)
+│   ├── test_e1_trunk/             # E1数字中继(TC-09)
+│   │   ├── test_ss7_trunk.py
+│   │   ├── test_pri_trunk.py
+│   │   └── test_china1_trunk.py
+│   ├── test_sip_trunk.py          # SIP中继(TC-09)
+│   ├── test_web_management.py     # Web网管(TC-12)
+│   │
+│   ├── test_sip_protocol.py       # [新增] SIP协议一致性(TC-02)
+│   ├── test_fax.py                # [新增] 传真T.38(TC-04)
+│   ├── test_video.py              # [新增] 视频通话(TC-05)
+│   ├── test_supplementary_svcs/   # [新增] 补充业务24项(TC-06)
+│   │   ├── test_call_waiting.py
+│   │   ├── test_call_hold.py
+│   │   ├── test_three_way.py
+│   │   ├── test_conference.py
+│   │   ├── test_forwarding.py
+│   │   ├── test_dnd.py
+│   │   ├── test_alarm_clock.py
+│   │   ├── test_callback.py
+│   │   ├── test_call_barring.py
+│   │   ├── test_abbreviated.py
+│   │   ├── test_hotline.py
+│   │   ├── test_absence.py
+│   │   ├── test_pickup.py
+│   │   ├── test_secretary.py
+│   │   └── test_cancel_all.py
+│   ├── test_value_added.py        # [新增] 增值功能(TC-07)
+│   ├── test_aa_ivr.py             # [新增] 自动总机(TC-08)
+│   ├── test_fxo_trunk.py          # [新增] FXO环路中继(TC-09)
+│   ├── test_alarm.py              # [新增] 告警验证(TC-10)
+│   ├── test_security.py           # [新增] 安全管理(TC-11)
+│   ├── test_cdr_billing.py        # [新增] 计费话单(TC-13)
+│   └── test_performance.py        # [新增] 性能压测(TC-14)
+│
+├── config/                        # 配置文件
+│   ├── settings.yaml              # 全局配置
+│   ├── testbeds/                  # 测试床配置
+│   │   ├── testbed_01.yaml
+│   │   └── testbed_02.yaml
+│   └── scenarios/                 # 中继场景参数
+│       ├── e1_ss7.yaml
+│       ├── e1_pri.yaml
+│       ├── e1_china1.yaml
+│       └── sip_trunk.yaml
+│
+├── migrations/                    # 数据库迁移
+│   └── alembic/
+│
+├── scripts/                       # 运维脚本
+│   ├── install.sh                 # 安装脚本
+│   ├── pjsip_build.sh             # PJSIP编译脚本
+│   ├── init_db.py                 # 数据库初始化
+│   └── systemd/                   # systemd单元文件
+│       ├── ippbx-test-api.service
+│       ├── ippbx-test-worker.service
+│       ├── ippbx-test-scheduler.service
+│       └── ippbx-test-sip.service
+│
+├── docker/                        # 可选Docker部署
+│   ├── Dockerfile
+│   └── docker-compose.yaml
+│
+├── requirements.txt
+├── pyproject.toml
+└── README.md
+```
+
+### 3.3 PJSIP Linux编译与集成
+
+```bash
+#!/bin/bash
+# scripts/pjsip_build.sh
+# PJSIP在Linux上的编译安装脚本
+
+PJSIP_VERSION="2.14"
+PREFIX="/opt/ippbx-test/pjsip"
+
+# 依赖安装
+sudo apt-get install -y \
+    build-essential python3-dev \
+    libasound2-dev libssl-dev \
+    libsdl2-dev libspeex-dev \
+    libspeexdsp-dev libopus-dev
+
+# 下载
+wget https://github.com/pjsip/pjproject/archive/refs/tags/${PJSIP_VERSION}.tar.gz
+tar xzf ${PJSIP_VERSION}.tar.gz
+cd pjproject-${PJSIP_VERSION}
+
+# 编译 (启用视频/SRTP/OPUS/T.38传真)
+./configure \
+    --prefix=${PREFIX} \
+    --enable-shared \
+    --enable-video \
+    --disable-sound \
+    --with-ffmpeg \
+    --with-ssl \
+    --with-opus=/usr
+
+make dep
+make -j$(nproc)
+make install
+
+# 编译Python SWIG绑定（pjsua2 Python API）
+cd pjsip-apps/src/swig
+make -j$(nproc)
+make install
+
+# 确认Python绑定可用
+python3 -c "from pjsua2 import Endpoint, AccountConfig, MediaConfig; print('pjsua2 Python SWIG绑定编译成功')"
+```
+
+**Python通过pjsua2 SWIG绑定调用PJSIP:**
+
+```python
+# app/protocol/sip/sip_user_agent.py
+
+import asyncio
+from pjsua2 import Endpoint, Account, AccountConfig, Call, CallInfo, \
+    MediaConfig, LogConfig, TransportConfig, UaConfig, \
+    AccountInfo, CallInfo
+from pathlib import Path
+
+class SipUserAgent:
+    """
+    Linux原生PJSIP用户代理。
+    通过pjsua2官方Python SWIG绑定与PJSIP交互，零中间层开销。
+    支持：注册/呼叫/DTMF/视频/RTP/T.38传真。
+    """
+    
+    _ep: Endpoint | None = None
+    _ep_lock = asyncio.Lock()
+    
+    def __init__(self, config: SipUAConfig):
+        self.config = config
+        self._account: Account | None = None
+        self._call: Call | None = None
+        self._registered = False
+        self._event_callbacks: dict[str, list[Callable]] = defaultdict(list)
+    
+    async def start(self) -> None:
+        """初始化pjsua2 Endpoint，配置媒体/日志"""
+        async with self._ep_lock:
+            if SipUserAgent._ep is None:
+                ep = Endpoint()
+                ep_cfg = EpConfig()
+                
+                # 媒体配置：启用视频、T.38传真
+                media_cfg = MediaConfig()
+                media_cfg.hasVideo = True  # 启用视频
+                media_cfg.hasIoQueue = True
+                media_cfg.clockRate = 16000
+                media_cfg.sndClockRate = 16000
+                ep_cfg.mediaConfig = media_cfg
+                
+                # 日志配置
+                log_cfg = LogConfig()
+                log_cfg.level = 5
+                log_cfg.consoleLevel = 3
+                log_cfg.logFilename = "/opt/ippbx-test/logs/pjsip.log"
+                ep_cfg.logConfig = log_cfg
+                
+                ep.libInit(ep_cfg)
+                
+                # 创建UDP传输
+                sip_tp = TransportConfig()
+                sip_tp.port = self.config.local_port or 0
+                ep.transportCreate(pjsip_constants.PJSIP_TRANSPORT_UDP, sip_tp)
+                
+                # 如需TLS
+                if self.config.use_tls:
+                    tls_tp = TransportConfig()
+                    tls_tp.port = self.config.tls_port or 5061
+                    ep.transportCreate(pjsip_constants.PJSIP_TRANSPORT_TLS, tls_tp)
+                
+                ep.libStart()
+                SipUserAgent._ep = ep
+    
+    async def register(self, registrar: str, 
+                        username: str, password: str) -> bool:
+        """向SIP注册服务器注册"""
+        acc_cfg = AccountConfig()
+        acc_cfg.idUri = f"sip:{username}@{registrar}"
+        acc_cfg.regConfig.registrarUri = f"sip:{registrar}"
+        acc_cfg.regConfig.credentials = [AuthCredInfo("digest", "*", username, 0, password)]
+        acc_cfg.sipConfig.authCreds = [AuthCredInfo("digest", "*", username, 0, password)]
+        
+        self._account = Account()
+        self._account.create(acc_cfg)
+        
+        # 等待注册完成
+        for _ in range(30):
+            await asyncio.sleep(0.1)
+            ai = self._account.getInfo()
+            if ai.regStatus >= 200:
+                self._registered = (ai.regStatus == 200)
+                return self._registered
+        return False
+    
+    async def make_call(self, target_uri: str, 
+                          has_video: bool = False) -> SipCall:
+        """发起呼叫（支持语音/视频）"""
+        call_prm = CallOpParam()
+        if has_video:
+            call_prm.opt.videoCount = 1
+            call_prm.opt.audioCount = 1
+        call = self._account.makeCall(target_uri, call_prm)
+        return SipCall(call)
+        ...
+    
+    async def shutdown(self) -> None:
+        """清理PJSIP资源"""
+        ...
+```
+
+---
+
+## 4. Web网管平台
+
+### 4.1 功能模块
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                      Web网管功能地图                              │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌───────────┐  ┌───────────┐  ┌───────────┐  ┌───────────┐   │
+│  │  📊仪表盘  │  │ 📋用例管理 │  │ 🚀执行中心 │  │ 📈报告中心 │   │
+│  ├───────────┤  ├───────────┤  ├───────────┤  ├───────────┤   │
+│  │ 总览统计   │  │ 用例列表   │  │ 快速执行   │  │ 执行报告   │   │
+│  │ 通过率趋势 │  │ 用例编辑   │  │ 批量执行   │  │ 历史对比   │   │
+│  │ 设备状态   │  │ 用例导入   │  │ 定时任务   │  │ 失败分析   │   │
+│  │ 实时告警   │  │ 标签/分组  │  │ 实时监控   │  │ 导出PDF   │   │
+│  │ 系统健康   │  │ 优先级     │  │ 进度追踪   │  │ 信令详情   │   │
+│  └───────────┘  └───────────┘  └───────────┘  └───────────┘   │
+│                                                                  │
+│  ┌───────────┐  ┌───────────┐  ┌───────────┐                   │
+│  │ 🔧设备管理 │  │ 📡信令监控 │  │ ⚙️系统设置 │                   │
+│  ├───────────┤  ├───────────┤  ├───────────┤                   │
+│  │ 测试床配置 │  │ 实时信令流 │  │ 用户管理   │                   │
+│  │ IPPBX配置  │  │ 信令回放   │  │ 权限角色   │                   │
+│  │ 配合局配置 │  │ 协议解析   │  │ 通知配置   │                   │
+│  │ DUT注册   │  │ 信令告警   │  │ 备份恢复   │                   │
+│  │ 健康检查   │  │ 导出PCAP   │  │ 系统日志   │                   │
+│  └───────────┘  └───────────┘  └───────────┘                   │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### 4.2 页面原型
+
+#### 4.2.1 仪表盘
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  ippbx-test-platform                                    admin ▼    │
+├──────────┬───────────────────────────────────────────────────────────┤
+│          │                                                           │
+│ 📊 仪表盘 │   测试概览                                    今天 ▼    │
+│ 📋 用例   │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐  │
+│ 🚀 执行   │  │ 总用例    │ │ 今日执行  │ │ 通过率    │ │ 活跃设备  │  │
+│ 📈 报告   │  │   268    │ │    45    │ │  92.3%  │ │   3/5   │  │
+│ 📡 信令   │  │          │ │  +12     │ │  -2.1%  │ │         │  │
+│ 🔧 设备   │  └──────────┘ └──────────┘ └──────────┘ └──────────┘  │
+│ ⚙️ 系统   │                                                           │
+│          │   通过率趋势 (近30天)                                      │
+│          │   100%┤                                                    │
+│          │    95%┤     ╭─╮        ╭──╮                               │
+│          │    90%┤  ╭──╯ ╰──╮╭──╯  ╰─────                          │
+│          │    85%┤──╯       ╰╯                                      │
+│          │       └─────────────────────────────                     │
+│          │        5/25  6/1  6/8  6/15  6/22                        │
+│          │                                                           │
+│          │   最近执行                                    查看全部 →  │
+│          │  ┌───────────────────────────────────────────────────┐   │
+│          │  │ #45 回归测试 v3.2.1  ✅42 ❌3 ⏭2  2026-06-24 14:30│   │
+│          │  │ #44 E1中继全量       ✅26 ❌4      2026-06-24 11:00│   │
+│          │  │ #43 SIP中继回归      ✅23 ❌2      2026-06-23 16:45│   │
+│          │  └───────────────────────────────────────────────────┘   │
+└──────────┴───────────────────────────────────────────────────────────┘
+```
+
+#### 4.2.2 实时执行监控
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  执行监控: #45 回归测试 v3.2.1                          进行中...   │
+├──────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  总进度 ████████████████████████████░░░░░░  78% (37/47)             │
+│                                                                      │
+│  ┌─ 功能域进度 ─────────────────────────────────────────────────┐   │
+│  │ ✅ 基本配置     ████████████████████████████ 35/35  100%     │   │
+│  │ ✅ 通话功能     ████████████████████████████ 38/38  100%     │   │
+│  │ ▶ 通话控制     ████████████████░░░░░░░░░░░░ 18/28   64%     │   │
+│  │ ⏳ 呼叫转移     ░░░░░░░░░░░░░░░░░░░░░░░░░░  0/18    0%     │   │
+│  │ ⏳ E1数字中继   ░░░░░░░░░░░░░░░░░░░░░░░░░░  0/30    0%     │   │
+│  └──────────────────────────────────────────────────────────────┘   │
+│                                                                      │
+│  ┌─ 实时日志 ──────────────────────────────────────────────────┐    │
+│  │ 14:23:01 ✅ test_basic_config_sip_account      (0.8s)      │    │
+│  │ 14:23:02 ✅ test_basic_config_network           (1.2s)      │    │
+│  │ 14:23:03 🔄 test_call_hold_restore              执行中...   │    │
+│  │           NEAR_A(1001) → FAR_A(2001) 通话已建立             │    │
+│  │           NEAR_A 发送 HOLD...                               │    │
+│  │           [SIP] NEAR_A ← 200 OK (HOLD)                     │    │
+│  │           ...                                               │    │
+│  │                                                              │    │
+│  │  [暂停]  [跳过当前]  [停止]  [导出日志]                      │    │
+│  └──────────────────────────────────────────────────────────────┘   │
+│                                                                      │
+│  ┌─ SIP事件流 (WebSocket实时推送) ─────────────────────────────┐   │
+│  │ Time        Source    Event                    Status         │   │
+│  │ 14:23:03.1  NEAR_A   → INVITE 2001@pbx        Sent          │   │
+│  │ 14:23:03.2  NEAR_A   ← 100 Trying             OK            │   │
+│  │ 14:23:03.5  FAR_A    ← INVITE 2001            Ringing       │   │
+│  │ 14:23:03.6  FAR_A    → 180 Ringing             OK            │   │
+│  │ 14:23:05.1  FAR_A    → 200 OK                  Answered      │   │
+│  │ 14:23:05.2  NEAR_A   ← 200 OK (SDP)           RTP Ready     │   │
+│  │ 14:23:05.3  NEAR_A   → ACK                     Confirmed     │   │
+│  └──────────────────────────────────────────────────────────────┘   │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+#### 4.2.3 测试用例管理
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  用例管理                                              [+ 新建用例] │
+├──────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  筛选: [全部功能域 ▼] [全部状态 ▼] [全部优先级 ▼] [搜索...]        │
+│                                                                      │
+│  ☑ 全选  已选 12 项  [▶ 执行所选] [导出] [标签] [删除]             │
+│                                                                      │
+│  ┌────┬──┬──────────────────────────┬───────┬──────┬──────┬───────┐│
+│  │ ☑  │# │ 用例名称                  │功能域  │优先级 │最近结果│耗时   ││
+│  ├────┼──┼──────────────────────────┼───────┼──────┼──────┼───────┤│
+│  │ ☑  │1 │ 基本呼叫建立与挂断        │通话功能 │ P0   │ ✅   │ 1.2s ││
+│  │ ☑  │2 │ 保持与恢复               │通话功能 │ P0   │ ✅   │ 2.1s ││
+│  │ ☑  │3 │ 盲转-被叫振铃时转接       │呼叫转移 │ P0   │ ✅   │ 3.4s ││
+│  │ ☑  │4 │ SS7出局呼叫-正常          │E1中继  │ P0   │ ❌   │ 4.2s ││
+│  │    │  │                           │        │      │ 详情→│      ││
+│  │ ☐  │5 │ SS7出局呼叫-被叫忙        │E1中继  │ P1   │ ⏭   │  --  ││
+│  │    │...                          │        │      │      │      ││
+│  └────┴──┴──────────────────────────┴───────┴──────┴──────┴───────┘│
+│                                                                      │
+│  页码: < 1 2 3 ... 27 >                                             │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+#### 4.2.4 信令跟踪实时监控
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  信令监控                              跟踪中  [停止] [导出] [清空] │
+├──────────────────────────────────────────────────────────────────────┤
+│  协议: SS7/ISUP ▼   E1口: E1-1 ▼   方向: 全部 ▼                    │
+│                                                                      │
+│  ┌─ SIP侧 ──────────────────────────┐ ┌─ SS7信令侧 ──────────────┐│
+│  │ Time      Method    Status        │ │ Time      Dir  Message   ││
+│  │ 14:23:01  INVITE    Sent          │ │ 14:23:01  OUT  IAM       ││
+│  │ 14:23:01  100       Received      │ │ 14:23:01  IN   ACM       ││
+│  │ 14:23:01  180       Received      │ │ 14:23:01  IN   ACM(SS=1) ││
+│  │ 14:23:05  200       Received      │ │ 14:23:05  IN   ANM       ││
+│  │ 14:23:05  ACK       Sent          │ │           │             ││
+│  │           │                       │ │           │             ││
+│  │ 14:23:15  BYE       Sent          │ │ 14:23:15  OUT  REL(90)  ││
+│  │ 14:23:15  200       Received      │ │ 14:23:15  IN   RLC       ││
+│  └───────────────────────────────────┘ └─────────────────────────┘│
+│                                                                      │
+│  ┌─ SS7消息详情 ─────────────────────────────────────────────────┐ │
+│  │ IAM (Initial Address Message)                    14:23:01.123  │ │
+│  │ ├── CIC: 5                                                    │ │
+│  │ ├── Called Party Number: 2001 (Nature: National)              │ │
+│  │ ├── Calling Party Number: 1001 (Category: Ordinary)           │ │
+│  │ ├── Nature of Connection: Satellite=0, Continuity=Not req     │ │
+│  │ ├── Forward Call Indicators: International=No, SCCP=No        │ │
+│  │ └── Transmission Medium: Speech (0x00)                        │ │
+│  └───────────────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+### 4.3 Web前端技术选型
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│  前端技术栈                                                   │
+├───────────────────────────────────────────────────────────────┤
+│  框架:    Vue 3 + TypeScript                                  │
+│  构建:    Vite                                                │
+│  UI库:    Naive UI (企业级组件库, 支持深色主题)                 │
+│  状态:    Pinia                                               │
+│  路由:    Vue Router                                          │
+│  HTTP:    Axios                                               │
+│  WS:     原生 WebSocket (封装为 composables)                   │
+│  图表:    ECharts (通过率趋势、执行统计)                       │
+│  代码编辑: Monaco Editor (场景参数编辑)                        │
+└───────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 5. SIP终端引擎 (Linux PJSIP)
+
+### 5.1 SIP管理进程
+
+```python
+# app/protocol/sip/sip_manager.py
+
+class SipManager:
+    """
+    SIP终端管理器。
+    作为独立服务进程运行, 管理所有PJSIP UA实例的生命周期。
+    
+    架构:
+      FastAPI ──Unix Socket──► SipManager ──► UA-1 (1001)
+                                           ──► UA-2 (1002)
+                                           ──► UA-3 (2001, 配合局)
+                                           ──► UA-4 (2002, 配合局)
+    """
+    
+    def __init__(self, socket_path: str = "/tmp/ippbx-sip.sock"):
+        self.socket_path = socket_path
+        self.uas: Dict[str, SipUserAgent] = {}
+        self._endpoint = None
+    
+    async def start(self):
+        """初始化PJSIP Endpoint, 启动Unix Socket服务"""
+        self._endpoint = pj.Endpoint()
+        self._endpoint.libCreate()
+        ep_cfg = pj.EpConfig()
+        ep_cfg.uaConfig.userAgent = "IPPBX-Test-Platform/2.0"
+        ep_cfg.logConfig.level = 4
+        self._endpoint.libInit(ep_cfg)
+        
+        # 添加UDP传输
+        transport_cfg = pj.TransportConfig()
+        transport_cfg.port = 0  # 随机端口
+        self._endpoint.transportCreate(pj.PJSIP_TRANSPORT_UDP, transport_cfg)
+        self._endpoint.libStart()
+        
+        # 启动Unix Socket监听
+        await self._start_socket_server()
+    
+    async def create_ua(self, ua_id: str, config: dict) -> str:
+        """创建并注册一个SIP UA"""
+        ua = SipUserAgent(ua_id, config)
+        await ua.start()
+        await ua.register(config["registrar"], config["username"], config["password"])
+        self.uas[ua_id] = ua
+        return ua_id
+    
+    async def destroy_ua(self, ua_id: str):
+        """销毁一个SIP UA"""
+        if ua_id in self.uas:
+            await self.uas[ua_id].shutdown()
+            del self.uas[ua_id]
+    
+    async def make_call(self, from_ua: str, to_uri: str) -> str:
+        """通过指定UA发起呼叫"""
+        ua = self.uas[from_ua]
+        call = await ua.make_call(to_uri)
+        return call.call_id
+    
+    async def hangup_call(self, call_id: str):
+        """挂断呼叫"""
+        ...
+    
+    # 事件回调 → 推送到FastAPI → WebSocket → 前端
+    def _on_call_state(self, call_id: str, state: str):
+        self._notify("call_state", {"call_id": call_id, "state": state})
+    
+    def _on_incoming_call(self, ua_id: str, call_info: dict):
+        self._notify("incoming_call", {"ua_id": ua_id, **call_info})
+```
+
+### 5.2 FastAPI与SIP进程通信
+
+```python
+# app/protocol/sip/sip_client.py
+
+class SipClient:
+    """
+    FastAPI进程中的SIP客户端。
+    通过Unix Socket与SipManager通信。
+    """
+    
+    def __init__(self, socket_path: str = "/tmp/ippbx-sip.sock"):
+        self.socket_path = socket_path
+        self._reader = None
+        self._writer = None
+    
+    async def connect(self):
+        self._reader, self._writer = await asyncio.open_unix_connection(
+            self.socket_path
+        )
+    
+    async def create_terminal(self, extension: str, password: str,
+                               registrar: str) -> str:
+        """创建SIP终端并注册"""
+        request = {
+            "method": "create_ua",
+            "params": {
+                "ua_id": extension,
+                "config": {
+                    "registrar": f"sip:{registrar}",
+                    "username": extension,
+                    "password": password,
+                }
+            }
+        }
+        return await self._send(request)
+    
+    async def make_call(self, from_ext: str, to_number: str) -> str:
+        """发起呼叫"""
+        request = {
+            "method": "make_call",
+            "params": {
+                "from_ua": from_ext,
+                "to_uri": f"sip:{to_number}@registrar"
+            }
+        }
+        return await self._send(request)
+    
+    async def hangup(self, call_id: str) -> None:
+        await self._send({"method": "hangup_call", "params": {"call_id": call_id}})
+    
+    async def send_dtmf(self, call_id: str, digits: str) -> None:
+        await self._send({"method": "send_dtmf", 
+                          "params": {"call_id": call_id, "digits": digits}})
+    
+    async def hold(self, call_id: str) -> None:
+        await self._send({"method": "hold_call", "params": {"call_id": call_id}})
+    
+    async def unhold(self, call_id: str) -> None:
+        await self._send({"method": "unhold_call", "params": {"call_id": call_id}})
+    
+    async def blind_transfer(self, call_id: str, target: str) -> None:
+        await self._send({"method": "blind_transfer",
+                          "params": {"call_id": call_id, "target": target}})
+```
+
+---
+
+## 6. Web自动化层 (Playwright Headless)
+
+### 6.1 浏览器池
+
+```python
+# app/protocol/web/browser_pool.py
+
+class BrowserPool:
+    """
+    Playwright浏览器实例池。
+    Linux无头模式运行, 管理多个浏览器实例。
+    
+    用途: 自动化操作IPPBX Web管理界面
+    """
+    
+    def __init__(self, max_instances: int = 3):
+        self.max_instances = max_instances
+        self._playwright = None
+        self._browsers: asyncio.Queue = None
+    
+    async def start(self):
+        self._playwright = await async_playwright().start()
+        self._browsers = asyncio.Queue(maxsize=self.max_instances)
+        
+        for _ in range(self.max_instances):
+            browser = await self._playwright.chromium.launch(
+                headless=True,
+                args=[
+                    '--no-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-gpu',
+                ]
+            )
+            await self._browsers.put(browser)
+    
+    @asynccontextmanager
+    async def acquire(self):
+        """获取一个浏览器实例"""
+        browser = await self._browsers.get()
+        try:
+            yield browser
+        finally:
+            await self._browsers.put(browser)
+    
+    async def new_page(self, base_url: str) -> Page:
+        """获取一个新页面"""
+        async with self.acquire() as browser:
+            context = await browser.new_context(
+                base_url=base_url,
+                ignore_https_errors=True,
+            )
+            page = await context.new_page()
+            return page
+```
+
+### 6.2 IPPBX Web页面对象
+
+```python
+# app/protocol/web/page_objects/base_page.py
+
+class BasePage:
+    """
+    PageObject基类。
+    通过Playwright操作IPPBX Web管理界面。
+    """
+    
+    def __init__(self, page: Page):
+        self.page = page
+    
+    async def navigate_to(self, path: str):
+        await self.page.goto(path)
+        await self.page.wait_for_load_state("networkidle")
+    
+    async def login(self, username: str, password: str):
+        await self.page.fill('[name="username"]', username)
+        await self.page.fill('[name="password"]', password)
+        await self.page.click('button[type="submit"]')
+        await self.page.wait_for_url("**/dashboard**")
+    
+    async def screenshot(self, name: str) -> str:
+        path = f"/opt/ippbx-test/data/screenshots/{name}.png"
+        await self.page.screenshot(path=path)
+        return path
+```
+
+---
+
+## 7. 测试引擎与调度
+
+### 7.1 API驱动的测试执行
+
+```python
+# app/api/test_api.py
+
+from fastapi import APIRouter, BackgroundTasks, WebSocket
+from app.engine.scheduler import TestScheduler
+from app.services.test_service import TestService
+
+router = APIRouter(prefix="/api/test", tags=["test"])
+
+@router.post("/execute")
+async def execute_test_suite(
+    request: TestExecutionRequest,
+    background_tasks: BackgroundTasks
+):
+    """
+    执行测试套件。
+    请求体: 指定用例集、测试床、参数
+    返回: execution_id (用于后续查询状态)
+    """
+    execution = await TestService.create_execution(request)
+    background_tasks.add_task(
+        TestScheduler.run_execution,
+        execution.id,
+        request.test_case_ids,
+        request.testbed_id,
+        request.parameters,
+    )
+    return {"execution_id": execution.id, "status": "queued"}
+
+
+@router.post("/execute/{execution_id}/cancel")
+async def cancel_execution(execution_id: str):
+    """取消正在执行的测试"""
+    await TestScheduler.cancel(execution_id)
+    return {"status": "cancelled"}
+
+
+@router.get("/execution/{execution_id}/status")
+async def get_execution_status(execution_id: str):
+    """获取测试执行状态"""
+    return await TestService.get_execution_status(execution_id)
+
+
+@router.get("/execution/{execution_id}/results")
+async def get_execution_results(execution_id: str):
+    """获取测试执行结果"""
+    return await TestService.get_execution_results(execution_id)
+
+
+@router.websocket("/ws/execution/{execution_id}")
+async def execution_websocket(websocket: WebSocket, execution_id: str):
+    """
+    WebSocket: 实时推送测试执行事件。
+    前端订阅后, 每个用例的开始/通过/失败/日志都实时推送。
+    """
+    await websocket.accept()
+    pubsub = redis.pubsub()
+    await pubsub.subscribe(f"execution:{execution_id}:events")
+    
+    try:
+        async for message in pubsub.listen():
+            if message["type"] == "message":
+                await websocket.send_json(json.loads(message["data"]))
+    finally:
+        await pubsub.unsubscribe()
+
+
+@router.post("/execute/quick")
+async def quick_execute(
+    domain: str = None,
+    testbed_id: str = "default",
+    background_tasks: BackgroundTasks = None
+):
+    """
+    快速执行: 按功能域执行测试。
+    产线操作员常用接口 — 一键执行。
+    """
+    case_ids = await TestService.get_cases_by_domain(domain)
+    execution = await TestService.create_execution(TestExecutionRequest(
+        test_case_ids=case_ids,
+        testbed_id=testbed_id,
+        name=f"Quick: {domain or 'All'}"
+    ))
+    background_tasks.add_task(
+        TestScheduler.run_execution, execution.id, case_ids, testbed_id, {}
+    )
+    return {"execution_id": execution.id}
+```
+
+### 7.2 测试调度器
+
+```python
+# app/engine/scheduler.py
+
+class TestScheduler:
+    """
+    测试调度器。管理测试用例的有序执行。
+    """
+    
+    @staticmethod
+    async def run_execution(execution_id: str,
+                             case_ids: List[str],
+                             testbed_id: str,
+                             parameters: dict):
+        """
+        执行一个测试套件。
+        
+        流程:
+        1. 获取测试床上下文
+        2. 初始化SIP终端、浏览器
+        3. 逐个执行测试用例
+        4. 收集结果并推送WebSocket事件
+        5. 清理资源
+        """
+        context = await TestContextFactory.create(testbed_id)
+        
+        try:
+            # 1. 初始化
+            await context.initialize()
+            await TestScheduler._publish(execution_id, "execution_started", {
+                "total_cases": len(case_ids)
+            })
+            
+            # 2. 逐个执行
+            for idx, case_id in enumerate(case_ids):
+                # 检查取消信号
+                if await TestScheduler._is_cancelled(execution_id):
+                    break
+                
+                case = await TestCaseRepository.get(case_id)
+                
+                await TestScheduler._publish(execution_id, "case_started", {
+                    "case_id": case_id,
+                    "case_name": case.name,
+                    "index": idx + 1,
+                    "total": len(case_ids),
+                })
+                
+                # 执行
+                result = await TestCaseExecutor.execute(case, context)
+                
+                # 推送结果
+                await TestScheduler._publish(execution_id, "case_completed", {
+                    "case_id": case_id,
+                    "status": result.status,  # pass/fail/skip/error
+                    "duration": result.duration,
+                    "message": result.message,
+                })
+                
+                # 存储结果
+                await ResultRepository.save(execution_id, case_id, result)
+            
+            # 3. 完成
+            await TestScheduler._publish(execution_id, "execution_completed", {
+                "total": len(case_ids),
+                "passed": sum(1 for r in results if r.status == "pass"),
+                "failed": sum(1 for r in results if r.status == "fail"),
+            })
+        
+        finally:
+            await context.cleanup()
+```
+
+### 7.3 测试上下文工厂
+
+```python
+# app/engine/context.py
+
+class TestContextFactory:
+    """
+    测试上下文工厂。根据测试床配置创建完整的测试环境。
+    """
+    
+    @staticmethod
+    async def create(testbed_id: str) -> TestContext:
+        # 加载测试床配置
+        config = await TestbedRepository.get(testbed_id)
+        
+        # 创建SIP客户端连接
+        sip_client = SipClient()
+        await sip_client.connect()
+        
+        # 创建浏览器池
+        browser_pool = BrowserPool(max_instances=2)
+        await browser_pool.start()
+        
+        # 创建上下文
+        context = TestContext(
+            config=config,
+            sip=sip_client,
+            browser=browser_pool,
+            web=WebPagePlugin(sip_client, browser_pool, config),
+            sip_terminal=SipTerminalPlugin(sip_client, config),
+            signaling_trace=SignalingTracePlugin(browser_pool, config),
+            e1_trunk=E1TrunkPlugin(sip_client, browser_pool, config),
+            sip_trunk=SipTrunkPlugin(sip_client, config),
+            fax=FaxPlugin(sip_client, config),
+            video=VideoPlugin(sip_client, config),
+            aa_ivr=AaIvrPlugin(sip_client, config),
+            alarm=AlarmPlugin(sip_client, browser_pool, config),
+            fxo=FxoPlugin(sip_client, config),
+            dtmf_feature=DtmfFeaturePlugin(sip_client, config),
+            load_test=LoadTestPlugin(sip_client, config),
+        )
+        
+        return context
+
+
+class TestContext:
+    """
+    测试上下文。封装测试执行所需的全部资源和能力。
+    """
+    # 基础
+    config: TestbedConfig
+    sip: SipClient
+    browser: BrowserPool
+    
+    # 能力插件 (14个)
+    web: WebPagePlugin
+    sip_terminal: SipTerminalPlugin
+    signaling_trace: SignalingTracePlugin
+    e1_trunk: E1TrunkPlugin
+    sip_trunk: SipTrunkPlugin
+    fax: FaxPlugin
+    video: VideoPlugin
+    aa_ivr: AaIvrPlugin
+    alarm: AlarmPlugin
+    fxo: FxoPlugin
+    dtmf_feature: DtmfFeaturePlugin
+    load_test: LoadTestPlugin
+    
+    async def initialize(self):
+        """
+        初始化测试环境:
+        1. 创建并注册SIP终端 (NEAR_A, NEAR_B, FAR_A, FAR_B)
+        2. 创建视频终端 (CAM_A, CAM_B)
+        3. 验证设备可达性
+        4. 打开浏览器并登录IPPBX网管
+        5. 初始化E1链路、FXO端口（如硬件可用）
+        """
+        # 注册SIP终端
+        for name, term_config in self.config.sip_terminals.items():
+            await self.sip.create_terminal(
+                extension=term_config.extension,
+                password=term_config.password,
+                registrar=term_config.registrar,
+            )
+        
+        # 登录IPPBX网管
+        await self.web.login()
+    
+    async def cleanup(self):
+        """清理所有资源"""
+        await self.sip.shutdown()
+        await self.browser.shutdown()
+```
+
+---
+
+## 8. 数据层
+
+### 8.1 数据模型
+
+```sql
+-- 测试用例表 (扩展: 14个功能域, 112个用例)
+CREATE TABLE test_cases (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name            VARCHAR(255) NOT NULL,
+    domain          VARCHAR(50) NOT NULL,       -- 功能域: basic_config/sip_protocol/basic_call/fax/video/supplementary/value_added/aa_ivr/trunk_routing/alarm/security/management/cdr/performance
+    suite_id        VARCHAR(10) NOT NULL,        -- 测试套件: TS-01~TS-14
+    priority        VARCHAR(10) DEFAULT 'P1',   -- P0/P1/P2
+    automation      VARCHAR(20) DEFAULT 'full', -- full/partial/manual
+    requires_hardware VARCHAR(100) DEFAULT '',   -- 依赖硬件: fxs/e1/fxo/fax/video
+    tags            TEXT[],                      -- 标签
+    description     TEXT,
+    test_code       TEXT,                        -- 测试代码路径
+    parameters      JSONB DEFAULT '{}',          -- 参数化数据
+    created_at      TIMESTAMP DEFAULT NOW(),
+    updated_at      TIMESTAMP DEFAULT NOW()
+);
+
+-- 测试执行表
+CREATE TABLE test_executions (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name            VARCHAR(255),
+    testbed_id      VARCHAR(50) NOT NULL,
+    status          VARCHAR(20) DEFAULT 'pending', -- pending/running/completed/cancelled
+    trigger_type    VARCHAR(20),                    -- manual/api/scheduled
+    triggered_by    VARCHAR(100),                   -- 触发人
+    parameters      JSONB DEFAULT '{}',
+    total_cases     INT DEFAULT 0,
+    passed_cases    INT DEFAULT 0,
+    failed_cases    INT DEFAULT 0,
+    skipped_cases   INT DEFAULT 0,
+    started_at      TIMESTAMP,
+    completed_at    TIMESTAMP,
+    duration_seconds FLOAT,
+    created_at      TIMESTAMP DEFAULT NOW()
+);
+
+-- 测试结果表
+CREATE TABLE test_results (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    execution_id    UUID REFERENCES test_executions(id),
+    case_id         UUID REFERENCES test_cases(id),
+    status          VARCHAR(20) NOT NULL,  -- pass/fail/skip/error
+    duration_ms     INT,
+    message         TEXT,                   -- 失败消息
+    sip_trace       JSONB,                  -- SIP消息跟踪
+    signaling_trace JSONB,                  -- 底层信令跟踪 (SS7/PRI/C1)
+    screenshots     TEXT[],                 -- 截图路径
+    pcap_file       VARCHAR(500),           -- 抓包文件路径
+    created_at      TIMESTAMP DEFAULT NOW()
+);
+
+-- 设备信息表
+CREATE TABLE devices (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name            VARCHAR(100) NOT NULL,
+    type            VARCHAR(50) NOT NULL,   -- ippbx/ip_phone/switch
+    ip_address      INET,
+    mac_address     VARCHAR(17),
+    firmware_version VARCHAR(50),
+    status          VARCHAR(20) DEFAULT 'offline', -- online/offline/busy
+    last_seen       TIMESTAMP,
+    metadata        JSONB DEFAULT '{}',
+    created_at      TIMESTAMP DEFAULT NOW()
+);
+
+-- 索引
+CREATE INDEX idx_results_execution ON test_results(execution_id);
+CREATE INDEX idx_results_case ON test_results(case_id);
+CREATE INDEX idx_results_status ON test_results(status);
+CREATE INDEX idx_executions_status ON test_executions(status);
+CREATE INDEX idx_executions_created ON test_executions(created_at DESC);
+```
+
+### 8.2 Redis用途
+
+```
+Redis使用场景:
+═══════════════════════════════════════════════════════
+
+  1. 执行队列 (Celery Broker)
+     └── 测试任务分发给Worker执行
+
+  2. 实时状态缓存
+     └── execution:{id}:status → 当前执行状态
+     └── execution:{id}:progress → 进度百分比
+     └── device:{id}:status → 设备在线状态
+
+  3. WebSocket事件总线 (Pub/Sub)
+     └── execution:{id}:events → 测试事件发布/订阅
+     └── sip:events → SIP实时事件
+     └── signaling:events → 信令实时事件
+
+  4. 分布式锁
+     └── testbed:{id}:lock → 测试床独占锁 (防止并发冲突)
+     └── device:{id}:lock → 设备独占锁
+
+  5. 会话缓存
+     └── user:session:{token} → Web登录会话
+```
+
+---
+
+## 9. API层
+
+### 9.1 REST API设计
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  REST API 端点清单                                              │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  测试执行  /api/test                                             │
+│  ├── POST   /api/test/execute          执行测试套件             │
+│  ├── POST   /api/test/execute/quick    快速执行(按功能域)        │
+│  ├── POST   /api/test/execute/{id}/cancel  取消执行             │
+│  ├── GET    /api/test/execution/{id}/status  执行状态           │
+│  ├── GET    /api/test/execution/{id}/results 执行结果           │
+│  └── GET    /api/test/execution/{id}/report  执行报告           │
+│                                                                  │
+│  用例管理  /api/case                                             │
+│  ├── GET    /api/case                    用例列表(分页/筛选)     │
+│  ├── GET    /api/case/{id}              用例详情                │
+│  ├── POST   /api/case                    创建用例               │
+│  ├── PUT    /api/case/{id}              更新用例                │
+│  ├── DELETE /api/case/{id}              删除用例                │
+│  └── POST   /api/case/import            批量导入               │
+│                                                                  │
+│  设备管理  /api/device                                           │
+│  ├── GET    /api/device                  设备列表                │
+│  ├── GET    /api/device/{id}/status     设备状态                │
+│  ├── POST   /api/device                  注册设备               │
+│  ├── POST   /api/device/{id}/check     健康检查                │
+│  └── GET    /api/device/testbed         测试床列表              │
+│                                                                  │
+│  报告  /api/report                                               │
+│  ├── GET    /api/report/summary         汇总统计                │
+│  ├── GET    /api/report/trend           通过率趋势              │
+│  ├── GET    /api/report/execution/{id}  详细报告                │
+│  └── GET    /api/report/execution/{id}/pdf  PDF导出             │
+│                                                                  │
+│  信令跟踪  /api/signaling                                        │
+│  ├── GET    /api/signaling/traces        信令跟踪列表            │
+│  ├── GET    /api/signaling/trace/{id}   信令详情                │
+│  └── WS     /ws/signaling/{execution_id} 实时信令推送           │
+│                                                                  │
+│  系统管理  /api/system                                           │
+│  ├── GET    /api/system/health          系统健康状态            │
+│  ├── GET    /api/system/config          系统配置                │
+│  ├── PUT    /api/system/config          更新配置                │
+│  └── POST   /api/system/backup          备份                    │
+│                                                                  │
+│  WebSocket 端点                                                  │
+│  ├── WS  /ws/execution/{id}             测试执行实时状态         │
+│  ├── WS  /ws/sip-events                  SIP事件流              │
+│  └── WS  /ws/signaling/{id}             信令跟踪实时流           │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### 9.2 API请求/响应示例
+
+```json
+// POST /api/test/execute
+// 请求:
+{
+    "name": "v3.2.1回归测试",
+    "testbed_id": "testbed_01",
+    "test_case_ids": null,
+    "domain": null,
+    "tags": ["regression"],
+    "parameters": {
+        "sip_timeout": 10,
+        "e1_protocol": "SS7"
+    }
+}
+
+// 响应:
+{
+    "execution_id": "exec_a1b2c3d4",
+    "status": "queued",
+    "total_cases": 47,
+    "created_at": "2026-06-24T14:30:00Z"
+}
+```
+
+```json
+// GET /api/test/execution/exec_a1b2c3d4/status
+// 响应:
+{
+    "execution_id": "exec_a1b2c3d4",
+    "name": "v3.2.1回归测试",
+    "status": "running",
+    "progress": {
+        "total": 47,
+        "completed": 37,
+        "passed": 34,
+        "failed": 3,
+        "skipped": 0,
+        "percentage": 78.7
+    },
+    "current_case": {
+        "name": "test_call_hold_restore",
+        "started_at": "2026-06-24T14:35:23Z",
+        "elapsed_seconds": 12
+    },
+    "started_at": "2026-06-24T14:30:00Z",
+    "elapsed_seconds": 323
+}
+```
+
+```json
+// WebSocket /ws/execution/exec_a1b2c3d4
+// 推送事件:
+{
+    "event": "case_completed",
+    "timestamp": "2026-06-24T14:35:35Z",
+    "data": {
+        "case_id": "case_xyz789",
+        "case_name": "test_call_hold_restore",
+        "status": "pass",
+        "duration_ms": 2100,
+        "index": 37,
+        "total": 47
+    }
+}
+
+{
+    "event": "case_completed",
+    "timestamp": "2026-06-24T14:35:40Z",
+    "data": {
+        "case_id": "case_abc123",
+        "case_name": "test_ss7_basic_call",
+        "status": "fail",
+        "duration_ms": 4200,
+        "message": "SS7信令断言失败: REL cause=0x81, 预期0x90",
+        "index": 38,
+        "total": 47
+    }
+}
+```
+
+---
+
+## 10. E1/SIP中继测试 (保留)
+
+> 以下章节与v1.0保持一致,核心设计不变。此处仅列出要点,详细内容参见v1.0文档对应章节。
+
+### 10.1 保留内容
+
+```
+├── 第5章: E1数字中继测试
+│   ├── 5.1 E1接口概述
+│   ├── 5.2 SIP侧模拟信令技术方案
+│   ├── 5.3 SS7 (TUP/ISUP) 场景参数设计
+│   ├── 5.4 PRI (Q.931) 场景参数设计
+│   ├── 5.5 中国1号信令场景参数设计
+│   └── 5.6 E1故障定位能力
+│
+├── 第6章: SIP中继测试
+│   ├── 6.1 SIP中继概述
+│   ├── 6.2 三种对接模式
+│   ├── 6.3 通过实际中继线路的测试方案
+│   └── 6.4 场景参数设计
+│
+├── 第7章: 配合局对接与实际中继线路
+│   ├── 7.1 实验室环境拓扑
+│   ├── 7.2 远端设备适配
+│   └── 7.3 配合局对接参数
+│
+├── 第9章: 信令跟踪集成
+│   ├── 9.1 能力提升对比
+│   ├── 9.2 三级能力模型
+│   ├── 9.3 信令跟踪页面对象
+│   ├── 9.4 信令跟踪插件
+│   ├── 9.5 信令断言引擎
+│   └── 9.6 信令级诊断报告
+│
+└── 第10章: 断言与验证体系 (全部保留)
+```
+
+### 10.2 关键变化: 信令跟踪从Web自动化变为API优先
+
+```
+v1.0: Playwright ──► 浏览器 ──► IPPBX网管信令跟踪页面
+v2.0: 优先尝试REST API获取信令数据, Playwright作为降级方案
+
+# app/services/signaling_service.py
+class SignalingService:
+    async def start_trace(self, trunk_port: str) -> str:
+        """
+        优先: REST API
+        降级: Playwright操作网管页面
+        """
+        try:
+            # 尝试REST API
+            result = await self.ipa_client.post("/api/signaling/start", {
+                "trunk_port": trunk_port
+            })
+            return result["trace_id"]
+        except IPAUnsupportedError:
+            # 降级到Web自动化
+            return await self.web_trace.start_trace(trunk_port)
+```
+
+---
+
+## 11. 断言与验证体系 (保留)
+
+> 与v1.0一致,全部保留。参见原第10章。
+
+---
+
+## 12. 部署架构
+
+### 12.1 最小化部署 (单机)
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  Linux Server (Ubuntu 22.04 LTS)                             │
+│  CPU: 4核+   内存: 8GB+   磁盘: 100GB+ SSD                  │
+│  IP: 198.51.100.39                                            │
+│                                                              │
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │  Nginx (:80/:443)                                       ││
+│  │  ├── /static/ → Vue前端静态文件                          ││
+│  │  ├── /api/*   → FastAPI (:8000)                         ││
+│  │  └── /ws/*    → FastAPI WebSocket (:8000)               ││
+│  └─────────────────────────────────────────────────────────┘│
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │  FastAPI (uvicorn --workers 4 --port 8000)              ││
+│  │  └── REST API + WebSocket                               ││
+│  └─────────────────────────────────────────────────────────┘│
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │  Celery Worker (--concurrency 2)                        ││
+│  │  └── 测试执行任务                                        ││
+│  └─────────────────────────────────────────────────────────┘│
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │  SIP Manager (PJSIP进程, Unix Socket)                   ││
+│  │  └── 管理4-8个SIP UA实例                                ││
+│  └─────────────────────────────────────────────────────────┘│
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │  Playwright (Chromium Headless)                         ││
+│  │  └── IPPBX Web界面自动化                                ││
+│  └─────────────────────────────────────────────────────────┘│
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │  PostgreSQL (:5432)  Redis (:6379)                      ││
+│  └─────────────────────────────────────────────────────────┘│
+│                                                              │
+│  网卡1 (eth0): 198.51.100.39/24  ← 测试网络 (连接IPPBX/配合局) │
+└──────────────────────────────────────────────────────────────┘
+           │
+           │ LAN
+           │
+  ┌────────▼────────┐     ┌────────────────┐
+  │   被测IPPBX      │     │  配合局PBX       │
+  │ 198.51.100.14   │═E1═│ 198.51.100.44  │
+  └─────────────────┘     └────────────────┘
+           │
+  ┌────────▼────────┐
+  │  IP电话机 DUT    │
+  │  (DHCP)          │
+  └─────────────────┘
+```
+
+### 12.2 扩展部署 (多测试床)
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                      管理节点 (可选独立或与测试节点合一)              │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐                         │
+│  │ Nginx    │  │ FastAPI  │  │ Celery   │                         │
+│  │ (反代)   │  │ (API)    │  │ Beat     │                         │
+│  └──────────┘  └──────────┘  └──────────┘                         │
+│  ┌──────────┐  ┌──────────┐                                       │
+│  │PostgreSQL│  │ Redis    │                                       │
+│  │ (主库)   │  │ (队列)   │                                       │
+│  └──────────┘  └──────────┘                                       │
+└───────────────────────────┬─────────────────────────────────────────┘
+                            │
+            ┌───────────────┼───────────────┐
+            │               │               │
+  ┌─────────▼─────┐ ┌──────▼───────┐ ┌─────▼─────────┐
+  │ 测试节点 1     │ │ 测试节点 2   │ │ 测试节点 3    │
+  │               │ │              │ │               │
+  │ Celery Worker │ │ Celery Worker│ │ Celery Worker │
+  │ SIP Manager   │ │ SIP Manager  │ │ SIP Manager   │
+  │ Playwright    │ │ Playwright   │ │ Playwright    │
+  │               │ │              │ │               │
+  │ ═══ E1 ═══►  │ │ ═══ E1 ═══► │ │ ══ SIP ═══►  │
+  │ IPPBX-A       │ │ IPPBX-B     │ │ ITSP         │
+  └───────────────┘ └──────────────┘ └───────────────┘
+```
+
+### 12.3 安装脚本
+
+```bash
+#!/bin/bash
+# scripts/install.sh
+# 一键安装脚本
+
+set -e
+
+APP_DIR="/opt/ippbx-test"
+PYTHON_VERSION="3.11"
+
+echo "=== IPPBX Test Platform 安装 ==="
+
+# 1. 系统依赖
+apt-get update
+apt-get install -y \
+    python${PYTHON_VERSION} python${PYTHON_VERSION}-venv \
+    postgresql postgresql-contrib \
+    redis-server \
+    nginx \
+    build-essential python3-dev \
+    libasound2-dev libssl-dev \
+    libspeex-dev libspeexdsp-dev libopus-dev \
+    libavcodec-dev libavformat-dev libavutil-dev \
+    libswscale-dev ffmpeg
+
+# 2. 创建应用目录
+mkdir -p ${APP_DIR}
+cd ${APP_DIR}
+
+# 3. Python虚拟环境
+python${PYTHON_VERSION} -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+
+# 4. 编译PJSIP
+bash scripts/pjsip_build.sh
+
+# 5. 数据库初始化
+sudo -u postgres createdb ippbx_test
+python scripts/init_db.py
+
+# 6. 前端构建
+cd web && npm install && npm run build && cd ..
+
+# 7. Nginx配置
+cp scripts/nginx/ippbx-test.conf /etc/nginx/sites-enabled/
+nginx -t && systemctl reload nginx
+
+# 8. systemd服务安装
+cp scripts/systemd/*.service /etc/systemd/system/
+systemctl daemon-reload
+
+# 9. 启动服务
+systemctl enable --now ippbx-test-api
+systemctl enable --now ippbx-test-worker
+systemctl enable --now ippbx-test-scheduler
+systemctl enable --now ippbx-test-sip
+
+echo "=== 安装完成 ==="
+echo "访问: http://$(hostname -I | awk '{print $1}')"
+echo "默认管理员: admin / ExampleAdminPass01"
+```
+
+### 12.4 Nginx配置
+
+```nginx
+# /etc/nginx/sites-enabled/ippbx-test.conf
+
+server {
+    listen 80;
+    server_name _;
+    
+    # 前端静态文件
+    location / {
+        root /opt/ippbx-test/web/dist;
+        try_files $uri $uri/ /index.html;
+        
+        # SPA路由
+        location ~* \.(js|css|png|jpg|ico|svg|woff2?)$ {
+            expires 7d;
+            add_header Cache-Control "public, immutable";
+        }
+    }
+    
+    # API代理
+    location /api/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        
+        # 超时 (长时间测试任务)
+        proxy_read_timeout 600s;
+    }
+    
+    # WebSocket代理
+    location /ws/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_read_timeout 86400s;  # WS长连接
+    }
+    
+    # 文件下载 (PCAP/报告)
+    location /data/ {
+        alias /opt/ippbx-test/data/;
+        add_header Content-Disposition 'attachment';
+    }
+    
+    client_max_body_size 100M;  # 允许上传大文件
+}
+```
+
+### 12.5 systemd服务配置
+
+```ini
+# /etc/systemd/system/ippbx-test-api.service
+[Unit]
+Description=IPPBX Test Platform API
+After=network.target postgresql.service redis.service
+Requires=postgresql.service redis.service
+
+[Service]
+Type=simple
+User=ippbx-test
+Group=ippbx-test
+WorkingDirectory=/opt/ippbx-test
+Environment=PATH=/opt/ippbx-test/venv/bin:/usr/bin
+ExecStart=/opt/ippbx-test/venv/bin/uvicorn app.main:app \
+    --host 127.0.0.1 --port 8000 --workers 4 \
+    --log-level info
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
+
+# /etc/systemd/system/ippbx-test-worker.service
+[Unit]
+Description=IPPBX Test Platform Worker
+After=network.target redis.service
+Requires=redis.service
+
+[Service]
+Type=simple
+User=ippbx-test
+Group=ippbx-test
+WorkingDirectory=/opt/ippbx-test
+Environment=PATH=/opt/ippbx-test/venv/bin:/usr/bin
+ExecStart=/opt/ippbx-test/venv/bin/celery -A app.workers.celery_app worker \
+    --loglevel=info --concurrency=4 \
+    -Q test_execution,maintenance
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
+
+# /etc/systemd/system/ippbx-test-sip.service
+[Unit]
+Description=IPPBX Test Platform SIP Manager
+After=network.target
+
+[Service]
+Type=simple
+User=ippbx-test
+Group=ippbx-test
+WorkingDirectory=/opt/ippbx-test
+Environment=PATH=/opt/ippbx-test/venv/bin:/usr/bin
+ExecStart=/opt/ippbx-test/venv/bin/python -m app.protocol.sip.sip_manager
+Restart=always
+RestartSec=5
+# SIP需要较高优先级
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+---
+
+## 13. 实施路线图
+
+### 13.1 修订后的分阶段计划
+
+```
+Phase 0: 基础设施 (1周)
+════════════════════════
+  ├── Linux服务器环境搭建
+  ├── PostgreSQL + Redis + Nginx部署
+  ├── PJSIP编译安装与Python绑定验证
+  ├── FastAPI项目骨架搭建
+  ├── Vue3前端项目初始化
+  ├── systemd服务配置
+  └── 交付物: 可访问的空Web平台 + PJSIP验证通过
+
+Phase 1: 核心后端 (3周)
+════════════════════════
+  ├── 数据模型与数据库迁移
+  ├── SIP Manager进程 (UA生命周期管理)
+  ├── 测试调度器 (Celery任务)
+  ├── 测试上下文工厂
+  ├── 核心API (用例CRUD、执行、状态查询)
+  ├── WebSocket实时推送
+  ├── Playwright浏览器池
+  └── 交付物: API可调用, SIP终端可注册, 测试可执行
+
+Phase 2: Web网管前端 (3周)
+═══════════════════════════
+  ├── 仪表盘页面
+  ├── 用例管理页面 (列表/编辑/标签/筛选)
+  ├── 执行中心页面 (快速执行/批量执行)
+  ├── 实时执行监控页面 (进度条/日志/SIP事件流)
+  ├── 设备管理页面
+  ├── 报告中心页面 (列表/详情/趋势图)
+  ├── 系统设置页面
+  └── 交付物: 完整的Web管理界面, 可替代CLI
+
+Phase 3: 测试用例开发 (6周)
+═══════════════════════════
+  ├── IPPBX Web页面对象全量开发
+  ├── 十大功能域全部用例实现 (~268个)
+  ├── 场景参数系统
+  ├── 断言引擎全量实现
+  └── 交付物: 268个自动化用例, 全部可通过Web执行
+
+Phase 3.5: 硬件测试床搭建 (并行, 2周)
+═══════════════════════════════════════
+  ├── FXS/FXO硬件接入板卡采购与安装
+  ├── E1中继物理链路搭建（SS7/PRI/中国1号对端局）
+  ├── G3传真机（或T.38软传真终端）接入
+  ├── IP视频话机或视频软终端（ffmpeg模拟）部署
+  ├── PSTN模拟器（FXO环路中继测试用）
+  ├── IMS模拟器或真实IMS环境对接
+  ├── 测试床 yaml 配置（含硬件资源定义）
+  └── 交付物: 硬件测试床就绪, 可支撑全部测试类型
+
+Phase 4: 中继测试 + 信令跟踪 (4周)
+════════════════════════════════════
+  ├── E1中继场景参数 (SS7/PRI/C1)
+  ├── SIP中继场景参数
+  ├── 信令跟踪插件
+  ├── 信令断言引擎
+  ├── 配合局对接调试
+  ├── 信令监控Web页面
+  └── 交付物: 中继测试完整覆盖, 信令级验证
+
+Phase 4.5: 新增插件补齐产品覆盖 (并行, 4周)
+═════════════════════════════════════════════
+  ├── 传真插件(fax_plugin): T.38/T.30收发验证
+  ├── 视频插件(video_plugin): 视频SIP终端能力
+  ├── 自动总机插件(aa_ivr_plugin): IVR菜单导航
+  ├── 告警插件(alarm_plugin): 告警查询+故障注入
+  ├── FXO插件(fxo_plugin): 环路中继配置与呼叫
+  ├── DTMF功能码插件(dtmf_feature_plugin): 补充业务
+  ├── 大话务量插件(load_test_plugin): 并发压测
+  ├── 完成14个能力插件开发与集成测试
+  └── 交付物: 112个用例全部就绪, 覆盖率 ≥ 92%
+
+Phase 5: 优化与集成 (持续)
+═══════════════════════════
+  ├── 产线MES系统API对接
+  ├── 用户权限管理
+  ├── 通知系统 (邮件/企业微信)
+  ├── PDF报告导出
+  ├── 性能优化 (并行执行)
+  └── 交付物: 生产就绪平台
+```
+
+### 13.2 技术栈清单
+
+```
+┌─────────────┬──────────────────────────────────────┐
+│ 层           │ 技术                                  │
+├─────────────┼──────────────────────────────────────┤
+│ 操作系统    │ Ubuntu 22.04 LTS                      │
+│ 语言        │ Python 3.11 + TypeScript              │
+│ Web框架     │ FastAPI (uvicorn)                     │
+│ 前端框架    │ Vue 3 + Vite + TypeScript             │
+│ UI组件库    │ Naive UI                              │
+│ SIP引擎     │ PJSIP 2.14 (C库 + Python绑定)         │
+│ 浏览器自动化│ Playwright for Python                 │
+│ 任务队列    │ Celery + Redis                        │
+│ 数据库      │ PostgreSQL 15                         │
+│ 缓存/消息   │ Redis 7                               │
+│ Web服务器   │ Nginx                                 │
+│ 进程管理    │ systemd                               │
+│ 图表        │ ECharts                               │
+│ 代码编辑    │ Monaco Editor (Web端)                 │
+│ ORM         │ SQLAlchemy 2.0 + Alembic             │
+│ 测试框架    │ pytest (内部执行引擎)                  │
+└─────────────┴──────────────────────────────────────┘
+```
+
+---
+
+## 14. 硬件测试床规划
+
+### 14.1 设计原则
+
+自动化测试系统需同时覆盖**纯软件可测**与**需硬件接口**两类场景。SIP终端注册/Web网管/信令跟踪等纯软件测试通过V2的PJSIP+Playwright完成；FXS/FXO/E1/传真/视频等需物理接口的测试须规划硬件测试床。
+
+### 14.2 硬件测试床拓扑
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                         测试服务器 (Linux)                           │
+│   Nginx + FastAPI + Celery + PJSIP + Playwright                     │
+│   网卡1 (eth0): 测试网络 198.51.100.39/24                             │
+└────────────────────┬────────────────────────────────────────────────┘
+                     │ eth0
+                     ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                             LAN 交换机                              │
+└──────┬──────────┬──────────┬──────────┬──────────┬──────────────────┘
+       │          │          │          │          │
+       ▼          ▼          ▼          ▼          ▼
+  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────────┐
+  │ 被测IPPBX│ │ E1对端局 │ │PSTN模拟 │ │ FXS话机 │ │ IP视频话机  │
+  │CSU+TEU+ │ │SS7/PRI/ │ │(Teltone │ │(来电显  │ │(H.264视频) │
+  │SIU+MIU  │ │中国1号   │ │ TLS-4)  │ │示/拍叉) │ │            │
+  └────────┘ └────────┘ └────────┘ └────────┘ └────────────┘
+       │                                               │
+       ▼                                               ▼
+  ┌────────┐                                   ┌────────────┐
+  │ G3传真 │                                   │ IMS模拟器   │
+  │ (T.38) │                                   │ (SIP IMS)  │
+  └────────┘                                   └────────────┘
+```
+
+### 14.3 硬件资源清单
+
+| 资源 | 用途 | 连接方式 | 优先级 | 数量 |
+|------|------|----------|--------|------|
+| FXS模拟话机 | 来电显示/拍叉/传真/DTMF功能码 | IPPBX的FXS口 | P0 | ≥2 |
+| IP视频话机 | 视频通话测试(H.264) | LAN->IPPBX | P0 | ≥2 |
+| E1对端局 | SS7/PRI/中国1号呼叫 | E1线缆 | P0 | ≥1 |
+| PSTN模拟器 | FXO环路中继测试 | FXO口 | P1 | 1 |
+| FXO接口板(MIU) | 环路中继配置与呼叫 | IPPBX机框 | P1 | 1块 |
+| G3传真机 | 传真T.38收发测试 | FXS口 | P1 | 1 |
+| IMS模拟器 | IMS注册/中继测试 | LAN | P2 | 1(软仿真) |
+| T.38软终端 | T.38传真替代方案(无传真机时) | LAN->IPPBX | P2 | 软件 |
+
+### 14.4 测试床配置 (testbed yaml)
+
+```yaml
+# config/testbeds/testbed_full.yaml
+name: "full-testbed"
+description: "完整硬件测试床（含FXS/FXO/E1/传真/视频）"
+
+ip_addresses:
+  test_server: "198.51.100.39"
+  dut: "198.51.100.14"
+  e1_partner: "198.51.100.44"
+
+hardware:
+  fxs_phones:
+    - extension: "1001"
+      port: "FXS-1"
+      features: ["caller_id", "flash_hook", "dtmf"]
+    - extension: "1002"
+      port: "FXS-2"
+      features: ["caller_id", "flash_hook"]
+  ip_video_phones:
+    - extension: "2001"
+      protocol: "H.264"
+    - extension: "2002"
+      protocol: "H.264"  
+  e1_trunks:
+    - port: "E1-1"
+      signaling: "ss7"
+      partner: "198.51.100.44"
+    - port: "E1-2"
+      signaling: "pri"
+      partner: "198.51.100.44"
+    - port: "E1-3"
+      signaling: "china1"
+      partner: "198.51.100.44"
+  fxo_trunks:
+    - port: "FXO-1"
+      pstn_simulator: "Teltone-TLS4"
+  fax_machine:
+    - extension: "3001"
+      port: "FXS-3"
+      protocol: "T.38"
+  ims_simulator:
+    enabled: false  # 可选, 需要时启用
+
+sip_terminals:
+  near_a:
+    extension: "4001"
+    registrar: "198.51.100.14"
+  near_b:
+    extension: "4002"
+    registrar: "198.51.100.14"
+  far_a:
+    extension: "4003"
+    registrar: "198.51.100.44"
+  far_b:
+    extension: "4004"
+    registrar: "198.51.100.44"
+```
+
+### 14.5 关键硬件测试场景映射
+
+| 测试套件 | 必需硬件 | 替代方案(无硬件时) |
+|----------|----------|-------------------|
+| TC-01 基础配置(FXS/FXO/E1接口) | FXS话机+MIU+E1对端 | 仅配置验证,无信令测试 |
+| TC-03 基本呼叫(FXO出局/入局) | MIU FXO板+PSTN模拟 | 跳过FXO用例 |
+| TC-04 传真 | G3传真机或T.38软终端 | T.38软终端替代 |
+| TC-05 视频 | IP视频话机 | 软件ffmpeg SIP终端替代 |
+| TC-09 中继(E1/FXO) | E1对端+FXO+PSTN模拟 | 仅配置验证 |
+| TC-10 告警(E1告警) | E1物理链路 | 故障注入模拟部分告警 |
+
+---
+
+## 附录: 与v1.0差异总结
+
+| 维度 | v1.0 | v2.0 |
+|------|------|------|
+| 运行环境 | 通用 (Windows/Linux) | Linux服务器 |
+| 交互方式 | CLI/IDE | Web网管 (浏览器) |
+| 用户支持 | 单用户 | 多用户并发 |
+| SIP进程 | 嵌入测试进程 | 独立服务进程 (Unix Socket) |
+| 测试驱动 | pytest CLI | REST API + WebSocket |
+| 报告 | pytest-html静态文件 | Web实时看板 + DB历史 |
+| 数据存储 | 文件系统 | PostgreSQL + Redis + 文件系统 |
+| 产线集成 | 无 | REST API (供MES调用) |
+| 部署方式 | 手动 | systemd服务 (一键安装) |
+| 扩展方式 | 单机 | 多节点 (管理节点 + 测试节点) |
+| 中继/信令测试 | 全部保留 | 保留 + 信令数据API优先 |
+
+---
+
+```
+═══════════════════════════════════════════════════════════════════
+  文档结束
+  
+  v2.0 架构核心变化: Linux服务器 + Web网管平台
+  所有测试能力 (十大功能域 + E1/SIP中继 + 信令跟踪) 完整保留
+  新增: Web可视化管理、REST API、WebSocket实时监控、多用户支持
+═══════════════════════════════════════════════════════════════════
+```

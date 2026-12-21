@@ -1,0 +1,651 @@
+{
+  "_meta": {
+    "description": "TC-SIP-001~009、TC-SIP-013、TC-SIP-016、TC-SIP-017 的脱敏可复现计划；以 2026-11-30 只读核对的数据库 case-spec 为权威。",
+    "apply_requires_runtime_injection": true,
+    "credential_placeholder": "<inject-at-apply>",
+    "apply_note": "应用前必须从运行时 secret store 注入 slots.local.password 等敏感值；禁止把明文凭据写入或提交到仓库。应用后按既有流程完成审批/激活。"
+  },
+  "plans": [
+    {
+      "case_id": "TC-SIP-001",
+      "case_kind": "functional",
+      "scenario_id": "sip.register",
+      "scenario_version": 1,
+      "slots": {
+        "local": {
+          "ip": "198.51.100.3",
+          "port": 5080,
+          "number": "489501",
+          "account": "489501",
+          "password": "<inject-at-apply>"
+        },
+        "peer": {
+          "ip": "198.51.100.6",
+          "port": 5060
+        },
+        "scenario_file": "sipp/register_auth_param.xml",
+        "expect_status": "200"
+      },
+      "assertions": [
+        {
+          "id": "register_status",
+          "type": "sip_signal",
+          "require": {
+            "final_status": "${slots.expect_status}"
+          }
+        },
+        {
+          "id": "register_visible",
+          "type": "device_config",
+          "require": {
+            "number": "${slots.local.number}",
+            "registered": true
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "sentence": "1. SIPp 以 489501 向 198.51.100.6:5060 发送 REGISTER（Expires=300）；",
+          "covered_by": "step:run_register"
+        },
+        {
+          "sentence": "2. 等待 200 OK；",
+          "covered_by": "step:run_register"
+        },
+        {
+          "sentence": "3. 查询设备注册列表。",
+          "covered_by": "step:run_register"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.95,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SIP-002",
+      "case_kind": "functional",
+      "scenario_id": "sip.register",
+      "scenario_version": 1,
+      "slots": {
+        "local": {
+          "ip": "198.51.100.3",
+          "port": 5080,
+          "number": "489501",
+          "account": "489501",
+          "password": "<inject-at-apply>"
+        },
+        "peer": {
+          "ip": "198.51.100.6",
+          "port": 5060
+        },
+        "scenario_file": "sipp/register_auth_param.xml",
+        "expect_status": "200"
+      },
+      "assertions": [
+        {
+          "id": "register_status",
+          "type": "sip_signal",
+          "require": {
+            "final_status": "${slots.expect_status}"
+          }
+        },
+        {
+          "id": "register_visible",
+          "type": "device_config",
+          "require": {
+            "number": "${slots.local.number}",
+            "registered": true
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "sentence": "1. SIPp 发送无鉴权 REGISTER；",
+          "covered_by": "step:run_register"
+        },
+        {
+          "sentence": "2. 收到 401 后按 Digest 重发；",
+          "covered_by": "step:run_register"
+        },
+        {
+          "sentence": "3. 收到 200。",
+          "covered_by": "step:run_register"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.95,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SIP-003",
+      "case_kind": "functional",
+      "scenario_id": "sip.register",
+      "scenario_version": 1,
+      "slots": {
+        "local": {
+          "ip": "198.51.100.3",
+          "port": 5080,
+          "number": "489501",
+          "account": "489501",
+          "password": "<inject-at-apply>"
+        },
+        "peer": {
+          "ip": "198.51.100.6",
+          "port": 5060
+        },
+        "scenario_file": "sipp/register_unreg_param.xml",
+        "expect_status": "200"
+      },
+      "assertions": [
+        {
+          "id": "register_status",
+          "type": "sip_signal",
+          "require": {
+            "final_status": "${slots.expect_status}"
+          }
+        },
+        {
+          "id": "register_visible",
+          "type": "device_config",
+          "require": {
+            "number": "${slots.local.number}",
+            "registered": true
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "sentence": "1. 先注册 489501；",
+          "covered_by": "step:run_register"
+        },
+        {
+          "sentence": "2. 发送 REGISTER（Expires=0）；",
+          "covered_by": "step:run_register"
+        },
+        {
+          "sentence": "3. 查询注册列表。",
+          "covered_by": "step:run_register"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.95,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SIP-004",
+      "case_kind": "functional",
+      "scenario_id": "sip.register",
+      "scenario_version": 1,
+      "slots": {
+        "local": {
+          "ip": "198.51.100.3",
+          "port": 5080,
+          "number": "489501",
+          "account": "489501",
+          "password": "<inject-at-apply>"
+        },
+        "peer": {
+          "ip": "198.51.100.6",
+          "port": 5060
+        },
+        "scenario_file": "sipp/register_rereg_param.xml",
+        "expect_status": "200",
+        "expect_failure": false
+      },
+      "assertions": [
+        {
+          "id": "register_status",
+          "type": "sip_signal",
+          "require": {
+            "final_status": "${slots.expect_status}"
+          }
+        },
+        {
+          "id": "register_visible",
+          "type": "device_config",
+          "require": {
+            "number": "${slots.local.number}",
+            "registered": true
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "sentence": "1. 注册（Expires=60）；",
+          "covered_by": "step:run_register"
+        },
+        {
+          "sentence": "2. 在到期前重发 REGISTER；",
+          "covered_by": "step:run_register"
+        },
+        {
+          "sentence": "3. 检查有效期。",
+          "covered_by": "step:run_register"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.95,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SIP-005",
+      "case_kind": "functional",
+      "scenario_id": "sip.register",
+      "scenario_version": 1,
+      "slots": {
+        "local": {
+          "ip": "198.51.100.3",
+          "port": 5080,
+          "number": "489501",
+          "account": "489501",
+          "password": "<inject-at-apply>"
+        },
+        "peer": {
+          "ip": "198.51.100.6",
+          "port": 5060
+        },
+        "scenario_file": "sipp/register_auth_param.xml",
+        "expect_status": "403",
+        "expect_failure": true
+      },
+      "assertions": [
+        {
+          "id": "register_status",
+          "type": "sip_signal",
+          "require": {
+            "final_status": "${slots.expect_status}"
+          }
+        },
+        {
+          "id": "register_visible",
+          "type": "device_config",
+          "require": {
+            "number": "${slots.local.number}",
+            "registered": true
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "sentence": "1. SIPp 使用错误密码发送 REGISTER；",
+          "covered_by": "step:run_register"
+        },
+        {
+          "sentence": "2. 观察响应。",
+          "covered_by": "step:run_register"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.95,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SIP-006",
+      "case_kind": "functional",
+      "scenario_id": "call.ip_to_ip",
+      "scenario_version": 1,
+      "slots": {
+        "caller": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "callee": {
+          "number": "489995",
+          "account": "489995"
+        },
+        "talk_duration": 3
+      },
+      "assertions": [
+        {
+          "id": "register_ok",
+          "type": "phone_status",
+          "require": {
+            "registered": true
+          }
+        },
+        {
+          "id": "signaling_complete",
+          "type": "sip_signal",
+          "require_sequence": [
+            "INVITE",
+            "200",
+            "ACK",
+            "BYE"
+          ]
+        },
+        {
+          "id": "cdr_exists",
+          "type": "cdr",
+          "require": {
+            "caller": "${slots.caller.number}",
+            "callee": "${slots.callee.number}",
+            "min_records": 1
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "sentence": "1. 主叫 489999 注册；",
+          "covered_by": "step:template"
+        },
+        {
+          "sentence": "2. 向 489995 发 INVITE；",
+          "covered_by": "step:template"
+        },
+        {
+          "sentence": "3. 被叫 180/200，主叫 ACK；",
+          "covered_by": "step:template"
+        },
+        {
+          "sentence": "4. 通话 3 秒后 BYE。",
+          "covered_by": "step:template"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.95,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SIP-007",
+      "case_kind": "functional",
+      "scenario_id": "sip.prack",
+      "scenario_version": 1,
+      "slots": {
+        "caller": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "callee": {
+          "number": "489995",
+          "account": "489995"
+        },
+        "local": {
+          "ip": "198.51.100.9",
+          "port": 5090
+        },
+        "peer": {
+          "ip": "198.51.100.20",
+          "port": 5090
+        }
+      },
+      "assertions": [
+        {
+          "id": "prack_ok",
+          "type": "sip_signal",
+          "require_sequence": [
+            "INVITE",
+            "183",
+            "PRACK",
+            "200"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "sentence": "1. INVITE 带 100rel；",
+          "covered_by": "step:template"
+        },
+        {
+          "sentence": "2. 收到 183（SDP）；",
+          "covered_by": "step:template"
+        },
+        {
+          "sentence": "3. 发 PRACK；",
+          "covered_by": "step:template"
+        },
+        {
+          "sentence": "4. 收到 200(PRACK) 后 180/200。",
+          "covered_by": "step:template"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.9,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SIP-008",
+      "case_kind": "functional",
+      "scenario_id": "sip.session_timer",
+      "scenario_version": 1,
+      "slots": {
+        "caller": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "callee": {
+          "number": "489995",
+          "account": "489995"
+        },
+        "local": {
+          "ip": "198.51.100.9",
+          "port": 5091
+        },
+        "peer": {
+          "ip": "198.51.100.20",
+          "port": 5090
+        }
+      },
+      "assertions": [
+        {
+          "id": "session_timer_ok",
+          "type": "sip_signal",
+          "require_sequence": [
+            "INVITE",
+            "183"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "sentence": "1. INVITE 带 Session-Expires=90；",
+          "covered_by": "step:template"
+        },
+        {
+          "sentence": "2. 通话中发 UPDATE 或 re-INVITE；",
+          "covered_by": "step:template"
+        },
+        {
+          "sentence": "3. 观察会话保持。",
+          "covered_by": "step:template"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.9,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SIP-009",
+      "case_kind": "functional",
+      "scenario_id": "sip.call_cancel",
+      "scenario_version": 1,
+      "slots": {
+        "caller": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "callee": {
+          "number": "489995",
+          "account": "489995"
+        },
+        "local": {
+          "ip": "198.51.100.9",
+          "port": 5088
+        },
+        "peer": {
+          "ip": "198.51.100.20",
+          "port": 5090
+        }
+      },
+      "assertions": [
+        {
+          "id": "cancel_487",
+          "type": "sip_signal",
+          "require_sequence": [
+            "INVITE",
+            "183",
+            "CANCEL",
+            "200",
+            "487",
+            "ACK"
+          ]
+        }
+      ],
+      "coverage": [
+        {
+          "sentence": "1. INVITE 后收到 180；",
+          "covered_by": "step:run_cancel"
+        },
+        {
+          "sentence": "2. 发送 CANCEL；",
+          "covered_by": "step:run_cancel"
+        },
+        {
+          "sentence": "3. 观察 200(CANCEL) 与 487(INVITE)。",
+          "covered_by": "step:run_cancel"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.95,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SIP-013",
+      "case_kind": "functional",
+      "scenario_id": "sip.options",
+      "scenario_version": 1,
+      "slots": {
+        "local": {
+          "ip": "198.51.100.3",
+          "port": 5081,
+          "number": "489501",
+          "account": "489501"
+        },
+        "peer": {
+          "ip": "198.51.100.6",
+          "port": 5060
+        }
+      },
+      "assertions": [
+        {
+          "id": "options_ok",
+          "type": "sip_signal",
+          "require": {
+            "response": "200"
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "sentence": "1. 向 198.51.100.6:5060 发 OPTIONS；",
+          "covered_by": "step:run_options"
+        },
+        {
+          "sentence": "2. 读取 Allow/Supported/Accept。",
+          "covered_by": "step:run_options"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.95,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SIP-016",
+      "case_kind": "functional",
+      "scenario_id": "sip.sdp_offer",
+      "scenario_version": 1,
+      "slots": {
+        "caller": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "callee": {
+          "number": "489995",
+          "account": "489995"
+        },
+        "local": {
+          "ip": "198.51.100.9",
+          "port": 5094
+        },
+        "peer": {
+          "ip": "198.51.100.20",
+          "port": 5090
+        }
+      },
+      "assertions": [
+        {
+          "id": "sdp_answer",
+          "type": "sip_signal",
+          "require_sequence": [
+            "INVITE",
+            "183"
+          ],
+          "require": {
+            "sdp_contains": [
+              "m=audio"
+            ],
+            "sdp_codecs": [
+              "PCMA"
+            ]
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "sentence": "1. INVITE offer G711A/G729；",
+          "covered_by": "step:run_sdp_offer"
+        },
+        {
+          "sentence": "2. 核对 answer。",
+          "covered_by": "step:run_sdp_offer"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.9,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SIP-017",
+      "case_kind": "functional",
+      "scenario_id": "sip.dtmf",
+      "scenario_version": 1,
+      "slots": {
+        "caller": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "callee": {
+          "number": "489995",
+          "account": "489995"
+        },
+        "digits": "1234",
+        "talk_duration": 2
+      },
+      "assertions": [
+        {
+          "id": "dtmf_sent",
+          "type": "phone_status",
+          "require": {
+            "dtmf_sent": "${slots.digits}"
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "sentence": "1. 建立呼叫；",
+          "covered_by": "step:template"
+        },
+        {
+          "sentence": "2. 发送 RFC4733 DTMF；",
+          "covered_by": "step:template"
+        },
+        {
+          "sentence": "3. 再用 SIP INFO 发送。",
+          "covered_by": "step:template"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.85,
+      "needs_review": true
+    }
+  ]
+}

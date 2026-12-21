@@ -1,0 +1,35 @@
+[Unit]
+Description=IPPBX Test Platform SIP Manager
+After=network.target
+
+[Service]
+Type=exec
+User=ippbx
+Group=ippbx
+WorkingDirectory=/opt/AutoTestForIPPBX
+Environment="PATH=/opt/AutoTestForIPPBX/venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONPATH=/opt/AutoTestForIPPBX"
+Environment="PGSSLMODE=disable"
+EnvironmentFile=/etc/sysconfig/ippbx-test
+ExecStart=/opt/AutoTestForIPPBX/venv/bin/python -m app.protocol.sip.sip_manager
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+# 服务加固（T-G-OPS-3）
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/opt/AutoTestForIPPBX/data /run/sipp /var/log
+RestrictSUIDSGID=true
+LockPersonality=true
+# SipManager 需要 Unix Socket 运行时目录
+RuntimeDirectory=sipp
+RuntimeDirectoryMode=0755
+
+[Install]
+WantedBy=multi-user.target

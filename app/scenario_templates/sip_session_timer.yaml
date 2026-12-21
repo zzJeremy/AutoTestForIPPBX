@@ -1,0 +1,33 @@
+id: sip.session_timer
+version: 1
+category: sip
+display_name: SIP Session Timer（Min-SE 协商）
+applicability:
+  modules: [辅助功能]
+  interface_pairs: [[IP用户(SIP), SIP中继], [IP用户(SIP), IP用户(SIP)]]
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_session_timer
+    action: sipp
+    description: "SIPp Session Timer：${slots.caller.number} → ${slots.callee.number}（Session-Expires=180）"
+    params:
+      scenario_id: sip_session_timer
+      scenario_file: sipp/uac_session_timer_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.caller.number}"
+        field1: "${slots.callee.number}"
+assertions:
+  - {id: session_timer_ok, type: sip_signal, require_sequence: [INVITE, "183"]}
+evidence:
+  required: [session_timer_ok]

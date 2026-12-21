@@ -1,0 +1,33 @@
+id: sip.prack
+version: 1
+category: sip
+display_name: SIP 183 早期媒体 + PRACK（100rel）
+applicability:
+  modules: [辅助功能, 基本呼叫]
+  interface_pairs: [[IP用户(SIP), SIP中继], [IP用户(SIP), IP用户(SIP)]]
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_prack
+    action: sipp
+    description: "SIPp PRACK：${slots.caller.number} → ${slots.callee.number}"
+    params:
+      scenario_id: sip_prack
+      scenario_file: sipp/uac_prack_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.caller.number}"
+        field1: "${slots.callee.number}"
+assertions:
+  - {id: prack_ok, type: sip_signal, require_sequence: [INVITE, "183", PRACK, "200"]}
+evidence:
+  required: [prack_ok]

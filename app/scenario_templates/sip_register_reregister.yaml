@@ -1,0 +1,41 @@
+id: sip.register_reregister
+version: 1
+category: sip
+display_name: SIP 重注册流程头域一致性（CSeq 递增→200）
+applicability:
+  modules: [辅助功能]
+  interface_pairs: [[IP用户(SIP), SIP中继]]
+slots:
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_reregister
+    action: sipp
+    description: "SIPp 重注册：${slots.local.account} → ${slots.peer.ip}:${slots.peer.port}"
+    params:
+      scenario_id: sip_register_reregister
+      scenario_file: sipp/register_rereg_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.local.account}"
+        auth_username: "${slots.local.account}"
+        auth_password: "${slots.local.password}"
+assertions:
+  - id: reregister_sequence
+    type: sip_signal
+    require_sequence: [REGISTER, "200", REGISTER, "200"]
+    require:
+      final_status: "200"
+      response_absent: ["500", "503"]
+      header_checks:
+        - {direction: sent, method: REGISTER, header: "Expires", equals: "3600"}
+        - {direction: sent, method: REGISTER, header: "CSeq", contains: "3 REGISTER"}
+        - {direction: received, status_code: "200", header: "CSeq", contains: REGISTER}
+evidence:
+  required: [reregister_sequence]

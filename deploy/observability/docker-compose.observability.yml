@@ -1,0 +1,98 @@
+# 独立可观测性栈：Prometheus + Grafana + Loki + Promtail。
+# 启动：GRAFANA_ADMIN_PASSWORD=... scripts/observability_up.sh --up
+# 说明：全部服务使用 host network，复用宿主机 127.0.0.1 上的现有配置：
+#   - Prometheus 抓取 API 127.0.0.1:8003/metrics
+#   - Promtail 推送日志到 Loki 127.0.0.1:3100
+#   - Grafana 数据源指向 Prometheus 127.0.0.1:9090 / Loki 127.0.0.1:3100
+# 四个服务均通过配置/启动参数绑定 127.0.0.1（Prometheus/Grafana 命令行/环境变量，
+# Loki/Promtail 的 http/grpc_listen_address），仍建议配合防火墙/反向代理限制访问。
+name: ippbx-observability
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: ${OBS_CONTAINER_PREFIX:-ippbx}-prometheus
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.listen-address=127.0.0.1:9090
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9090/-/healthy >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  grafana:
+    image: grafana/grafana:11.2.2
+    container_name: ${OBS_CONTAINER_PREFIX:-ippbx}-grafana
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD must be set}"
+      GF_SERVER_HTTP_ADDR: 127.0.0.1
+      GF_SERVER_HTTP_PORT: "${GRAFANA_HTTP_PORT:-3000}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_INSTALL_PLUGINS: ""
+    volumes:
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./grafana-dashboard.json:/var/lib/grafana/dashboards/ippbx-dashboard.json:ro
+      - grafana_data:/var/lib/grafana
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:${GRAFANA_HTTP_PORT:-3000}/api/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  loki:
+    image: grafana/loki:3.2.1
+    container_name: ${OBS_CONTAINER_PREFIX:-ippbx}-loki
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./loki-config.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3100/ready >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  promtail:
+    image: grafana/promtail:3.2.1
+    container_name: ${OBS_CONTAINER_PREFIX:-ippbx}-promtail
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      - loki
+    command:
+      - -config.file=/etc/promtail/config.yml
+    volumes:
+      - ./promtail-config.yml:/etc/promtail/config.yml:ro
+      - /opt/AutoTestForIPPBX/data/logs:/opt/AutoTestForIPPBX/data/logs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9080/ready >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  loki_data:

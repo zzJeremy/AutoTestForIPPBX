@@ -1,0 +1,45 @@
+id: sip.dtmf_info
+version: 1
+category: sip
+display_name: SIP INFO DTMF 消息头与顺序一致性
+applicability:
+  modules: [辅助功能]
+  interface_pairs: [[IP用户(SIP), IP用户(SIP)], [IP用户(SIP), SIP中继]]
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_dtmf_info
+    action: sipp
+    description: "SIPp INFO DTMF：${slots.caller.number} → ${slots.callee.number}"
+    params:
+      scenario_id: sip_dtmf_info
+      scenario_file: sipp/uac_dtmf_info_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.caller.number}"
+        field1: "${slots.callee.number}"
+assertions:
+  - id: dtmf_info_conformance
+    type: sip_signal
+    require_sequence: [INVITE, "200", ACK, INFO, "200", BYE, "200"]
+    require:
+      final_status: "200"
+      response_absent: ["415", "500", "503"]
+      header_checks:
+        - {direction: sent, method: INFO, header: "CSeq", contains: INFO}
+        - {direction: sent, method: INFO, header: "Content-Type", contains: application/dtmf-relay}
+        - {direction: sent, method: INFO, header: "From", present: true}
+        - {direction: sent, method: INFO, header: "To", present: true}
+        - {direction: sent, method: INFO, header: "Call-ID", present: true}
+        - {direction: received, status_code: "200", header: "CSeq", contains: INFO}
+evidence:
+  required: [dtmf_info_conformance]

@@ -1,0 +1,82 @@
+id: sup.call_forward
+version: 1
+category: supplementary
+display_name: 呼叫前转（登记 → 触发 → 撤销）
+applicability:
+  modules: [补充业务]
+  interface_pairs:
+    - [IP用户(SIP), IP用户(SIP)]
+    - [FXS模拟用户, IP用户(SIP)]
+  exclude_case_types: [性能测试, 可靠性测试]
+
+slots:
+  - {name: a, kind: actor, required: true}
+  - {name: b, kind: actor, required: true}
+  - {name: c, kind: actor, required: true}
+  - {name: forward_type, kind: enum, values: [unconditional, busy, no_answer], required: true}
+  - {name: register_code, kind: literal, required: true}
+  - {name: cancel_code, kind: literal, required: true}
+  - {name: no_answer_timeout, kind: duration, required: false, default: 30, unit: s}
+  - {name: skip_cancel, kind: bool, required: false, default: false}
+
+steps:
+  - name: register_a
+    action: register
+    description: "登记方 ${slots.a.number} 注册"
+    params: {extension: "${slots.a.account}"}
+  - name: register_b
+    action: register
+    description: "触发方 ${slots.b.number} 注册"
+    params: {extension: "${slots.b.account}"}
+  - name: register_c
+    action: register
+    description: "前转目标 ${slots.c.number} 注册"
+    params: {extension: "${slots.c.account}"}
+  - name: enable_forward
+    action: dtmf
+    description: "登记方拨打 ${slots.register_code} 登记前转"
+    params: {ua_id: "${slots.a.number}", digits: "${slots.register_code}"}
+  - name: settle
+    action: wait
+    description: "等待业务生效"
+    params: {duration: 2}
+  - name: b_calls_a
+    action: call
+    description: "触发方 ${slots.b.number} 呼叫 ${slots.a.number}"
+    params: {from_ua: "${slots.b.number}", callee: "${slots.a.number}"}
+  - name: c_answers
+    action: answer
+    description: "前转目标 ${slots.c.number} 应答"
+    params: {ua_id: "${slots.c.number}"}
+  - name: talk
+    action: wait
+    description: "通话 3 秒"
+    params: {duration: 3}
+  - name: hangup_b
+    action: hangup
+    description: "触发方挂机"
+    params: {ua_id: "${slots.b.number}"}
+  - name: disable_forward
+    action: dtmf
+    description: "登记方拨打 ${slots.cancel_code} 撤销前转"
+    params: {ua_id: "${slots.a.number}", digits: "${slots.cancel_code}"}
+    when: "slots.skip_cancel != true"
+
+assertions:
+  - id: forwarded_to_c
+    type: sip_signal
+    require:
+      invite_request_uri_equals: "${slots.c.number}"
+  - id: signaling_complete
+    type: sip_signal
+    require_sequence: [INVITE, "180", "200", ACK, BYE]
+  - id: cdr_forwarded
+    type: cdr
+    require:
+      caller: "${slots.b.number}"
+      callee: "${slots.c.number}"
+      min_records: 1
+
+evidence:
+  required: [forwarded_to_c, signaling_complete]
+  optional: [cdr_forwarded]

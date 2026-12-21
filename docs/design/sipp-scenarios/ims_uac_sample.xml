@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE scenario SYSTEM "sipp.dtd">
+
+<!-- IMS 主叫：REGISTER(摘要认证) -> INVITE 181<被叫> @P-CSCF -->
+<scenario name="IMS UAC register + 181 prefix call">
+
+  <send retrans="500">
+    <![CDATA[
+      REGISTER sip:ims.mnc001.mcc001.3gppnetwork.org SIP/2.0
+      Via: SIP/2.0/UDP [local_ip]:[local_port];branch=[branch]
+      From: <sip:13800138002@ims.mnc001.mcc001.3gppnetwork.org>;tag=[call_number]
+      To: <sip:13800138002@ims.mnc001.mcc001.3gppnetwork.org>
+      Call-ID: [call_id]
+      CSeq: 1 REGISTER
+      Contact: <sip:13800138002@[local_ip]:[local_port];transport=udp>
+      Expires: 600
+      Max-Forwards: 70
+      User-Agent: sipp-ims-uac
+      Content-Length: 0
+
+    ]]>
+  </send>
+
+  <recv response="401" auth="true" />
+
+  <send retrans="500">
+    <![CDATA[
+      REGISTER sip:ims.mnc001.mcc001.3gppnetwork.org SIP/2.0
+      Via: SIP/2.0/UDP [local_ip]:[local_port];branch=[branch]
+      From: <sip:13800138002@ims.mnc001.mcc001.3gppnetwork.org>;tag=[call_number]
+      To: <sip:13800138002@ims.mnc001.mcc001.3gppnetwork.org>
+      Call-ID: [call_id]
+      CSeq: 2 REGISTER
+      Contact: <sip:13800138002@[local_ip]:[local_port];transport=udp>
+      Expires: 600
+      Max-Forwards: 70
+      User-Agent: sipp-ims-uac
+      [authentication username="13800138002@ims.mnc001.mcc001.3gppnetwork.org" password="ExampleSipPass02"]
+      Content-Length: 0
+
+    ]]>
+  </send>
+
+  <recv response="200" />
+
+  <pause milliseconds="500" />
+
+  <send retrans="500">
+    <![CDATA[
+      INVITE sip:18113800138002@ims.mnc001.mcc001.3gppnetwork.org SIP/2.0
+      Via: SIP/2.0/UDP [local_ip]:[local_port];branch=[branch]
+      Max-Forwards: 70
+      From: <sip:13800138002@ims.mnc001.mcc001.3gppnetwork.org>;tag=[call_number]
+      To: <sip:18113800138002@ims.mnc001.mcc001.3gppnetwork.org>
+      Call-ID: [call_id]
+      CSeq: 3 INVITE
+      Contact: <sip:13800138002@[local_ip]:[local_port];transport=udp>
+      Allow: INVITE,ACK,CANCEL,BYE,OPTIONS,PRACK,UPDATE
+      Supported: 100rel
+      Content-Type: application/sdp
+      Content-Length: [len]
+
+      v=0
+      o=- 1 1 IN IP4 [local_ip]
+      s=sipp
+      c=IN IP4 [local_ip]
+      t=0 0
+      m=audio 6008 RTP/AVP 8
+      a=rtpmap:8 PCMA/8000
+      a=sendrecv
+
+    ]]>
+  </send>
+
+  <recv response="100" optional="true" />
+  <recv response="180" optional="true" />
+  <recv response="183" optional="true" />
+  <recv response="200" rtd="1" />
+
+  <send>
+    <![CDATA[
+      ACK sip:18113800138002@ims.mnc001.mcc001.3gppnetwork.org SIP/2.0
+      Via: SIP/2.0/UDP [local_ip]:[local_port];branch=[branch]
+      Max-Forwards: 70
+      From: <sip:13800138002@ims.mnc001.mcc001.3gppnetwork.org>;tag=[call_number]
+      To: <sip:18113800138002@ims.mnc001.mcc001.3gppnetwork.org>[peer_tag_param]
+      Call-ID: [call_id]
+      CSeq: 3 ACK
+      Contact: <sip:13800138002@[local_ip]:[local_port];transport=udp>
+      Content-Length: 0
+
+    ]]>
+  </send>
+
+  <pause milliseconds="25000" />
+
+  <send retrans="500">
+    <![CDATA[
+      BYE sip:[peer_ip]:[peer_port] SIP/2.0
+      Via: SIP/2.0/UDP [local_ip]:[local_port];branch=[branch]
+      Max-Forwards: 70
+      From: <sip:13800138002@ims.mnc001.mcc001.3gppnetwork.org>;tag=[call_number]
+      To: <sip:18113800138002@ims.mnc001.mcc001.3gppnetwork.org>[peer_tag_param]
+      Call-ID: [call_id]
+      CSeq: 4 BYE
+      Content-Length: 0
+
+    ]]>
+  </send>
+
+  <recv response="200" />
+
+</scenario>

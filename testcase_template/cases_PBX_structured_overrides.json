@@ -1,0 +1,3861 @@
+{
+  "TC-PBXALM-001": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_alarms",
+          "description": "查询告警日志",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "查询告警"
+          }
+        },
+        {
+          "name": "export_alarms",
+          "description": "导出告警日志",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "AlarmLogPage",
+            "method": "export",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖告警查询与导出；blocked：单独/全部确认会改变设备告警状态，注入 1000/10000 条、主备切换和单板插拔需人工/DB 写，不自动执行。R2 失败步骤补丁，非 case_no_executable_steps。",
+    "parameters": {},
+    "timeout_sec": 180
+  },
+  "TC-PBXALM-002": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_operation_logs",
+          "description": "查询操作日志",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "查询操作日志"
+          }
+        },
+        {
+          "name": "export_operation_logs",
+          "description": "导出操作日志",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "OperationLogPage",
+            "method": "export",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖操作日志查询与导出；blocked：文件大小上限、30 天自动删除和跨日保留策略需长时/文件系统验证。R2 失败步骤补丁，非 case_no_executable_steps。",
+    "parameters": {},
+    "timeout_sec": 180
+  },
+  "TC-PBXALM-003": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_cdr_logs",
+          "description": "查询话单日志",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "查询话单"
+          }
+        },
+        {
+          "name": "export_cdr_logs",
+          "description": "导出话单日志",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "CdrLogPage",
+            "method": "export",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖话单查询与导出；blocked：通话后文件生成、字段完整性、30 天删除及 48h 大话务量需呼叫/长时压测。R2 未产出该例结果，按用户指定告警模块纳入。",
+    "parameters": {},
+    "timeout_sec": 180
+  },
+  "TC-PBXAUX-001": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：号码长度/内容边界需要逐值提交并判断校验提示，现有 NumberConfigPage.add 没有边界矩阵与失败语义，不能编造 20/24 位及 * # 字符结果；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：号码长度/内容边界需要逐值提交并判断校验提示，现有 NumberConfigPage.add 没有边界矩阵与失败语义，不能编造 20/24 位及 * # 字符结果；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXAUX-002": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：DTMF 检测/生成需要 RFC2833/SIPINFO/INBAND 双向呼叫、媒体协商和二次拨号，硬件/IMS 配合不可由 Web 查询替代；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：DTMF 检测/生成需要 RFC2833/SIPINFO/INBAND 双向呼叫、媒体协商和二次拨号，硬件/IMS 配合不可由 Web 查询替代；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXAUX-010": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：编解码支持需要双向媒体协商、优先级差异和抓包，现有 MediaConfigPage 只能设置/读取配置，不能证明 RTP 协商成功；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：编解码支持需要双向媒体协商、优先级差异和抓包，现有 MediaConfigPage 只能设置/读取配置，不能证明 RTP 协商成功；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXAUX-016": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：满配置/最小配置/典型配置需要真实 CSU/TEU/SIU 板卡组合及基本功能/补充业务/中继呼叫验证；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：满配置/最小配置/典型配置需要真实 CSU/TEU/SIU 板卡组合及基本功能/补充业务/中继呼叫验证；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXAUX-045": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_backup_status",
+          "description": "读取备份状态/记录",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "DataRecoveryPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖备份状态读取；blocked：每天 02:00、30 天保留、FTP 外置存储、修改系统时间及呼叫呼损需长时与外部服务器，不在非呼叫补丁中执行。R2 case_no_executable_steps。",
+    "parameters": {}
+  },
+  "TC-PBXAUX-051": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：ISUP 协议一致性必须在真实 ISUP 呼叫和补充业务信令中跟踪，当前无信令仿真/真实 E1 话务；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：ISUP 协议一致性必须在真实 ISUP 呼叫和补充业务信令中跟踪，当前无信令仿真/真实 E1 话务；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXAUX-052": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：DSS1 协议一致性必须在真实 PRI 呼叫和补充业务信令中跟踪，当前无信令仿真/真实 E1 话务；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：DSS1 协议一致性必须在真实 PRI 呼叫和补充业务信令中跟踪，当前无信令仿真/真实 E1 话务；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXAUX-053": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：MTP-3 协议一致性需要本端/对端真实 7 号信令消息交互，页面查询不能替代；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：MTP-3 协议一致性需要本端/对端真实 7 号信令消息交互，页面查询不能替代；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXAUX-055": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：RTP/RTCP 支持需要真实媒体流与抓包/统计，Web/SSH 只读动作不能合成媒体证据；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：RTP/RTCP 支持需要真实媒体流与抓包/统计，Web/SSH 只读动作不能合成媒体证据；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXMGT-009": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：CSU 单板用例的核心是E1/ISUP/PRI 中继对接与出入局呼叫，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：CSU 单板用例的核心是E1/ISUP/PRI 中继对接与出入局呼叫，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXMGT-010": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：CSU 单板用例的核心是FXS 来电显示 DTMF/FSK 与话机振铃，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：CSU 单板用例的核心是FXS 来电显示 DTMF/FSK 与话机振铃，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXMGT-012": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：CSU 单板用例的核心是R 键/拍叉、三方通话与示波器测量，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：CSU 单板用例的核心是R 键/拍叉、三方通话与示波器测量，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXMGT-014": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：CSU 单板用例的核心是拨号音/回铃音/忙音/催挂音听音与全部端口重复，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：CSU 单板用例的核心是拨号音/回铃音/忙音/催挂音听音与全部端口重复，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXMGT-022": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：TEU 单板用例的核心是E1/ISUP/PRI 中继对接、厚膜电路更换与呼叫，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：TEU 单板用例的核心是E1/ISUP/PRI 中继对接、厚膜电路更换与呼叫，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXMGT-023": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：TEU 单板用例的核心是FXS 来电显示 DTMF/FSK 与话机振铃，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：TEU 单板用例的核心是FXS 来电显示 DTMF/FSK 与话机振铃，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXMGT-025": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：TEU 单板用例的核心是R 键/拍叉、三方通话与示波器测量，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：TEU 单板用例的核心是R 键/拍叉、三方通话与示波器测量，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXMGT-027": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：TEU 单板用例的核心是信号音听音、IMS 新业务与全部端口重复，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：TEU 单板用例的核心是信号音听音、IMS 新业务与全部端口重复，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXMGT-035": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：SIU 单板用例的核心是FXS 来电显示 DTMF/FSK 与话机振铃，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：SIU 单板用例的核心是FXS 来电显示 DTMF/FSK 与话机振铃，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXMGT-037": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：SIU 单板用例的核心是R 键/拍叉、三方通话与示波器测量，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：SIU 单板用例的核心是R 键/拍叉、三方通话与示波器测量，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXMGT-039": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：SIU 单板用例的核心是信号音听音、IMS 新业务与全部端口重复，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：SIU 单板用例的核心是信号音听音、IMS 新业务与全部端口重复，需要物理端口/话机/线路配合，现有插件不能合成真实硬件状态；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXMGT-055": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "refresh_calls",
+          "description": "刷新呼叫状态列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "CallStatusPage",
+            "method": "refresh",
+            "params": {}
+          }
+        },
+        {
+          "name": "query_active_calls",
+          "description": "读取当前活跃呼叫",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "CallStatusPage",
+            "method": "get_active_calls",
+            "params": {}
+          }
+        },
+        {
+          "name": "query_case_numbers",
+          "description": "按本用例主被叫号码筛选呼叫状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "CallStatusPage",
+            "method": "query",
+            "params": {
+              "caller": "${status_caller}",
+              "callee": "${status_callee}"
+            }
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖呼叫状态刷新、全量读取和按主被叫筛选；blocked：原例要求的通话中在线/离线/占线统计与持续通话需呼叫编排或人工维持会话。R2 case_no_executable_steps。",
+    "parameters": {
+      "status_caller": "485087",
+      "status_callee": "485086"
+    }
+  },
+  "TC-PBXMGT-056": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "start_sip_trace",
+          "description": "按主叫号码启动 SIP 消息跟踪",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SipTracePage",
+            "method": "start",
+            "params": {
+              "filter": "${trace_filter}"
+            }
+          }
+        },
+        {
+          "name": "trace_window",
+          "description": "保留 3 秒跟踪窗口",
+          "action": "wait",
+          "params": {
+            "duration": 3
+          }
+        },
+        {
+          "name": "stop_sip_trace",
+          "description": "停止 SIP 消息跟踪",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SipTracePage",
+            "method": "stop",
+            "params": {}
+          }
+        },
+        {
+          "name": "read_sip_trace",
+          "description": "读取 SIP 跟踪数据",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SipTracePage",
+            "method": "get_trace_data",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖 SIP 跟踪启动、停止、取数；blocked：原例要求的呼叫中信令完整性与自动保存需真实呼叫及文件保存能力。R2 case_no_executable_steps。",
+    "parameters": {
+      "trace_filter": "485085"
+    }
+  },
+  "TC-PBXMGT-057": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "start_signal_trace",
+          "description": "启动中继信令跟踪（不指定链路，避免编造链路标识）",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SignalTracePage",
+            "method": "start",
+            "params": {
+              "link": ""
+            }
+          }
+        },
+        {
+          "name": "trace_window",
+          "description": "保留 3 秒跟踪窗口",
+          "action": "wait",
+          "params": {
+            "duration": 3
+          }
+        },
+        {
+          "name": "stop_signal_trace",
+          "description": "停止中继信令跟踪",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SignalTracePage",
+            "method": "stop",
+            "params": {}
+          }
+        },
+        {
+          "name": "read_signal_trace",
+          "description": "读取中继信令跟踪数据",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SignalTracePage",
+            "method": "get_trace_data",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖中继信令跟踪启停与取数；blocked：ISUP/PRI/MTP 消息完整性需真实数字中继话务，当前非呼叫补丁不生成该类信令。R2 case_no_executable_steps。",
+    "parameters": {}
+  },
+  "TC-PBXMGT-059": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "backup_config",
+          "description": "备份设备配置",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "备份"
+          }
+        },
+        {
+          "name": "read_backup_records",
+          "description": "读取备份记录/状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "DataRecoveryPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖配置备份和备份记录读取；blocked：原例的任意文件导入、非法格式校验、恢复及导入冲突处理需要专用导入导出页面契约，现有 restore 不能替代。R2 case_no_executable_steps。",
+    "parameters": {}
+  },
+  "TC-PBXMGT-061": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_ss7_links",
+          "description": "查询 SS7 链路维护状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "Ss7MaintenancePage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：仅覆盖 SS7 链路状态查询；blocked：断开/接通/阻断/测试及电路群维护缺少已封装动作，且未提供权威 link_id，不能编造维护参数。R2 case_no_executable_steps。",
+    "parameters": {}
+  },
+  "TC-PBXMGT-062": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_components",
+          "description": "读取机框、板位和部件配置",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "ComponentConfigPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖部件配置列表读取；blocked：机框切换后的保存/应用、非法板位校验、编辑删除缺少安全且完整的页面动作，ComponentConfigPage.apply 也无 NOTIFY_API。R2 case_no_executable_steps。",
+    "parameters": {}
+  },
+  "TC-PBXMGT-063": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_clock_sources",
+          "description": "读取时钟源/部件配置列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "ComponentConfigPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖时钟源相关配置列表读取；blocked：添加重复项校验、编辑、删除不是 ComponentConfigPage 已实现契约，不能以 set_clock_source 冒充完整 CRUD。R2 case_no_executable_steps。",
+    "parameters": {}
+  },
+  "TC-PBXMGT-064": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_user_line_features",
+          "description": "读取全部用户线特性",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "UserLineFeaturePage",
+            "method": "query",
+            "params": {
+              "port": ""
+            }
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖用户线特性查询；blocked：拍叉 80ms/300-1000ms 边界写入需权威端口与字段名，现有 set_feature 不保存且查询会重载页面，不能伪造边界验证。R2 case_no_executable_steps。",
+    "parameters": {}
+  },
+  "TC-PBXMGT-068": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_fax_config",
+          "description": "读取传真模式与波特率配置",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "FaxConfigPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖传真配置读取；blocked：T30/T38 10 页传真、Wireshark 校验和六档波特率需真实传真终端与媒体抓包。R2 case_no_executable_steps。",
+    "parameters": {}
+  },
+  "TC-PBXMGT-075": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_voice_files",
+          "description": "读取语音文件列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "VoiceFilePage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖语音文件列表读取；blocked：上传/删除/播放需要受控音频 fixture 与播放验证，不能编造文件路径或声音内容。R2 case_no_executable_steps。",
+    "parameters": {}
+  },
+  "TC-PBXMGT-076": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_call_server",
+          "description": "读取呼叫服务器配置",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "CallServerConfigPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖呼叫服务器配置读取；blocked：5060/6060/5080 端口抓包、1024-65535 边界及全局彩铃生效需 SIP 呼叫与抓包，本补丁不合成这些证据。R2 case_no_executable_steps。",
+    "parameters": {}
+  },
+  "TC-PBXMGT-078": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：DID 配置没有注册页面对象/动作，NumberConfigPage 不能替代 DID 类型、导入和删除语义；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：DID 配置没有注册页面对象/动作，NumberConfigPage 不能替代 DID 类型、导入和删除语义；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXMGT-079": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "add_pickup_group",
+          "description": "添加临时代接群",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "PickupGroupPage",
+            "method": "add",
+            "params": {
+              "name": "${group_name}",
+              "description": "ATIP structured-v1 temporary",
+              "members": []
+            }
+          }
+        },
+        {
+          "name": "query_pickup_groups",
+          "description": "读取代接群列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "PickupGroupPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "delete_pickup_group",
+          "description": "删除临时代接群",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "PickupGroupPage",
+            "method": "delete",
+            "params": {
+              "name": "${group_name}"
+            }
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖代接群新增、列表回读、删除；blocked：修改、成员增删、名称边界与真实代接呼叫未覆盖。临时名称执行前必须确认唯一。R2 case_no_executable_steps。",
+    "parameters": {
+      "group_name": "ATIP_PBX_PICKUP_079"
+    }
+  },
+  "TC-PBXMGT-080": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_ringing_groups",
+          "description": "读取连选群列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RingingGroupPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖连选群列表读取；blocked：成员选择、起始/同时振铃、超时和转移到分机不是 RingingGroupPage.add 的真实表单能力，不能用仅记录日志的 members/strategy 参数冒充。R2 case_no_executable_steps。",
+    "parameters": {}
+  },
+  "TC-PBXMGT-081": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "open_service_manage",
+          "description": "打开业务管理页面",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "ServiceManagePage",
+            "method": "goto",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：仅覆盖业务管理页面导航；blocked：ServiceManagePage.query 依赖 selectors.yaml 未提供的 query_input/query_btn，不能执行查询，单用户修改、批量选择和逐号码生效也缺少权威测试号码与业务码。R2 case_no_executable_steps。",
+    "parameters": {}
+  },
+  "TC-PBXMGT-082": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：原例横跨所有菜单并要求 CSU 断口/切换后的重登录与下发验证，现有页面对象无统一 NOTIFY_API，不能以单页点击冒充全功能立即生效；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：原例横跨所有菜单并要求 CSU 断口/切换后的重登录与下发验证，现有页面对象无统一 NOTIFY_API，不能以单页点击冒充全功能立即生效；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。"
+    }
+  },
+  "TC-PBXROUTE-001": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "add_route",
+          "description": "添加临时路由",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RouteConfigPage",
+            "method": "add",
+            "params": {
+              "name": "${route_name}"
+            }
+          }
+        },
+        {
+          "name": "query_route",
+          "description": "回读临时路由",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RouteConfigPage",
+            "method": "query",
+            "params": {
+              "name": "${route_name}"
+            }
+          }
+        },
+        {
+          "name": "delete_route",
+          "description": "删除临时路由",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RouteConfigPage",
+            "method": "delete",
+            "params": {
+              "name": "${route_name}"
+            }
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖路由新增/查询/删除；blocked：主被叫规则、三路由、限时、变换、溢出/负荷分担和转发原始主叫的边界矩阵需额外表单契约。临时名称执行前必须确认唯一。R2 case_no_executable_steps。",
+    "parameters": {
+      "route_name": "ATIP_PBX_ROUTE_001"
+    }
+  },
+  "TC-PBXROUTE-002": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "add_route_group",
+          "description": "添加临时路由组",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RouteGroupPage",
+            "method": "add",
+            "params": {
+              "name": "${group_name}",
+              "routes": []
+            }
+          }
+        },
+        {
+          "name": "query_route_groups",
+          "description": "读取路由组列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RouteGroupPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "delete_route_group",
+          "description": "删除临时路由组",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RouteGroupPage",
+            "method": "delete",
+            "params": {
+              "name": "${group_name}"
+            }
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖路由组新增/查询/删除；blocked：组成员增删、排序、已使用删除失败需要真实路由 fixture 和额外动作。临时名称执行前必须确认唯一。R2 case_no_executable_steps。",
+    "parameters": {
+      "group_name": "ATIP_PBX_ROUTE_GROUP_002"
+    }
+  },
+  "TC-PBXROUTE-003": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "add_route_plan",
+          "description": "添加临时路由计划",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RoutePlanPage",
+            "method": "add",
+            "params": {
+              "name": "${plan_name}"
+            }
+          }
+        },
+        {
+          "name": "query_route_plans",
+          "description": "读取路由计划列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RoutePlanPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "delete_route_plan",
+          "description": "删除临时路由计划",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RoutePlanPage",
+            "method": "delete",
+            "params": {
+              "name": "${plan_name}"
+            }
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖路由计划新增/查询/删除；blocked：计划详情、日期/星期、非法日期、空路由组和排序需权威路由组及详情表单契约。临时名称执行前必须确认唯一。R2 case_no_executable_steps。",
+    "parameters": {
+      "plan_name": "ATIP_PBX_ROUTE_PLAN_003"
+    }
+  },
+  "TC-PBXROUTE-004": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "add_blacklist",
+          "description": "添加临时黑名单条目",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "BlackWhiteListPage",
+            "method": "add",
+            "params": {
+              "number": "${test_number}",
+              "kind": "black",
+              "pattern_type": "full",
+              "affect_side": "caller"
+            }
+          }
+        },
+        {
+          "name": "query_blacklist",
+          "description": "回读黑名单条目",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "BlackWhiteListPage",
+            "method": "query",
+            "params": {
+              "kind": "black"
+            }
+          }
+        },
+        {
+          "name": "delete_blacklist",
+          "description": "删除临时黑名单条目",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "BlackWhiteListPage",
+            "method": "delete",
+            "params": {
+              "number": "${test_number}"
+            }
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖黑名单新增/查询/删除；blocked：白名单/IP 黑名单、修改、导入导出、取消导出及 10001 条上限未覆盖。测试号码执行前必须确认不存在。R2 case_no_executable_steps。",
+    "parameters": {
+      "test_number": "9999999999"
+    }
+  },
+  "TC-PBXSEC-002": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "add_admin_user",
+          "description": "添加禁用的临时管理员用户",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "AdminUserPage",
+            "method": "add",
+            "params": {
+              "username": "${admin_username}",
+              "password": "${admin_password}",
+              "group": "系统管理员",
+              "enable": false
+            }
+          }
+        },
+        {
+          "name": "readback_admin_user",
+          "description": "回读临时管理员用户",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "AdminUserPage",
+            "method": "readback",
+            "params": {
+              "username": "${admin_username}"
+            }
+          }
+        },
+        {
+          "name": "delete_admin_user",
+          "description": "删除临时管理员用户",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "AdminUserPage",
+            "method": "delete",
+            "params": {
+              "username": "${admin_username}"
+            }
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖管理员用户新增/回读/删除；blocked：普通用户权限、20/21/22 用户上限、数据库直插、密码复杂度/密文存储需受控角色与 DB 写权限。临时用户名执行前必须确认唯一，密码仅为本用例测试值。R2 case_no_executable_steps。",
+    "parameters": {
+      "admin_username": "atip_pbx_sec002",
+      "admin_password": "AtipUG#2026"
+    }
+  },
+  "TC-PBXTOOL-001": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "ping_target",
+          "description": "从 PBX 网管对 6 局执行 PING",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "PING",
+            "target_ip": "${target_ip}"
+          }
+        },
+        {
+          "name": "ping_window",
+          "description": "等待 PING 结果输出",
+          "action": "wait",
+          "params": {
+            "duration": 5
+          }
+        },
+        {
+          "name": "read_ping_result",
+          "description": "读取 PING 结果文本",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "NetworkDiagnosePage",
+            "method": "get_result",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖网管 PING 与结果读取；blocked：原例未指定目标 IP 的边界/非法输入矩阵未覆盖。目标按 AGENTS.md 的 6 局/PEERGW 198.51.100.25。R2 case_no_executable_steps。",
+    "parameters": {
+      "target_ip": "198.51.100.25",
+      "target_office": "6局/PEERGW"
+    }
+  },
+  "TC-PBXTOOL-002": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "read_time_before",
+          "description": "读取校时前设备时间",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SystemTimingPage",
+            "method": "get_current_time",
+            "params": {}
+          }
+        },
+        {
+          "name": "sync_from_pc",
+          "description": "从测试机同步设备时间",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SystemTimingPage",
+            "method": "sync_from_pc",
+            "params": {}
+          }
+        },
+        {
+          "name": "read_time_after",
+          "description": "读取校时后设备时间",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SystemTimingPage",
+            "method": "get_current_time",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖手动校时及前后时间读取；blocked：NTP 服务器未启用/启用、CSU→TEU/SIU 同步需要权威 NTP 地址与多单板采样。R2 case_no_executable_steps。",
+    "parameters": {}
+  },
+  "TC-PBXTRK-001": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：号码变换核心是出局呼叫抓包并核对主叫插入/删除/前后缀，现有页面对象没有号码变换 CRUD，且目标为 ALTPBX 而非 6 局；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：号码变换核心是出局呼叫抓包并核对主叫插入/删除/前后缀，现有页面对象没有号码变换 CRUD，且目标为 ALTPBX 而非 6 局；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+      "target_office": "ALTPBX"
+    }
+  },
+  "TC-PBXTRK-002": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_routes",
+          "description": "读取现有字冠路由",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RouteConfigPage",
+            "method": "query",
+            "params": {
+              "name": ""
+            }
+          }
+        },
+        {
+          "name": "query_dt_signalling",
+          "description": "读取数字中继信令配置",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "DtTrunkSignallingPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "query_fxo_trunks",
+          "description": "读取环路中继配置",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "TrunkFxoPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖字冠路由/数字信令/FXO 配置读取；blocked：21/22/23/25 旧字冠配置、15/16 位、特殊字符、10001 条及拔线呼叫需真实中继。target_* 已按配置表 61/62/63/64/65 与模拟/IP 号段给出。R2 case_no_executable_steps。",
+    "parameters": {
+      "target_tup": "616800004",
+      "target_isup": "626800004",
+      "target_pri_usr": "636800004",
+      "target_no1": "646800004",
+      "target_sip": "656801025",
+      "target_analog_number": "6800004",
+      "target_ip_number": "6801025",
+      "target_prefix_tup": "61",
+      "target_prefix_isup": "62",
+      "target_prefix_pri_usr": "63",
+      "target_prefix_no1": "64",
+      "target_prefix_sip": "65",
+      "target_office": "ALTPBX+6局/PEERGW"
+    }
+  },
+  "TC-PBXTRK-003": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_routes",
+          "description": "读取路由局向配置",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RouteConfigPage",
+            "method": "query",
+            "params": {
+              "name": ""
+            }
+          }
+        },
+        {
+          "name": "query_signal_links",
+          "description": "读取信令链路状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SignalLinkStatusPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "query_dt_circuits",
+          "description": "读取数字中继电路状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "DtCircuitStatusPage",
+            "method": "query",
+            "params": {
+              "board": "",
+              "port": ""
+            }
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖路由/链路/电路状态读取；blocked：60-64 局向封锁、迂回、最大局向数和实际选路需真实中继呼叫。target_* 按 6U->6局配置表给出。R2 case_no_executable_steps。；R4 neutral skip 校正：structured-v1 实际仅执行 PBXWeb 登录及路由/链路/电路查询，没有 SIP/CDR/RTP/话机动作；改用 Web网管验证。未改步骤；真实选路、呼叫及容量矩阵仍未覆盖。",
+    "parameters": {
+      "target_tup": "616800004",
+      "target_isup": "626800004",
+      "target_pri_usr": "636800004",
+      "target_no1": "646800004",
+      "target_sip": "656801025",
+      "target_analog_number": "6800004",
+      "target_ip_number": "6801025",
+      "target_prefix_tup": "61",
+      "target_prefix_isup": "62",
+      "target_prefix_pri_usr": "63",
+      "target_prefix_no1": "64",
+      "target_prefix_sip": "65",
+      "target_office": "ALTPBX+6局/PEERGW"
+    },
+    "verify_method": "Web网管"
+  },
+  "TC-PBXTRK-004": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_routes",
+          "description": "读取路由选择方式配置",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RouteConfigPage",
+            "method": "query",
+            "params": {
+              "name": ""
+            }
+          }
+        },
+        {
+          "name": "query_dt_circuits",
+          "description": "读取中继电路占用状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "DtCircuitStatusPage",
+            "method": "query",
+            "params": {
+              "board": "",
+              "port": ""
+            }
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖路由与电路状态读取；blocked：62/63/64 局向占满、溢出、5:3:2/1:1:1 负荷分担需真实话务和容量控制。target_* 按 6U->6局配置表给出。R2 case_no_executable_steps。；R4 neutral skip 校正：structured-v1 实际仅执行 PBXWeb 登录及路由/电路查询，没有 SIP/CDR/RTP/话机动作；改用 Web网管验证。未改步骤；话务占满、溢出及负荷分担呼叫矩阵仍未覆盖。",
+    "parameters": {
+      "target_tup": "616800004",
+      "target_isup": "626800004",
+      "target_pri_usr": "636800004",
+      "target_no1": "646800004",
+      "target_sip": "656801025",
+      "target_analog_number": "6800004",
+      "target_ip_number": "6801025",
+      "target_prefix_tup": "61",
+      "target_prefix_isup": "62",
+      "target_prefix_pri_usr": "63",
+      "target_prefix_no1": "64",
+      "target_prefix_sip": "65",
+      "target_office": "6局/PEERGW"
+    },
+    "verify_method": "Web网管"
+  },
+  "TC-PBXTRK-005": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_route_groups",
+          "description": "读取呼入呼出路由组",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RouteGroupPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "query_route_plans",
+          "description": "读取呼入呼出路由计划",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RoutePlanPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖路由组/计划读取；blocked：计划时间内外呼叫权限及综合资费 V2.0 自动停复机需外部系统与真实呼叫。R2 case_no_executable_steps。；R4 neutral skip 校正：structured-v1 实际仅执行 PBXWeb 登录及路由组/路由计划查询，没有 SIP/CDR/RTP/话机动作；改用 Web网管验证。未改步骤；呼入呼出权限及资费联动呼叫矩阵仍未覆盖。",
+    "parameters": {
+      "target_office": "6局/PEERGW"
+    },
+    "verify_method": "Web网管"
+  },
+  "TC-PBXTRK-007": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_signal_links",
+          "description": "读取信令链路状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SignalLinkStatusPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "query_dt_circuits",
+          "description": "读取数字中继电路状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "DtCircuitStatusPage",
+            "method": "query",
+            "params": {
+              "board": "",
+              "port": ""
+            }
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖Link 倒换相关的链路/电路状态读取；blocked：COO/COA、链路阻断/断开/插拔、话务迁移与持续通话需真实 SS7/E1 硬件和 PEERGW 配合。R2 case_no_executable_steps。；R4 neutral skip 校正：structured-v1 实际仅执行 PBXWeb 登录及链路/电路查询，没有 SIP/CDR/RTP/话机动作；改用 Web网管验证。未改步骤；真实 link 封锁/倒换及话务完整性仍未覆盖。",
+    "parameters": {
+      "target_tup": "616800004",
+      "target_isup": "626800004",
+      "target_pri_usr": "636800004",
+      "target_no1": "646800004",
+      "target_sip": "656801025",
+      "target_analog_number": "6800004",
+      "target_ip_number": "6801025",
+      "target_prefix_tup": "61",
+      "target_prefix_isup": "62",
+      "target_prefix_pri_usr": "63",
+      "target_prefix_no1": "64",
+      "target_prefix_sip": "65",
+      "target_office": "6局/PEERGW"
+    },
+    "verify_method": "Web网管"
+  },
+  "TC-PBXTRK-008": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_signal_links",
+          "description": "读取信令链路状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SignalLinkStatusPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "query_dt_circuits",
+          "description": "读取数字中继电路状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "DtCircuitStatusPage",
+            "method": "query",
+            "params": {
+              "board": "",
+              "port": ""
+            }
+          }
+        },
+        {
+          "name": "query_boards",
+          "description": "读取 CSU/TEU 板卡在位状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "DeviceStatusPage",
+            "method": "get_board_list",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖Link 与话务分布相关的链路/电路状态读取；blocked：COO/COA、链路阻断/断开/插拔、话务迁移与持续通话需真实 SS7/E1 硬件和 PEERGW 配合。R2 case_no_executable_steps。",
+    "parameters": {
+      "target_tup": "616800004",
+      "target_isup": "626800004",
+      "target_pri_usr": "636800004",
+      "target_no1": "646800004",
+      "target_sip": "656801025",
+      "target_analog_number": "6800004",
+      "target_ip_number": "6801025",
+      "target_prefix_tup": "61",
+      "target_prefix_isup": "62",
+      "target_prefix_pri_usr": "63",
+      "target_prefix_no1": "64",
+      "target_prefix_sip": "65",
+      "target_office": "6局/PEERGW"
+    }
+  },
+  "TC-PBXTRK-009": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_signal_links",
+          "description": "读取信令链路状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SignalLinkStatusPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "query_dt_circuits",
+          "description": "读取数字中继电路状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "DtCircuitStatusPage",
+            "method": "query",
+            "params": {
+              "board": "",
+              "port": ""
+            }
+          }
+        },
+        {
+          "name": "query_ss7_maintenance",
+          "description": "读取 SS7 维护状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "Ss7MaintenancePage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖信令链路管理相关的链路/电路状态读取；blocked：COO/COA、链路阻断/断开/插拔、话务迁移与持续通话需真实 SS7/E1 硬件和 PEERGW 配合。R2 case_no_executable_steps。",
+    "parameters": {
+      "target_tup": "616800004",
+      "target_isup": "626800004",
+      "target_pri_usr": "636800004",
+      "target_no1": "646800004",
+      "target_sip": "656801025",
+      "target_analog_number": "6800004",
+      "target_ip_number": "6801025",
+      "target_prefix_tup": "61",
+      "target_prefix_isup": "62",
+      "target_prefix_pri_usr": "63",
+      "target_prefix_no1": "64",
+      "target_prefix_sip": "65",
+      "target_office": "6局/PEERGW"
+    }
+  },
+  "TC-PBXTRK-010": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：E1 误码/告警/环路时延/频率/电平测试需要 E1 测试仪及 75Ω/120Ω 物理接线，现有软件插件不能合成测量结果；R2 为 concurrent_error 而非 case_no_executable_steps，按用户 77 条口径纳入。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：E1 误码/告警/环路时延/频率/电平测试需要 E1 测试仪及 75Ω/120Ω 物理接线，现有软件插件不能合成测量结果；R2 为 concurrent_error 而非 case_no_executable_steps，按用户 77 条口径纳入。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+      "target_office": "6局/PEERGW"
+    }
+  },
+  "TC-PBXTRK-011": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_dt_signalling",
+          "description": "读取数字中继信令列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "DtTrunkSignallingPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "query_ss7_opc",
+          "description": "读取 SS7 信令点/链路组列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "TrunkSs7OpcPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖数字中继信令与 SS7 OPC 查询；blocked：添加/修改/删除及最大条数需要 add_btn 等选择器和完整表单契约，当前 selectors.yaml 未提供，不能编造。R2 case_no_executable_steps。；R4 neutral skip 校正：structured-v1 实际仅执行 PBXWeb 登录及数字中继信令列表查询，没有 SIP/CDR/RTP/话机动作；改用 Web网管验证。未改步骤；新增/修改/删除及输入边界仍未覆盖。",
+    "parameters": {
+      "target_tup": "616800004",
+      "target_isup": "626800004",
+      "target_pri_usr": "636800004",
+      "target_no1": "646800004",
+      "target_sip": "656801025",
+      "target_analog_number": "6800004",
+      "target_ip_number": "6801025",
+      "target_prefix_tup": "61",
+      "target_prefix_isup": "62",
+      "target_prefix_pri_usr": "63",
+      "target_prefix_no1": "64",
+      "target_prefix_sip": "65",
+      "target_office": "6局/PEERGW"
+    },
+    "verify_method": "Web网管"
+  },
+  "TC-PBXTRK-012": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_cic_groups",
+          "description": "读取数字局向电路群列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "TrunkCicGroupPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖电路群查询；blocked：添加/修改/删除与最大条数需要 add_btn 等选择器，当前页面对象无法完整执行。R2 case_no_executable_steps。；R4 neutral skip 校正：structured-v1 实际仅执行 PBXWeb 登录及电路群列表查询，没有 SIP/CDR/RTP/话机动作；改用 Web网管验证。未改步骤；电路群 CRUD、容量及清理判据仍未覆盖。",
+    "parameters": {
+      "target_tup": "616800004",
+      "target_isup": "626800004",
+      "target_pri_usr": "636800004",
+      "target_no1": "646800004",
+      "target_sip": "656801025",
+      "target_analog_number": "6800004",
+      "target_ip_number": "6801025",
+      "target_prefix_tup": "61",
+      "target_prefix_isup": "62",
+      "target_prefix_pri_usr": "63",
+      "target_prefix_no1": "64",
+      "target_prefix_sip": "65",
+      "target_office": "6局/PEERGW"
+    },
+    "verify_method": "Web网管"
+  },
+  "TC-PBXTRK-013": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_fxo_trunks",
+          "description": "读取环路中继局向列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "TrunkFxoPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖环路中继查询；blocked：添加/修改/删除与真实 FXO 端口需要 add_btn 选择器和物理线路。R2 case_no_executable_steps。；R4 neutral skip 校正：structured-v1 实际仅执行 PBXWeb 登录及环路中继列表查询，没有 SIP/CDR/RTP/话机动作；改用 Web网管验证。未改步骤；环路中继 CRUD、容量及清理判据仍未覆盖。",
+    "parameters": {
+      "target_tup": "616800004",
+      "target_isup": "626800004",
+      "target_pri_usr": "636800004",
+      "target_no1": "646800004",
+      "target_sip": "656801025",
+      "target_analog_number": "6800004",
+      "target_ip_number": "6801025",
+      "target_prefix_tup": "61",
+      "target_prefix_isup": "62",
+      "target_prefix_pri_usr": "63",
+      "target_prefix_no1": "64",
+      "target_prefix_sip": "65",
+      "target_office": "6局/PEERGW"
+    },
+    "verify_method": "Web网管"
+  },
+  "TC-PBXTRK-014": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：中国一号基本呼叫需要 6U->6局 NO.1 字冠 64、模拟被叫 6800004 及真实出入局呼叫/异常释放配合；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "target_no1": "646800004",
+      "target_analog_number": "6800004",
+      "target_prefix_no1": "64",
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：中国一号基本呼叫需要 6U->6局 NO.1 字冠 64、模拟被叫 6800004 及真实出入局呼叫/异常释放配合；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+      "target_office": "6局/PEERGW"
+    }
+  },
+  "TC-PBXTRK-018": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：汇接呼叫要求上局/下局一号信令与多局向实电路由，当前无汇接硬件/信令仿真；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "target_no1": "646800004",
+      "target_analog_number": "6800004",
+      "target_prefix_no1": "64",
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：汇接呼叫要求上局/下局一号信令与多局向实电路由，当前无汇接硬件/信令仿真；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+      "target_office": "6局/PEERGW"
+    }
+  },
+  "TC-PBXTRK-019": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_dt_circuits",
+          "description": "查询中国一号电路状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "DtCircuitStatusPage",
+            "method": "query",
+            "params": {
+              "board": "",
+              "port": ""
+            }
+          }
+        },
+        {
+          "name": "query_signal_links",
+          "description": "查询中国一号链路状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SignalLinkStatusPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖电路/链路状态查询；blocked：中国一号电路封锁/开放页面未注册，不能以 SS7 维护动作替代。target_no1=646800004 按字冠 64+模拟号段给出。R2 case_no_executable_steps。；R4 neutral skip 校正：structured-v1 实际仅执行 PBXWeb 登录及中国一号电路/链路查询，没有话机或 CDR 动作；改用 Web网管验证。未改步骤；电路封锁/开放及出局呼叫仍未覆盖。",
+    "parameters": {
+      "target_no1": "646800004",
+      "target_analog_number": "6800004",
+      "target_prefix_no1": "64",
+      "target_office": "6局/PEERGW"
+    },
+    "verify_method": "Web网管"
+  },
+  "TC-PBXTRK-021": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：中国一号协议一致性需真实 NO.1 呼叫与补充业务信令跟踪，不能用 SIP 跟踪代替；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "target_no1": "646800004",
+      "target_analog_number": "6800004",
+      "target_prefix_no1": "64",
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：中国一号协议一致性需真实 NO.1 呼叫与补充业务信令跟踪，不能用 SIP 跟踪代替；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+      "target_office": "6局/PEERGW"
+    }
+  },
+  "TC-PBXTRK-023": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED_DO_NOT_APPLY：呼叫保持 48 小时以上需要真实 NO.1 中继、远端话机与长时保活，不在非呼叫补丁中执行；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+    "status": "评审中",
+    "parameters": {
+      "target_no1": "646800004",
+      "target_analog_number": "6800004",
+      "target_prefix_no1": "64",
+      "blocked": true,
+      "blocked_reason": "BLOCKED_DO_NOT_APPLY：呼叫保持 48 小时以上需要真实 NO.1 中继、远端话机与长时保活，不在非呼叫补丁中执行；R2 case_no_executable_steps。steps 为空仅是补丁占位，禁止导入（空 structured-v1 会回退默认链）。",
+      "target_office": "6局/PEERGW"
+    }
+  },
+  "TC-PBXTRK-024": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立本用例复用的设备会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_dt_circuits",
+          "description": "读取时隙电路状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "DtCircuitStatusPage",
+            "method": "query",
+            "params": {
+              "board": "",
+              "port": ""
+            }
+          }
+        },
+        {
+          "name": "query_signal_links",
+          "description": "读取链路状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "SignalLinkStatusPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "query_cic_groups",
+          "description": "读取电路群状态",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "TrunkCicGroupPage",
+            "method": "query",
+            "params": {}
+          }
+        }
+      ]
+    },
+    "notes": "partial：覆盖时隙/链路/电路群状态读取；blocked：SS1 来/去话局向、1-15/17-31 时隙划分及随机组合需真实 E1 配置和呼叫。target_no1=646800004 按字冠 64+模拟号段给出。R2 case_no_executable_steps。；R4 neutral skip 校正：structured-v1 实际仅执行 PBXWeb 登录及时隙电路/链路/电路群查询，没有话机或 CDR 动作；改用 Web网管验证。未改步骤；时隙分配组合及真实出入局呼叫仍未覆盖。",
+    "parameters": {
+      "target_no1": "646800004",
+      "target_analog_number": "6800004",
+      "target_prefix_no1": "64",
+      "target_office": "6局/PEERGW"
+    },
+    "verify_method": "Web网管"
+  },
+  "TC-PBXCALL-005": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED（不得执行；空 steps 仅为占位，导入侧须保持 blocked/不激活，避免回退默认链）：本用例要求对端支持/不支持 OPTIONS 两种协商及通话中 OPTIONS→200 观察；现有 SipTerminal/PBXWeb 动作均不能提供该信令驱动，空 steps 仅作 blocked 占位，不得执行或回退默认呼叫链。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "SipTerminal 无 OPTIONS 发送/响应注入或对端 option 能力开关，不能用普通呼叫替代。"
+    }
+  },
+  "TC-PBXSUP-003": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED（不得执行；空 steps 仅为占位，导入侧须保持 blocked/不激活，避免回退默认链）：*77*旧密码*新密码*新密码# 是摘机态功能码，当前 structured-v1 无摘机/拨号前 DTMF 能力；在通话中发送会改变语义且可能假成功。不得用普通 DTMF 步骤冒充。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "修改业务密码依赖摘机态 DTMF；SipUserAgent.send_dtmf 仅在存在 active call 时发送。"
+    }
+  },
+  "TC-PBXSUP-005": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "pbx_login",
+          "action": "web_sub",
+          "description": "登录 PBX 网管",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "register_p1",
+          "action": "register",
+          "description": "P1 用户注册到 PBX",
+          "capture": {
+            "caller": "result.ua_id"
+          },
+          "params": {
+            "extension": "${caller}"
+          }
+        },
+        {
+          "name": "register_p2",
+          "action": "register",
+          "description": "P2 用户注册到 PBX",
+          "capture": {
+            "callee": "result.ua_id"
+          },
+          "params": {
+            "extension": "${callee}"
+          }
+        },
+        {
+          "name": "open_service_page",
+          "action": "web_sub",
+          "description": "打开号码业务页",
+          "params": {
+            "sub_action": "导航",
+            "page_name": "ServiceManagePage"
+          }
+        },
+        {
+          "name": "enable_dnd",
+          "action": "web_sub",
+          "description": "为 ${caller} 开通免打扰",
+          "params": {
+            "sub_action": "通用页面调用",
+            "page_name": "ServiceManagePage",
+            "method": "set_service",
+            "params": {
+              "phone": "${caller}",
+              "service_code": "dnd",
+              "enable": true
+            }
+          }
+        },
+        {
+          "name": "p2_calls_p1_dnd",
+          "action": "call",
+          "description": "${callee} 呼叫 ${caller}，验证免打扰拒绝来电",
+          "params": {
+            "from_ua": "${callee}",
+            "callee": "${caller}"
+          }
+        },
+        {
+          "name": "expect_dnd_busy",
+          "action": "expect_busy",
+          "description": "免打扰期间期望收到忙/拒绝结局",
+          "params": {
+            "expected_status": "${dnd_expected_status}",
+            "expected_end_reason": "BUSY"
+          }
+        },
+        {
+          "name": "hangup_p2_dnd",
+          "action": "hangup",
+          "description": "${callee} 挂断免打扰测试呼叫",
+          "params": {
+            "ua_id": "${callee}"
+          }
+        },
+        {
+          "name": "disable_dnd",
+          "action": "web_sub",
+          "description": "为 ${caller} 关闭免打扰",
+          "params": {
+            "sub_action": "通用页面调用",
+            "page_name": "ServiceManagePage",
+            "method": "set_service",
+            "params": {
+              "phone": "${caller}",
+              "service_code": "dnd",
+              "enable": false
+            }
+          }
+        },
+        {
+          "name": "reopen_service_page",
+          "action": "web_sub",
+          "description": "重新打开号码业务页确认配置",
+          "params": {
+            "sub_action": "导航",
+            "page_name": "ServiceManagePage"
+          }
+        },
+        {
+          "name": "p2_calls_p1_restored",
+          "action": "call",
+          "description": "${callee} 再次呼叫 ${caller}，验证免打扰关闭后恢复",
+          "params": {
+            "from_ua": "${callee}",
+            "callee": "${caller}"
+          }
+        },
+        {
+          "name": "p1_answers",
+          "action": "answer",
+          "description": "${caller} 接听恢复后的呼叫",
+          "params": {
+            "ua_id": "${caller}"
+          }
+        },
+        {
+          "name": "talk",
+          "action": "wait",
+          "description": "保持通话 3 秒",
+          "params": {
+            "duration": 3
+          }
+        },
+        {
+          "name": "hangup_p2_restored",
+          "action": "hangup",
+          "description": "${callee} 挂断恢复测试呼叫",
+          "params": {
+            "ua_id": "${callee}"
+          }
+        },
+        {
+          "name": "pbx_logout",
+          "action": "web_sub",
+          "description": "注销 PBX 网管",
+          "params": {
+            "sub_action": "注销"
+          }
+        }
+      ]
+    },
+    "notes": "CORE/PARTIAL：用 PBXWeb 开通 dnd→P2 呼叫 P1 期望忙→关闭 dnd→恢复通话；caller/callee 由注册结果 capture，后续统一使用 ${caller}/${callee}。dnd 字段码来自仓库历史用例 SQL。原多主叫、关闭业务负向及 CSU 异常矩阵未覆盖；dnd_expected_status 需按设备实际拒绝码确认。执行需设备预约。",
+    "parameters": {
+      "dnd_expected_status": "486"
+    }
+  },
+  "TC-PBXSUP-009": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED（不得执行；空 steps 仅为占位，导入侧须保持 blocked/不激活，避免回退默认链）：用例 caller/callee 仅绑定 P1/P2，P3 没有可执行号码；同时 SipTerminal 的 hold/unhold 不在 structured-v1 词汇表，DTMF 也不能可靠模拟物理拍叉。不得退化成两路普通呼叫。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "需第三终端 P3、拍叉/保持和双路通话管理；当前 structured-v1 无 flash/hold/unhold，且 P3 未绑定。"
+    }
+  },
+  "TC-PBXSUP-011": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED（不得执行；空 steps 仅为占位，导入侧须保持 blocked/不激活，避免回退默认链）：*50#/#50# 需要摘机态 DTMF，当前 SipUserAgent.send_dtmf 无 active call 时不发送；也不能猜测 ServiceManagePage.set_service 的 absence 字段码来伪造配置。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "缺席登记依赖摘机态 DTMF；ServiceManagePage 的缺席业务字段码未在仓库确认。"
+    }
+  },
+  "TC-PBXSUP-017": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED（不得执行；空 steps 仅为占位，导入侧须保持 blocked/不激活，避免回退默认链）：无摘机态功能码驱动，且缺少已登记业务集合与业务密码的可靠判据；空 steps 仅作 blocked 占位，不得执行。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "撤销所有业务依赖摘机态 #22*SSSS# DTMF，当前 SipTerminal 只能在 active call 中发送 DTMF。"
+    }
+  },
+  "TC-PBXVAS-001": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED（不得执行；空 steps 仅为占位，导入侧须保持 blocked/不激活，避免回退默认链）：不能把通话中 DTMF 或普通呼叫冒充本机号码查询；需要摘机拨号能力及语音/DTMF 结果采集。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "*7788# 是摘机态本机号码查询；SipTerminal DTMF 无 active call 时不发送，语音内容也无机读判据。"
+    }
+  },
+  "TC-PBXVAS-003": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED（不得执行；空 steps 仅为占位，导入侧须保持 blocked/不激活，避免回退默认链）：P3 未绑定到第三角色，指定代答字段码也未确认；不得用 P1/P2 互拨替代 P2→P3 振铃、P1 代答的原语义。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "需 P3 第三目标及指定代答业务配置；当前仅绑定 P1/P2，无法安全构造 *11*DN#。"
+    }
+  },
+  "TC-PBXVAS-004": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED（不得执行；空 steps 仅为占位，导入侧须保持 blocked/不激活，避免回退默认链）：PickupGroupPage.add 的成员勾选失败只记 warning，不能证明 3/5/100/101 组或 100/101 成员配置成功；不得据页面返回 added 伪造代答能力。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "需 P3/P4/I1 多终端和代答组容量矩阵；当前两角色绑定不足，页面成员选择为 best-effort。"
+    }
+  },
+  "TC-PBXVAS-005": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED（不得执行；空 steps 仅为占位，导入侧须保持 blocked/不激活，避免回退默认链）：物理/多终端振铃矩阵不具备，现有 PBXWeb 振铃组动作无法设置成员和策略，不能伪造同振/顺振成功。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "需 5/32/33 个终端及同振/顺振策略；RingingGroupPage.add 的 members/strategy 仅记录，不实际设置。"
+    }
+  },
+  "TC-PBXVAS-006": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED（不得执行；空 steps 仅为占位，导入侧须保持 blocked/不激活，避免回退默认链）：不能以单主叫/单被叫呼叫替代多号码绑定和主叫显号切换；需要补充号码配置能力与角色参数。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "需 DID1-3/多号码绑定及主叫号码切换；当前 PBXWeb 无完整一机多号动作，号码字段不足。"
+    }
+  },
+  "TC-PBXVAS-007": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "notes": "BLOCKED（不得执行；空 steps 仅为占位，导入侧须保持 blocked/不激活，避免回退默认链）：P1/P2 两角色无法覆盖 P3 呼叫经理、秘书代接及 R 键转回；不得编造第三号码或把盲转当作秘书服务。",
+    "status": "评审中",
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "需经理/秘书/第三方 P3 三角色及 R 键转接；P3 未绑定，structured-v1 无拍叉，秘书字段码未确认。"
+    }
+  },
+  "TC-PBXVAS-008": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "pbx_login",
+          "action": "web_sub",
+          "description": "登录 PBX 网管",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "register_p1",
+          "action": "register",
+          "description": "P1 用户注册到 PBX",
+          "capture": {
+            "caller": "result.ua_id"
+          },
+          "params": {
+            "extension": "${caller}"
+          }
+        },
+        {
+          "name": "register_p3",
+          "action": "register",
+          "description": "P3 用户注册到 PBX",
+          "capture": {
+            "callee": "result.ua_id"
+          },
+          "params": {
+            "extension": "${callee}"
+          }
+        },
+        {
+          "name": "open_blacklist_page",
+          "action": "web_sub",
+          "description": "打开黑白名单页",
+          "params": {
+            "sub_action": "导航",
+            "page_name": "BlackWhiteListPage"
+          }
+        },
+        {
+          "name": "add_callee_blacklist",
+          "action": "web_sub",
+          "description": "将 ${callee} 加入被叫黑名单",
+          "params": {
+            "sub_action": "通用页面调用",
+            "page_name": "BlackWhiteListPage",
+            "method": "add",
+            "params": {
+              "number": "${callee}",
+              "kind": "black",
+              "pattern_type": "full",
+              "affect_side": "callee"
+            }
+          }
+        },
+        {
+          "name": "readback_blacklist",
+          "action": "web_sub",
+          "description": "回读黑名单条目",
+          "params": {
+            "sub_action": "通用页面调用",
+            "page_name": "BlackWhiteListPage",
+            "method": "query",
+            "params": {
+              "kind": "black"
+            }
+          }
+        },
+        {
+          "name": "apply_blacklist",
+          "action": "web_sub",
+          "description": "一键应用并验证黑名单配置",
+          "params": {
+            "sub_action": "一键应用并验证"
+          }
+        },
+        {
+          "name": "settle_blacklist",
+          "action": "wait",
+          "description": "等待黑名单生效 2 秒",
+          "params": {
+            "duration": 2
+          }
+        },
+        {
+          "name": "p1_calls_blacklisted_p3",
+          "action": "call",
+          "description": "${caller} 呼叫被列入黑名单的 ${callee}",
+          "params": {
+            "from_ua": "${caller}",
+            "callee": "${callee}"
+          }
+        },
+        {
+          "name": "expect_blacklist_reject",
+          "action": "expect_busy",
+          "description": "黑名单命中后期望忙/拒绝结局",
+          "params": {
+            "expected_status": "${blacklist_expected_status}",
+            "expected_end_reason": "BUSY"
+          }
+        },
+        {
+          "name": "hangup_blacklisted_call",
+          "action": "hangup",
+          "description": "${caller} 挂断黑名单测试呼叫",
+          "params": {
+            "ua_id": "${caller}"
+          }
+        },
+        {
+          "name": "delete_callee_blacklist",
+          "action": "web_sub",
+          "description": "删除 ${callee} 的被叫黑名单条目",
+          "params": {
+            "sub_action": "通用页面调用",
+            "page_name": "BlackWhiteListPage",
+            "method": "delete",
+            "params": {
+              "number": "${callee}"
+            }
+          }
+        },
+        {
+          "name": "readback_blacklist_removed",
+          "action": "web_sub",
+          "description": "回读确认黑名单条目已删除",
+          "params": {
+            "sub_action": "通用页面调用",
+            "page_name": "BlackWhiteListPage",
+            "method": "query",
+            "params": {
+              "kind": "black"
+            }
+          }
+        },
+        {
+          "name": "apply_blacklist_removed",
+          "action": "web_sub",
+          "description": "一键应用并验证黑名单删除",
+          "params": {
+            "sub_action": "一键应用并验证"
+          }
+        },
+        {
+          "name": "settle_restore",
+          "action": "wait",
+          "description": "等待黑名单删除生效 2 秒",
+          "params": {
+            "duration": 2
+          }
+        },
+        {
+          "name": "p1_calls_p3_restored",
+          "action": "call",
+          "description": "${caller} 再次呼叫 ${callee}，验证删除黑名单后恢复",
+          "params": {
+            "from_ua": "${caller}",
+            "callee": "${callee}"
+          }
+        },
+        {
+          "name": "p3_answers",
+          "action": "answer",
+          "description": "${callee} 接听恢复后的呼叫",
+          "params": {
+            "ua_id": "${callee}"
+          }
+        },
+        {
+          "name": "talk",
+          "action": "wait",
+          "description": "保持通话 3 秒",
+          "params": {
+            "duration": 3
+          }
+        },
+        {
+          "name": "hangup_restored_call",
+          "action": "hangup",
+          "description": "${caller} 挂断恢复测试呼叫",
+          "params": {
+            "ua_id": "${caller}"
+          }
+        },
+        {
+          "name": "pbx_logout",
+          "action": "web_sub",
+          "description": "注销 PBX 网管",
+          "params": {
+            "sub_action": "注销"
+          }
+        }
+      ]
+    },
+    "notes": "CORE/PARTIAL：覆盖单条被叫黑名单新增→应用→拒绝→删除→恢复通话；caller/callee 由注册结果 capture，后续统一使用 ${caller}/${callee}。原三限呼组、前缀、10000/10001 容量及补充业务矩阵未覆盖；blacklist_expected_status 需按设备实际限制码确认。执行需设备预约，删除步骤用于恢复配置。",
+    "parameters": {
+      "blacklist_expected_status": "486"
+    }
+  },
+  "TC-PBXSEC-003": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立远程管理查询会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_remote_config",
+          "description": "读取远程管理 HTTP、HTTPS、SSH 当前配置",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "RemoteConfigPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "logout",
+          "description": "注销 PBX 网管",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "注销"
+          }
+        }
+      ]
+    },
+    "parameters": {},
+    "notes": "R3 partial：仅执行远程管理配置只读回读；写配置会触发 RemoteConfigPage.apply(needs_reboot=True) 并重启设备，登录超时方法明确 NotImplemented，普通/root 权限与错误密码矩阵也无负向登录契约，故不自动执行这些子项。",
+    "status": "已激活",
+    "verify_method": "Web网管"
+  },
+  "TC-PBXATND-001": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立假期配置会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "add_holiday",
+          "description": "添加临时假期配置",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "HolidayConfigPage",
+            "method": "add",
+            "params": {
+              "name": "${holiday_name}",
+              "start_date": "${holiday_start_date}",
+              "end_date": "${holiday_end_date}"
+            }
+          }
+        },
+        {
+          "name": "query_holidays",
+          "description": "回读假期列表确认临时配置",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "HolidayConfigPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "delete_holiday",
+          "description": "删除临时假期配置以恢复设备",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "HolidayConfigPage",
+            "method": "delete",
+            "params": {
+              "name": "${holiday_name}"
+            }
+          }
+        },
+        {
+          "name": "logout",
+          "description": "注销 PBX 网管",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "注销"
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "holiday_name": "ATIP_PBX_HOLIDAY_001",
+      "holiday_start_date": "2027-01-01",
+      "holiday_end_date": "2027-01-01"
+    },
+    "notes": "R3 partial：覆盖假期新增、列表回读、删除恢复；名称/日期边界、非法日期提示、修改及关联配置同步未覆盖。临时假期名称执行前必须确认不存在。",
+    "status": "已激活",
+    "verify_method": "Web网管"
+  },
+  "TC-PBXATND-002": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立总机列表查询会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_aa_configs",
+          "description": "读取 AA 总机配置列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "AaConfigPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "query_scripts",
+          "description": "读取可用 AA 脚本列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "ScriptConfigPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "logout",
+          "description": "注销 PBX 网管",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "注销"
+          }
+        }
+      ]
+    },
+    "parameters": {},
+    "notes": "R3 partial：覆盖总机列表与脚本列表只读展示；新增/修改/删除、AA 策略、日期类型、排序和非法日期需要权威 aa_number/script_id 与策略表单契约，现有 AaConfigPage 仅有简单 CRUD，不能安全补全。",
+    "status": "已激活",
+    "verify_method": "Web网管"
+  },
+  "TC-PBXATND-003": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立脚本配置会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_scripts_before",
+          "description": "读取现有 AA 脚本列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "ScriptConfigPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "add_root_script",
+          "description": "添加临时根脚本并捕获脚本 ID",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "ScriptConfigPage",
+            "method": "add",
+            "params": {
+              "name": "${script_name}"
+            }
+          },
+          "capture": {
+            "script_id": "result.result"
+          }
+        },
+        {
+          "name": "query_scripts_after",
+          "description": "回读脚本列表确认临时根脚本",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "ScriptConfigPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "delete_root_script",
+          "description": "按捕获的脚本 ID 删除临时根脚本",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "ScriptConfigPage",
+            "method": "delete",
+            "params": {
+              "script_id": "${script_id}"
+            }
+          }
+        },
+        {
+          "name": "logout",
+          "description": "注销 PBX 网管",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "注销"
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "script_name": "ATIP_PBX_SCRIPT_003"
+    },
+    "notes": "R3 partial：覆盖根脚本新增、ID 捕获、列表回读和删除恢复；问候语/固定转接/动态转接/返回/退出节点及非法输入依赖未确认的节点字段契约，P1/P2 FXS 语音导航也不具备，故不自动执行。临时脚本名称执行前必须确认不存在。",
+    "status": "已激活",
+    "verify_method": "Web网管"
+  },
+  "TC-PBXAUX-047": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "浮动 IP-H 需要双 CSU 主备切换及六组物理网线插拔，并验证管理网/局域网/IMS 专网连续性；现有页面对象和动作不能控制网线、切换主备或证明物理链路倒换。"
+    },
+    "notes": "R3 BLOCKED：不具备浮动 IP 物理链路/主备倒换能力；空 steps 仅作 blocked 占位，状态置评审中，不进入 active 执行。",
+    "status": "评审中"
+  },
+  "TC-PBXAUX-056": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "其他协议需验证 DNS、FTP、NTP/SNTP 协议行为及 SIU DTMF/FSK 来电显示；现有动作没有协议一致性抓包/判据，也不能读取 FSK 物理线信号，配置页查询不能替代协议支持证据。"
+    },
+    "notes": "R3 BLOCKED：协议一致性与 SIU DTMF/FSK 硬件证据能力缺失；空 steps 仅作 blocked 占位，状态置评审中，不进入 active 执行。",
+    "status": "评审中"
+  },
+  "TC-PBXAUX-024": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "局内呼叫建立时间需从 INVITE 发起至对端振铃精确计时并强制 <2s，还要覆盖 P1→P2/I1/S1/P4；当前 structured-v1 无振铃时间戳捕获与阈值判据，且 I1/S1/P4 未绑定为可执行角色。"
+    },
+    "notes": "R3 BLOCKED：缺少呼叫建立时间机器判据和多终端绑定；不得用普通 call 成功冒充 <2s 指标，空 steps 仅作 blocked 占位，状态置评审中。",
+    "status": "评审中"
+  },
+  "TC-PBXAUX-027": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "呼叫和保持-H 要求本局/ISUP/DSS1/FXO/SIP/IMS 多路由分别保持 1h、8h、12h、24h 并检查质量与资源释放；当前无长时保活、真实中继矩阵和 24h 执行编排，60 秒用例超时也不适用。"
+    },
+    "notes": "R3 BLOCKED：长时多中继保持矩阵超出当前动作/调度能力；空 steps 仅作 blocked 占位，状态置评审中，不进入 active 执行。",
+    "status": "评审中"
+  },
+  "TC-PBXAUX-029": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "网管并发访问需 4/10 个独立客户端并发登录并操作关键页面、记录响应时间和配置一致性；structured-v1 为顺序执行，现有多页面动作不能创建并行网管会话或汇总并发时延。"
+    },
+    "notes": "R3 BLOCKED：缺少并行 Web 会话与并发响应时间判据；空 steps 仅作 blocked 占位，状态置评审中，不进入 active 执行。",
+    "status": "评审中"
+  },
+  "TC-PBXAUX-017": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "典型应用场景-H 依赖 2U/4U、CSU/TEU/SIU 实物组合、拨码/插板、主备冗余、媒体并发、BHSA 与 MTBF；现有软件动作不能合成板卡在位、物理插拔和长时容量证据。"
+    },
+    "notes": "R3 BLOCKED：硬件组合与容量/可靠性场景不具备；空 steps 仅作 blocked 占位，状态置评审中，不进入 active 执行。",
+    "status": "评审中"
+  },
+  "TC-PBXAUX-057": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "异常场景需注入非法/空/超量配置、缺失文件、IP 冲突、单板联络异常、资源超限、双主用和内存溢出；现有页面动作无受控故障注入与恢复契约，不能用查询动作冒充异常验证。"
+    },
+    "notes": "R3 BLOCKED：故障注入、资源超限和双主用能力缺失；空 steps 仅作 blocked 占位，状态置评审中，不进入 active 执行。",
+    "status": "评审中"
+  },
+  "TC-PBXAUX-040": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "信令链路数和链路组数-H 需自环或 PEERGW 配合开通 16 条 link、4/16 个链路组及跨 CSU/TEU 分布并验证话路；当前无 SS7/E1 配置、链路开通和真实话务动作，状态查询不能替代。"
+    },
+    "notes": "R3 BLOCKED：SS7/E1 链路组与真实话务能力缺失；空 steps 仅作 blocked 占位，状态置评审中，不进入 active 执行。",
+    "status": "评审中"
+  },
+  "TC-PBXMGT-051": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "使用设备配置的账号登录 PBX 网管",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "check_logged_in",
+          "description": "检查登录后主菜单是否可见",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "LoginPage",
+            "method": "check_logged_in",
+            "params": {}
+          }
+        },
+        {
+          "name": "logout",
+          "description": "注销 PBX 网管",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "注销"
+          }
+        }
+      ]
+    },
+    "parameters": {},
+    "notes": "R3 partial：覆盖有效账号登录、主菜单可见检查和注销；错误/空账号密码、首尾空格、36 字节、5 秒重试及账号抢占需要可断言失败的登录动作和多会话能力，当前 LoginPage.login 失败即抛错，不能作为负向通过判据。",
+    "status": "已激活",
+    "verify_method": "Web网管"
+  },
+  "TC-PBXMGT-065": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立网络配置查询会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_network_config",
+          "description": "读取 WAN、LAN、OAM、网关当前配置",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "NetworkConfigPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "logout",
+          "description": "注销 PBX 网管",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "注销"
+          }
+        }
+      ]
+    },
+    "parameters": {},
+    "notes": "R3 partial：仅覆盖网络配置只读回读；NetworkConfigPage.set_wan/set_lan/set_oam 只填表单不保存，apply 无 NOTIFY_API 且默认重启，非法 IP、空掩码、重复配置、编辑删除和 DB 落库均不能安全覆盖。",
+    "status": "已激活",
+    "verify_method": "Web网管"
+  },
+  "TC-PBXSEC-001": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "login",
+          "description": "登录 PBX 网管，建立用户组管理会话",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "登录"
+          }
+        },
+        {
+          "name": "query_groups_before",
+          "description": "读取现有用户组列表",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "AdminGroupPage",
+            "method": "query",
+            "params": {}
+          }
+        },
+        {
+          "name": "add_temp_group",
+          "description": "添加临时用户组",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "AdminGroupPage",
+            "method": "add",
+            "params": {
+              "name": "${group_name}",
+              "menus": []
+            }
+          }
+        },
+        {
+          "name": "readback_temp_group",
+          "description": "回读确认临时用户组已持久化",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "AdminGroupPage",
+            "method": "readback",
+            "params": {
+              "name": "${group_name}"
+            }
+          }
+        },
+        {
+          "name": "delete_temp_group",
+          "description": "删除临时用户组以恢复设备",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "页面方法",
+            "page_name": "AdminGroupPage",
+            "method": "delete",
+            "params": {
+              "name": "${group_name}"
+            }
+          }
+        },
+        {
+          "name": "logout",
+          "description": "注销 PBX 网管",
+          "action": "web_sub",
+          "params": {
+            "sub_action": "注销"
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "group_name": "ATIP_PBX_GROUP_001"
+    },
+    "notes": "R3 partial：覆盖临时用户组新增、回读、删除恢复；普通/管理员权限、名称边界、菜单授权、默认组保护、8/9/10 条容量及成员登录权限未覆盖。临时组名执行前必须确认不存在。",
+    "status": "已激活",
+    "verify_method": "Web网管"
+  },
+  "TC-PBXSUP-015": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "号码显示与限制-H 需配置并读取主/被叫显号开关，覆盖 DTMF/FSK、超级用户、CID A/C 类及 PBX↔PEERGW/ALTPBX/IMS 多方向，还要重复 CSU 复位/插拔/切换/开关电；当前无来电显示配置回读和 FSK 物理证据，多角色/多局向也未绑定。"
+    },
+    "notes": "R3 BLOCKED：来电显示配置、FSK 物理信号与多局向矩阵能力缺失；空 steps 仅作 blocked 占位，状态置评审中，不进入 active 执行。",
+    "status": "评审中"
+  },
+  "TC-PBXMGT-008": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R3 verify_method 校正：StepResolver 实际仅解析出 call 动作；保留话机状态/RTP媒体/设备配置，移除无 Web 动作对应的 Web网管，避免 neutral skip。未改步骤。",
+    "verify_method": "话机状态,RTP媒体,设备配置"
+  },
+  "TC-PBXMGT-021": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R3 verify_method 校正：StepResolver 实际仅解析出 call 动作；保留话机状态/RTP媒体/设备配置，移除无 Web 动作对应的 Web网管，避免 neutral skip。未改步骤。",
+    "verify_method": "话机状态,RTP媒体,设备配置"
+  },
+  "TC-PBXMGT-034": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R3 verify_method 校正：StepResolver 实际仅解析出 call 动作；保留话机状态/RTP媒体/设备配置，移除无 Web 动作对应的 Web网管，避免 neutral skip。未改步骤。",
+    "verify_method": "话机状态,RTP媒体,设备配置"
+  },
+  "TC-PBXCALL-014": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "register_caller",
+          "description": "主叫 ${caller} 注册到 PBX",
+          "action": "register",
+          "params": {
+            "extension": "${caller}"
+          }
+        },
+        {
+          "name": "register_callee",
+          "description": "被叫 ${callee} 注册到 PEERGW",
+          "action": "register",
+          "params": {
+            "extension": "${callee}",
+            "registrar": "${callee_register_registrar}"
+          }
+        },
+        {
+          "name": "call_isup_target",
+          "description": "${caller} 经 ISUP 字冠 62 呼叫 PEERGW 用户 ${callee}",
+          "action": "call",
+          "params": {
+            "from_ua": "${caller}",
+            "callee": "62${callee}"
+          }
+        },
+        {
+          "name": "answer_callee",
+          "description": "PEERGW 被叫 ${callee} 应答",
+          "action": "answer",
+          "params": {
+            "ua_id": "${callee}"
+          }
+        },
+        {
+          "name": "wait_media",
+          "description": "保持通话 5 秒并采集 RTP",
+          "action": "wait",
+          "params": {
+            "duration": 5
+          }
+        },
+        {
+          "name": "hangup_caller",
+          "description": "主叫 ${caller} 挂断并释放呼叫",
+          "action": "hangup",
+          "params": {
+            "ua_id": "${caller}"
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "真实 ISUP 中继闭环需要 PEERGW 侧可注册/可应答被叫及设备绑定。当前平台仅登记 PBX 198.51.100.6/33/11，没有 PEERGW 设备记录；6800004 是模拟用户，不能假定可 SIP REGISTER。需补齐对端设备、凭据与 E1/ISUP 路由后执行。",
+      "closure_scope": "single_call_template",
+      "target_office": "6局/PEERGW",
+      "route_prefix": "62",
+      "call_target": "626800004",
+      "callee_register_registrar": "198.51.100.25:5060",
+      "target_number": "6800004"
+    },
+    "notes": "R3 verify_method 校正：实际动作仅为 call，原告警日志/Web网管/SSH命令全部无对应动作；改为呼叫证据方式，避免 neutral skip。未改步骤。；R4 BLOCKED_DO_NOT_EXECUTE：六步闭环模板保留 ISUP 正确目标 62+6800004=626800004，不再误用本机 486064。status=评审中；真实 E1/ISUP、多对端、失败/异常矩阵仍 blocked，不得以单次 SIP 呼叫替代中继验收。",
+    "verify_method": "SIP信令,CDR话单,RTP媒体,话机状态",
+    "status": "评审中",
+    "trunk_direction": "出局"
+  },
+  "TC-PBXCALL-015": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "register_caller",
+          "description": "主叫 ${caller} 注册到 PBX",
+          "action": "register",
+          "params": {
+            "extension": "${caller}"
+          }
+        },
+        {
+          "name": "register_callee",
+          "description": "被叫 ${callee} 注册到 PEERGW",
+          "action": "register",
+          "params": {
+            "extension": "${callee}",
+            "registrar": "${callee_register_registrar}"
+          }
+        },
+        {
+          "name": "call_pri_target",
+          "description": "${caller} 经 PRI-USR 字冠 63 呼叫 PEERGW 用户 ${callee}",
+          "action": "call",
+          "params": {
+            "from_ua": "${caller}",
+            "callee": "63${callee}"
+          }
+        },
+        {
+          "name": "answer_callee",
+          "description": "PEERGW 被叫 ${callee} 应答",
+          "action": "answer",
+          "params": {
+            "ua_id": "${callee}"
+          }
+        },
+        {
+          "name": "wait_media",
+          "description": "保持通话 5 秒并采集 RTP",
+          "action": "wait",
+          "params": {
+            "duration": 5
+          }
+        },
+        {
+          "name": "hangup_caller",
+          "description": "主叫 ${caller} 挂断并释放呼叫",
+          "action": "hangup",
+          "params": {
+            "ua_id": "${caller}"
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "真实 DSS1/PRI 中继闭环需要 PEERGW 侧可注册/可应答被叫及设备绑定。当前平台没有 PEERGW 设备记录；6800004 是模拟用户，不能假定可 SIP REGISTER。需补齐对端设备、凭据与 E1/PRI 路由后执行。",
+      "closure_scope": "single_call_template",
+      "target_office": "6局/PEERGW",
+      "route_prefix": "63",
+      "call_target": "636800004",
+      "callee_register_registrar": "198.51.100.25:5060",
+      "target_number": "6800004"
+    },
+    "notes": "R3 verify_method 校正：实际动作仅为 call，原告警日志/Web网管/SSH命令全部无对应动作；改为呼叫证据方式，避免 neutral skip。未改步骤。；R4 BLOCKED_DO_NOT_EXECUTE：六步闭环模板保留 PRI-USR 正确目标 63+6800004=636800004，不再误用本机 486062。status=评审中；真实 E1/DSS1、多对端、失败/异常矩阵仍 blocked。",
+    "verify_method": "SIP信令,CDR话单,RTP媒体,话机状态",
+    "status": "评审中",
+    "trunk_direction": "出局"
+  },
+  "TC-PBXCALL-016": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "register_caller",
+          "description": "主叫 ${caller} 注册到 PBX",
+          "action": "register",
+          "params": {
+            "extension": "${caller}"
+          }
+        },
+        {
+          "name": "register_callee",
+          "description": "被叫 ${callee} 注册到 PEERGW",
+          "action": "register",
+          "params": {
+            "extension": "${callee}",
+            "registrar": "${callee_register_registrar}"
+          }
+        },
+        {
+          "name": "call_sip_target",
+          "description": "${caller} 经 SIP 中继字冠 65 呼叫 PEERGW 用户 ${callee}",
+          "action": "call",
+          "params": {
+            "from_ua": "${caller}",
+            "callee": "65${callee}"
+          }
+        },
+        {
+          "name": "answer_callee",
+          "description": "PEERGW 被叫 ${callee} 应答",
+          "action": "answer",
+          "params": {
+            "ua_id": "${callee}"
+          }
+        },
+        {
+          "name": "wait_media",
+          "description": "保持通话 5 秒并采集 RTP",
+          "action": "wait",
+          "params": {
+            "duration": 5
+          }
+        },
+        {
+          "name": "hangup_caller",
+          "description": "主叫 ${caller} 挂断并释放呼叫",
+          "action": "hangup",
+          "params": {
+            "ua_id": "${caller}"
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "真实 SIP 中继闭环需要 PEERGW 侧可注册/可应答被叫及设备绑定。当前平台没有 PEERGW 设备记录；6800004 是模拟用户，不能假定可 SIP REGISTER。需补齐对端设备、凭据与 SIP 中继路由后执行。",
+      "closure_scope": "single_call_template",
+      "target_office": "6局/PEERGW",
+      "route_prefix": "65",
+      "call_target": "656800004",
+      "callee_register_registrar": "198.51.100.25:5060",
+      "target_number": "6800004"
+    },
+    "notes": "R3 verify_method 校正：实际动作仅为 call，原告警日志/Web网管/SSH命令全部无对应动作；改为呼叫证据方式，避免 neutral skip。未改步骤。；R4 BLOCKED_DO_NOT_EXECUTE：六步闭环模板保留 SIP 正确目标 65+6800004=656800004，不再误用本机 486060。status=评审中；真实 SIP 中继、FXO/多方向、失败/异常矩阵仍 blocked。",
+    "verify_method": "SIP信令,CDR话单,RTP媒体,话机状态",
+    "status": "评审中",
+    "trunk_direction": "出局"
+  },
+  "TC-PBXAUX-005": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R3 verify_method 校正：StepResolver 实际仅解析出 call 动作；保留话机状态/RTP媒体/设备配置，移除无 Web 动作对应的 Web网管，避免 neutral skip。未改步骤。",
+    "verify_method": "话机状态,RTP媒体,设备配置"
+  },
+  "TC-PBXMGT-074": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R3 verify_method 校正：StepResolver 实际仅解析出 call 动作；保留话机状态/RTP媒体/设备配置，移除无 Web 动作对应的 Web网管，避免 neutral skip。未改步骤。",
+    "verify_method": "话机状态,RTP媒体,设备配置"
+  },
+  "TC-PBXAUX-019": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "register_caller",
+          "description": "主叫 ${caller} 注册到 PBX",
+          "action": "register",
+          "params": {
+            "extension": "${caller}"
+          }
+        },
+        {
+          "name": "register_callee",
+          "description": "被叫 ${callee} 注册到 PBX",
+          "action": "register",
+          "params": {
+            "extension": "${callee}"
+          }
+        },
+        {
+          "name": "call_callee",
+          "description": "${caller} 呼叫本局被叫 ${callee}",
+          "action": "call",
+          "params": {
+            "from_ua": "${caller}",
+            "callee": "${callee}"
+          }
+        },
+        {
+          "name": "answer_callee",
+          "description": "被叫 ${callee} 应答",
+          "action": "answer",
+          "params": {
+            "ua_id": "${callee}"
+          }
+        },
+        {
+          "name": "wait_media",
+          "description": "保持通话 5 秒并采集 RTP",
+          "action": "wait",
+          "params": {
+            "duration": 5
+          }
+        },
+        {
+          "name": "hangup_caller",
+          "description": "主叫 ${caller} 挂断并释放呼叫",
+          "action": "hangup",
+          "params": {
+            "ua_id": "${caller}"
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "closure_scope": "single_call_smoke",
+      "blocked_scope": "G711 100 路、G729/GSM/AMR 各 50 路、20k 次、120 路、8h、IMS 与通话保持矩阵仍需专用压测/跨设备编排；本补丁只提供单次真实呼叫闭环。"
+    },
+    "notes": "R3 verify_method 校正：实际动作仅为 call，原告警日志/Web网管/SSH命令全部无对应动作；改为呼叫证据方式，避免 neutral skip。未改步骤，性能/并发语义仍需后续能力。；R4 CORE/PARTIAL：显式六步闭环替换自然语言文本，消除 20000/120 被误判为被叫及重复 INVITE。仍 blocked：媒体并发/编码/长时/IMS 性能验收，不得以单次呼叫通过替代原指标。",
+    "verify_method": "SIP信令,CDR话单,RTP媒体,话机状态"
+  },
+  "TC-PBXAUX-020": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "register_caller",
+          "description": "主叫 ${caller} 注册到 PBX",
+          "action": "register",
+          "params": {
+            "extension": "${caller}"
+          }
+        },
+        {
+          "name": "register_callee",
+          "description": "被叫 ${callee} 注册到 PBX",
+          "action": "register",
+          "params": {
+            "extension": "${callee}"
+          }
+        },
+        {
+          "name": "call_callee",
+          "description": "${caller} 呼叫本局被叫 ${callee}",
+          "action": "call",
+          "params": {
+            "from_ua": "${caller}",
+            "callee": "${callee}"
+          }
+        },
+        {
+          "name": "answer_callee",
+          "description": "被叫 ${callee} 应答",
+          "action": "answer",
+          "params": {
+            "ua_id": "${callee}"
+          }
+        },
+        {
+          "name": "wait_media",
+          "description": "保持通话 5 秒并采集 RTP",
+          "action": "wait",
+          "params": {
+            "duration": 5
+          }
+        },
+        {
+          "name": "hangup_caller",
+          "description": "主叫 ${caller} 挂断并释放呼叫",
+          "action": "hangup",
+          "params": {
+            "ua_id": "${caller}"
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "closure_scope": "single_call_smoke",
+      "target_office": "6局/PEERGW",
+      "sip_trunk_callee": "6801025",
+      "sip_trunk_target": "656801025",
+      "sip_trunk_registrar": "198.51.100.25:5060",
+      "blocked_scope": "BHSA 36 万次、100 次/秒、100×100、24h、20k 次、ISUP/DSS1/SIP 中继与话务探测矩阵仍需专用压测/跨设备编排；SIP 中继目标保留 65+6801025=656801025，本局 smoke 不得冒充中继验收。"
+    },
+    "notes": "R3 verify_method 校正：实际动作仅为 call，原告警日志/Web网管/SSH命令全部无对应动作；改为呼叫证据方式，避免 neutral skip。未改步骤，性能/并发语义仍需后续能力。；R4 CORE/PARTIAL：显式本局 I1→I2 六步闭环，消除 20000 被误判为被叫及未释放呼叫。仍 blocked：BHSA/大话务/24h/多中继性能验收；SIP 中继正确目标 656801025 仅登记为后续编排参数。",
+    "verify_method": "SIP信令,CDR话单,RTP媒体,话机状态"
+  },
+  "TC-PBXAUX-028": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R3 verify_method 校正：StepResolver 实际仅解析出 call 动作；保留话机状态/RTP媒体/设备配置，移除无 Web 动作对应的 Web网管，避免 neutral skip。未改步骤。",
+    "verify_method": "话机状态,RTP媒体,设备配置"
+  },
+  "TC-PBXAUX-030": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R3 verify_method 校正：StepResolver 实际仅解析出 call 动作；保留话机状态/RTP媒体/设备配置，移除无 Web 动作对应的 Web网管，避免 neutral skip。未改步骤，话路并发语义仍需后续能力。",
+    "verify_method": "话机状态,RTP媒体,设备配置"
+  },
+  "TC-PBXAUX-031": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "register_caller",
+          "description": "主叫 ${caller} 注册到 PBX",
+          "action": "register",
+          "params": {
+            "extension": "${caller}"
+          }
+        },
+        {
+          "name": "register_callee",
+          "description": "被叫 ${callee} 注册到 PBX",
+          "action": "register",
+          "params": {
+            "extension": "${callee}"
+          }
+        },
+        {
+          "name": "call_callee",
+          "description": "${caller} 呼叫本局被叫 ${callee}",
+          "action": "call",
+          "params": {
+            "from_ua": "${caller}",
+            "callee": "${callee}"
+          }
+        },
+        {
+          "name": "answer_callee",
+          "description": "被叫 ${callee} 应答",
+          "action": "answer",
+          "params": {
+            "ua_id": "${callee}"
+          }
+        },
+        {
+          "name": "wait_media",
+          "description": "保持通话 5 秒并采集 RTP",
+          "action": "wait",
+          "params": {
+            "duration": 5
+          }
+        },
+        {
+          "name": "hangup_caller",
+          "description": "主叫 ${caller} 挂断并释放呼叫",
+          "action": "hangup",
+          "params": {
+            "ua_id": "${caller}"
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "closure_scope": "single_call_smoke",
+      "blocked_scope": "G711 100 路、G729/GSM/AMR 各 50 路、20k 次、1h/8h、IMS、SIU/TEU/CSU 多板与通话保持矩阵仍需专用压测/硬件编排；本补丁只提供单次真实呼叫闭环。"
+    },
+    "notes": "R3 verify_method 校正：实际动作仅为 call，原告警日志/Web网管/SSH命令全部无对应动作；改为呼叫证据方式，避免 neutral skip。未改步骤，媒体并发语义仍需后续能力。；R4 CORE/PARTIAL：显式六步闭环替换自然语言文本，消除 20000 被误判为被叫及重复 INVITE。仍 blocked：媒体并发/编码/长时/多板性能验收，不得以单次呼叫通过替代原指标。",
+    "verify_method": "SIP信令,CDR话单,RTP媒体,话机状态"
+  },
+  "TC-PBXAUX-041": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "register_caller",
+          "description": "主叫 ${caller} 注册到 PBX",
+          "action": "register",
+          "params": {
+            "extension": "${caller}"
+          }
+        },
+        {
+          "name": "register_callee",
+          "description": "被叫 ${callee} 注册到 PEERGW",
+          "action": "register",
+          "params": {
+            "extension": "${callee}",
+            "registrar": "${callee_register_registrar}"
+          }
+        },
+        {
+          "name": "call_ss7_target",
+          "description": "${caller} 经七号信令字冠 62 呼叫 PEERGW 用户 ${callee}",
+          "action": "call",
+          "params": {
+            "from_ua": "${caller}",
+            "callee": "62${callee}"
+          }
+        },
+        {
+          "name": "answer_callee",
+          "description": "PEERGW 被叫 ${callee} 应答",
+          "action": "answer",
+          "params": {
+            "ua_id": "${callee}"
+          }
+        },
+        {
+          "name": "wait_media",
+          "description": "保持通话 5 秒并采集 RTP",
+          "action": "wait",
+          "params": {
+            "duration": 5
+          }
+        },
+        {
+          "name": "hangup_caller",
+          "description": "主叫 ${caller} 挂断并释放呼叫",
+          "action": "hangup",
+          "params": {
+            "ua_id": "${caller}"
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "单块中继媒体并发需要 CSU/TEU 板位、4 个 E1、1/2/4 条 link、4/8/120 路、2 分钟保持、1000 次呼叫及封锁/插拔/复位矩阵；当前无 PEERGW 设备绑定与 E1 并发/硬件编排能力，单次 SIP 呼叫不能替代。",
+      "closure_scope": "single_call_template",
+      "target_office": "6局/PEERGW",
+      "route_prefix": "62",
+      "call_target": "626800004",
+      "callee_register_registrar": "198.51.100.25:5060",
+      "target_number": "6800004"
+    },
+    "notes": "R3 verify_method 校正：实际动作仅为 call，原告警日志/Web网管/SSH命令全部无对应动作；改为呼叫证据方式，避免 neutral skip。未改步骤，中继媒体并发语义仍需后续能力。；R4 BLOCKED_DO_NOT_EXECUTE：六步闭环模板保留七号信令目标 62+6800004=626800004，消除 120/1000 被误判为被叫。status=评审中；4E1/多 link/120 路/2 分钟/1000 次/硬件异常矩阵仍 blocked。",
+    "verify_method": "SIP信令,CDR话单,RTP媒体,话机状态",
+    "status": "评审中",
+    "protocol": "SS7(ISUP/TUP)",
+    "trunk_direction": "出局"
+  },
+  "TC-PBXAUX-042": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": [
+        {
+          "name": "register_caller",
+          "description": "主叫 ${caller} 注册到 PBX",
+          "action": "register",
+          "params": {
+            "extension": "${caller}"
+          }
+        },
+        {
+          "name": "register_callee",
+          "description": "被叫 ${callee} 注册到 PEERGW",
+          "action": "register",
+          "params": {
+            "extension": "${callee}",
+            "registrar": "${callee_register_registrar}"
+          }
+        },
+        {
+          "name": "call_ss7_target",
+          "description": "${caller} 经七号信令字冠 62 呼叫 PEERGW 用户 ${callee}",
+          "action": "call",
+          "params": {
+            "from_ua": "${caller}",
+            "callee": "62${callee}"
+          }
+        },
+        {
+          "name": "answer_callee",
+          "description": "PEERGW 被叫 ${callee} 应答",
+          "action": "answer",
+          "params": {
+            "ua_id": "${callee}"
+          }
+        },
+        {
+          "name": "wait_media",
+          "description": "保持通话 5 秒并采集 RTP",
+          "action": "wait",
+          "params": {
+            "duration": 5
+          }
+        },
+        {
+          "name": "hangup_caller",
+          "description": "主叫 ${caller} 挂断并释放呼叫",
+          "action": "hangup",
+          "params": {
+            "ua_id": "${caller}"
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "系统中继媒体并发需要 2 套 PBX、24 个 E1、100~120 路并发、2 分钟保持、20k 次呼叫及封锁/插拔/复位/网络异常注入；当前无 PEERGW 设备绑定、E1 并发编排与故障注入能力，单次 SIP 呼叫不能替代。",
+      "closure_scope": "single_call_template",
+      "target_office": "6局/PEERGW",
+      "route_prefix": "62",
+      "call_target": "626800004",
+      "callee_register_registrar": "198.51.100.25:5060",
+      "target_number": "6800004"
+    },
+    "notes": "R3 verify_method 校正：实际动作仅为 call，原告警日志/Web网管/SSH命令全部无对应动作；改为呼叫证据方式，避免 neutral skip。未改步骤，系统中继媒体并发语义仍需后续能力。；R4 BLOCKED_DO_NOT_EXECUTE：六步闭环模板保留七号信令目标 62+6800004=626800004，不再误用本机 485012。status=评审中；24E1/100~120 路/20k 次/双 PBX/故障矩阵仍 blocked。",
+    "verify_method": "SIP信令,CDR话单,RTP媒体,话机状态",
+    "status": "评审中",
+    "protocol": "SS7(ISUP/TUP)",
+    "trunk_direction": "出局"
+  },
+  "TC-PBXAUX-015": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "R4 neutral skip：StepResolver 仅展开 3 个 wait，没有呼叫、日志、媒体或告警动作，无法验证 AG 通话卡顿、保持后传真切换和电路复原；缺少可执行回归步骤与机器判据。"
+    },
+    "notes": "R4 BLOCKED_DO_NOT_APPLY：原 active 用例只有等待动作，验证方式全部不适用。置评审中；空 steps 仅作 blocked 占位，禁止导入执行。",
+    "status": "评审中"
+  },
+  "TC-PBXCALL-011": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R4 neutral skip 校正：StepResolver 实际动作含 call/restore，无告警、Web 或 SSH 动作；改用呼叫证据方式，避免 not_applicable。未改步骤；多终端、异常及单板切换矩阵仍未覆盖。",
+    "verify_method": "SIP信令,CDR话单,RTP媒体,话机状态"
+  },
+  "TC-PBXCALL-012": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R4 neutral skip 校正：StepResolver 实际动作含 call/restore，无告警、Web 或 SSH 动作；改用呼叫证据方式，避免 not_applicable。未改步骤；IMS 多终端、失败呼叫及单板异常矩阵仍未覆盖。",
+    "verify_method": "SIP信令,CDR话单,RTP媒体,话机状态"
+  },
+  "TC-PBXCALL-013": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R4 neutral skip 校正：StepResolver 实际动作含 call/restore，无告警、Web 或 SSH 动作；改用呼叫证据方式，避免 not_applicable。未改步骤；ALTPBX 多终端及异常呼叫矩阵仍未覆盖。",
+    "verify_method": "SIP信令,CDR话单,RTP媒体,话机状态"
+  },
+  "TC-PBXCALL-017": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R4 neutral skip 校正：StepResolver 实际动作含 call/restore，无告警、Web 或 SSH 动作；改用呼叫证据方式，避免 not_applicable。未改步骤；ISUP/DSS1 汇接矩阵及异常场景仍未覆盖。",
+    "verify_method": "SIP信令,CDR话单,RTP媒体,话机状态"
+  },
+  "TC-PBXMGT-047": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R4 neutral skip 校正：StepResolver 实际仅产生内置 alarm/hangup，没有真实告警查询、Web 或 SSH 证据动作；保留与 hangup 对应的话机状态验证。未改步骤；NTP、时间切换、告警及长时偏差矩阵仍未覆盖。",
+    "verify_method": "话机状态"
+  },
+  "TC-PBXMGT-048": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "R4 neutral skip：StepResolver 仅产生 restore 内置动作，未实际查询告警或配置，也不能执行 CSU 复位、插拔、主备切换和开关电；现有动作无法验证数据与告警持久性。"
+    },
+    "notes": "R4 BLOCKED_DO_NOT_APPLY：唯一可执行动作是空泛 restore，不能承载文件存储/硬件切换场景。置评审中；空 steps 仅作 blocked 占位，禁止导入执行。",
+    "status": "评审中"
+  },
+  "TC-PBXMGT-054": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "R4 neutral skip：StepResolver 仅产生 restore 内置动作，未查询 SS7/PRI 链路，也未注入断开、备份、缺席、故障或测试状态；无法验证信令链路状态矩阵。"
+    },
+    "notes": "R4 BLOCKED_DO_NOT_APPLY：缺少真实链路查询与状态注入动作，Web/SSH/设备配置验证均无对应执行证据。置评审中；空 steps 仅作 blocked 占位，禁止导入执行。",
+    "status": "评审中"
+  },
+  "TC-PBXMGT-069": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R4 neutral skip 校正：StepResolver 实际仅产生 expect_timeout，没有 Web、SSH 或设备配置动作；改用动作表中对应的话机状态验证。未改步骤；定时器边界、保存提示及抓包判据仍未覆盖。",
+    "verify_method": "话机状态"
+  },
+  "TC-PBXSUP-006": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R4 neutral skip 校正：StepResolver 实际仅产生 expect_timeout，没有告警、Web 或 SSH 动作；改用动作表中对应的话机状态验证。未改步骤；前转登记/取消、目标振铃及多用户矩阵仍未覆盖。",
+    "verify_method": "话机状态"
+  },
+  "TC-PBXSUP-007": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R4 neutral skip 校正：StepResolver 实际仅产生 expect_timeout，没有告警、Web 或 SSH 动作；改用动作表中对应的话机状态验证。未改步骤；遇忙前转登记/取消、忙态构造及多用户矩阵仍未覆盖。",
+    "verify_method": "话机状态"
+  },
+  "TC-PBXSUP-008": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R4 neutral skip 校正：StepResolver 实际仅产生 expect_timeout，没有告警、Web 或 SSH 动作；改用动作表中对应的话机状态验证。未改步骤；无应答前转登记/取消、超时阈值及多用户矩阵仍未覆盖。",
+    "verify_method": "话机状态"
+  },
+  "TC-PBXTOOL-003": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "R4 neutral skip：StepResolver 仅从标题产生 restore 内置动作；恢复出厂、删除数据库/表、损坏文件、断电及镜像抓包均缺少安全动作、受控 fixture 和恢复契约，不能自动执行。"
+    },
+    "notes": "R4 BLOCKED_DO_NOT_APPLY：危险恢复与故障注入场景不可用当前 restore 动作冒充。置评审中；空 steps 仅作 blocked 占位，禁止导入执行。",
+    "status": "评审中"
+  },
+  "TC-PBXAUX-021": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "R4 neutral skip：StepResolver 仅展开 1 个 wait，没有会议创建、加入、退出、保持或并发动作，也没有会议资源与告警判据；无法验证 10 个会议/60 人容量。"
+    },
+    "notes": "R4 BLOCKED_DO_NOT_APPLY：会议处理能力缺少可执行编排与机器判据。置评审中；空 steps 仅作 blocked 占位，禁止导入执行。",
+    "status": "评审中"
+  },
+  "TC-PBXCALL-006": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R4 neutral skip 校正：StepResolver 实际动作含 register/call，无告警、Web 或 SSH 动作；改用呼叫证据方式，避免 not_applicable。未改步骤；IMS 鉴权、重注册及并发规模矩阵仍未覆盖。",
+    "verify_method": "SIP信令,CDR话单,RTP媒体,话机状态"
+  },
+  "TC-PBXAUX-023": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {},
+    "notes": "R4 neutral skip 校正：StepResolver 实际动作仅为 register，没有告警、Web 或 SSH 动作；改用可由注册结果支撑的话机状态验证。未改步骤；100/500/2560 路并发及 12h 稳定性仍未覆盖。",
+    "verify_method": "话机状态"
+  },
+  "TC-PBXMGT-058": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "blocked": true,
+      "blocked_reason": "R4 case_no_executable_steps：软件升级需要经过校验的固件/数据库 fixture、上传升级页面契约以及主备板/TEU/SIU 复位和版本回读；当前 PBXWeb 动作没有软件升级能力，DataRecoveryPage.restore 也不能替代系统升级，无法安全验证非法/空文件及升级影响。"
+    },
+    "notes": "R4 BLOCKED_DO_NOT_APPLY：缺少软件升级动作、受控固件与恢复判据，不能以空步骤或配置恢复冒充。置评审中；空 steps 仅作 blocked 占位，禁止导入执行。",
+    "status": "评审中"
+  },
+  "TC-PBXAUX-012": {
+    "steps": {
+      "format": "structured-v1",
+      "steps": []
+    },
+    "parameters": {
+      "allow_self_call": true
+    },
+    "notes": "R4 自呼叫保护校正：原步骤明确由 P1 拨打 P1 验证自动总机，属有意自呼叫，显式设置 allow_self_call=true。StepResolver 实际解析 call/answer，移除无对应 Web网管验证；IVR 配置、多级菜单及容量矩阵仍未覆盖。",
+    "verify_method": "话机状态,RTP媒体,设备配置"
+  }
+}

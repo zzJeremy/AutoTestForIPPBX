@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# G-local 门禁（workbench 设计 §3.2）：提交前跑 atip check（ruff 阻断集 + 架构测试，秒级）。
+# 安装：scripts/atip hooks install（设 core.hooksPath，每 clone/worktree 来源一次）。
+# 本钩子始终校验"当前工作树"的代码——即使 hooksPath 指向主 checkout（worktree 共享 config）。
+# 绕过（--no-verify）必须在 handoff 记录理由；CI 仍会拦截。
+set -euo pipefail
+TOP="$(git rev-parse --show-toplevel)"
+cd "$TOP"
+ATIP="$TOP/scripts/atip"
+if [[ ! -x "$ATIP" ]]; then
+  echo "pre-commit: 缺 $ATIP，G-local 门禁无法运行（fail-closed）。" >&2
+  echo "修复环境后重试；紧急绕过用 --no-verify 并在 handoff 记录理由。" >&2
+  exit 1
+fi
+exec "$ATIP" check

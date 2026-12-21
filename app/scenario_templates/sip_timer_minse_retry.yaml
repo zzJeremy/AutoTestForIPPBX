@@ -1,0 +1,50 @@
+id: sip.timer_minse_retry
+version: 1
+category: sip
+display_name: SIP Session Timer Min-SE 422 协商重试
+applicability:
+  modules: [辅助功能, 基本呼叫]
+  interface_pairs: [[IP用户(SIP), IP用户(SIP)], [IP用户(SIP), SIP中继]]
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_minse_retry
+    action: sipp
+    description: "SIPp Session Timer Min-SE 边界：${slots.caller.number} → ${slots.callee.number}"
+    params:
+      scenario_id: sip_timer_minse_retry
+      scenario_file: sipp/uac_session_timer_422_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.caller.number}"
+        field1: "${slots.callee.number}"
+assertions:
+  - id: minse_retry_ok
+    type: sip_signal
+    require_sequence: [INVITE, "200"]
+    require:
+      response: ["422", "200"]
+      final_status: "200"
+      response_absent: ["500", "503"]
+      header_checks:
+        - {direction: sent, method: INVITE, header: "Min-SE", contains: "60"}
+        - {direction: sent, method: INVITE, header: "Session-Expires", contains: "60"}
+        - {direction: sent, method: INVITE, header: "Supported", contains: timer}
+  - id: minse_retry_headers
+    type: sip_signal
+    require:
+      header_checks:
+        - {direction: sent, method: INVITE, header: "Min-SE", contains: "1800"}
+        - {direction: sent, method: INVITE, header: "Session-Expires", contains: "1800"}
+evidence:
+  required: [minse_retry_ok]
+  optional: [minse_retry_headers]

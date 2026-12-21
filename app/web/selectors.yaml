@@ -1,0 +1,326 @@
+# IPPBX PBX 网管选择器集中配置
+# 关联文档：docs/web_automation/04_详细实现设计.md
+# 维护规则：
+#   1. PBX 版本升级导致 DOM 变化时，只改本文件不改代码
+#   2. 每个页面包含 url + 字段选择器；needs_reboot 标记写操作是否需重启生效
+
+# 全局元信息
+meta:
+  version: "1.0"
+  pbx_version: "V1.3"
+  description: "IPPBX PBX 网管选择器集中配置"
+
+# 通用选择器（所有页面共享）
+common:
+  menu_container: "#div_menu"
+  menu_item: "a[data-title]"
+  active_menu: "a[data-title].active"
+  content_card: ".layui-card.inside-card"
+  breadcrumb: ".breadcrumb"
+  iframe: "iframe#mainIframe"
+  # 应用相关按钮
+  apply_btn: "button:has-text('应用'), a.layui-btn:has-text('应用')"
+  # .218：一键应用位于顶部用户下拉菜单，菜单触发器需先 hover。
+  user_menu_trigger: "#Hui-userbar .dropDown_hover > a.dropDown_A"
+  one_key_apply: "#li_notifyAll, a:has-text('一键应用'), button:has-text('一键应用')"
+  one_key_reboot: "a:has-text('一键重启'), button:has-text('一键重启')"
+  # 弹窗
+  layer_dialog: ".layui-layer"
+  # 成功/失败提示必须分开：成功选择器禁止使用宽泛的 .layui-layer-msg，
+  # 否则错误弹窗也会被当作应用成功。
+  layer_msg_success: ".layui-layer-msg .layui-layer-ico1, .layui-layer-msg .layui-layer-success, .layui-layer-msg:has-text('成功')"
+  layer_msg_error: ".layui-layer-msg .layui-layer-ico2, .layui-layer-msg .layui-layer-error, .layui-layer-msg:has-text('失败'), .layui-layer-msg:has-text('错误')"
+  layer_confirm_btn: ".layui-layer-btn .layui-layer-btn0"
+  layer_cancel_btn: ".layui-layer-btn .layui-layer-btn1"
+  layer_close_btn: ".layui-layer-close"
+  # 表格
+  table_row: ".layui-table-body tr"
+  table_header: ".layui-table-header th"
+  # 分页
+  page_container: ".layui-laypage"
+  page_total: ".layui-laypage-count"
+  page_size_select: ".layui-laypage-limits select"
+  page_jump_input: ".layui-laypage-skip input"
+  page_next: "a.layui-laypage-next"
+  page_prev: "a.layui-laypage-prev"
+  # 备用单板提示
+  standby_warning: ".standby-warning, .layui-header .warning-tip"
+
+# 登录页
+login:
+  url_pattern: "/pbx/views/login"
+  username: "input[name='username']"
+  password: "input[name='password']"
+  submit: "button.btn-login, .btn-login"
+  error_msg: ".layui-layer-content"
+  captcha_canvas: "canvas#canvas"
+  captcha_input: "input#code"
+  success_indicator: "#div_menu"
+
+# === 11 大菜单分组页面 ===
+# 1. 系统状态
+system_status:
+  device_status:
+    url: "/pbx/views/systemStatus/frame"
+    table_columns:
+      slot: "td[data-field='slot']"
+      board_type: "td[data-field='boardType']"
+      status: "td[data-field='status']"
+  call_status:
+    url: "/pbx/views/systemStatus/callStatus"
+  dt_circuit_status:
+    url: "/pbx/views/systemStatus/digitalTrkCirStatus"
+  digital_trk_cir_grp_status:
+    url: "/pbx/views/systemStatus/digitalTrkCirGrpStatus"
+  signal_link_status:
+    url: "/pbx/views/systemStatus/signalLinkStatus"
+
+# 2. 呼叫追踪
+call_trace:
+  sip_trace:
+    url: "/pbx/views/callTrace/sipTrace"
+    # .218 无 input[name=filter]，按钮文案为“启动抓包/停止抓包”。
+    filter_input: "input[name='filter'], input[name='sipFilter'], input[name='filterCondition'], #filter, input[placeholder*='过滤'], input[placeholder*='筛选']"
+    start_btn: "#startBtn, button:has-text('启动抓包'), button:has-text('开始抓包'), button:has-text('开始追踪'), button:has-text('启动跟踪'), button:has-text('开始追踪'), input[type='button'][value*='启动'], input[type='button'][value*='开始'], .layui-btn:has-text('开始'), .layui-btn:has-text('启动')"
+    stop_btn: "#stopBtn, button:has-text('停止抓包'), button:has-text('停止追踪'), button:has-text('停止跟踪'), input[type='button'][value*='停止'], .layui-btn:has-text('停止')"
+    clear_btn: "#clearBtn, button:has-text('清空抓包'), button:has-text('清空'), .layui-btn:has-text('清空')"
+    trace_data: "textarea, pre, .trace-data, .layui-table-body tr"
+    running_indicator: ".trace-running, .running, .layui-form-switch.layui-form-onswitch, .layui-form-switch, .switch"
+  signal_trace:
+    url: "/pbx/views/callTrace/signalTrace"
+    link_input: "input[name='link'], input[name='linkId'], input[name='signalLink'], #link, input[placeholder*='链路']"
+    start_btn: "#startBtn, button:has-text('启动抓包'), button:has-text('开始追踪'), button:has-text('开始跟踪'), button:has-text('启动跟踪'), input[type='button'][value*='开始'], input[type='button'][value*='启动'], .layui-btn:has-text('开始'), .layui-btn:has-text('启动')"
+    stop_btn: "#stopBtn, button:has-text('停止抓包'), button:has-text('停止追踪'), button:has-text('停止跟踪'), input[type='button'][value*='停止'], .layui-btn:has-text('停止')"
+    clear_btn: "#clearBtn, button:has-text('清空'), .layui-btn:has-text('清空')"
+    trace_data: "textarea, pre, .trace-data, .layui-table-body tr"
+    running_indicator: ".trace-running, .running, .layui-form-switch.layui-form-onswitch, .layui-form-switch, .switch"
+
+# 3. 基本配置
+base_config:
+  component_config:
+    url: "/pbx/views/baseConfig/componentConfig"
+    add_btn: "button:has-text('添加')"
+    chassis_select: "select[name='chassisType']"
+    slot_input: "input[name='slot']"
+    board_type_select: "select[name='boardType']"
+  network_config:
+    url: "/pbx/views/baseConfig/networkConfig"
+    wan_ip: "input[name='wanIp']"
+    wan_mask: "input[name='wanMask']"
+    lan_ip: "input[name='lanIp']"
+    lan_mask: "input[name='lanMask']"
+    oam_ip: "input[name='oamIp']"
+    oam_mask: "input[name='oamMask']"
+    needs_reboot: true
+  call_gateway:
+    url: "/pbx/views/baseConfig/callGateway"
+  media_config:
+    url: "/pbx/views/baseConfig/mediaConfig"
+  fax_config:
+    url: "/pbx/views/baseConfig/faxConfig"
+  timer_config:
+    url: "/pbx/views/baseConfig/timerConfig"
+  digit_map:
+    url: "/pbx/views/baseConfig/callDigitMap"
+    add_btn: "button:has-text('添加规则')"
+    name_input: "input[name='name']"
+    rule_input: "input[name='rule']"
+  voice_file:
+    url: "/pbx/views/baseConfig/vocConfig"
+    add_btn: "button:has-text('添加')"
+  call_server_config:
+    url: "/pbx/views/baseConfig/callServerConfig"
+    needs_reboot: true
+  sys_param:
+    url: "/pbx/views/baseConfig/sysParam"
+    needs_reboot: true
+  user_line_feature:
+    url: "/pbx/views/baseConfig/userLineFeature"
+
+# 4. 用户配置
+user_config:
+  number_config:
+    url: "/pbx/views/userConfig/numberConfig"
+    add_btn: "button:has-text('添加号码')"
+    edit_btn: "a:has-text('编辑')"
+    delete_btn: "a:has-text('删除')"
+    query_input: "input[name='numIdSec']"
+    query_btn: "#selectBtn, button:has-text('搜索')"
+    # 表单字段
+    phone_input: "input[name='phoneNumber']"
+    password_input: "input[name='password']"
+    user_type_select: "select[name='userType']"
+    port_input: "input[name='port']"
+    state_switch: "input[name='state'][type='checkbox']"
+  pickup_group:
+    url: "/pbx/views/userConfig/callPickupGroupConfig"
+  ringing_group:
+    url: "/pbx/views/userConfig/callRingingGroupConfig"
+  service_manage:
+    url: "/pbx/views/userConfig/serviceManage"
+    # .218 没有编辑行：先按号码查询，再切换页面上的业务开关并保存。
+    query_input: "#selectNumber, input[name='selectNumber'], input[name='number'], input[name='phone']"
+    query_btn: "#selectBtn, button:has-text('搜索'), button:has-text('查询'), button:has-text('筛选')"
+    save_btn: "button:has-text('保存'), .layui-btn:has-text('保存'), button:has-text('确定'), .layui-layer-btn0"
+    service_switch_prefix: "input[name='on']"
+    loaded_indicator: "#selectNumber, input[name='on'], .layui-table-body tr"
+  call_barring:
+    url: "/pbx/views/userConfig/callBarring"
+    add_btn: "button:has-text('添加')"
+    num_prefix: "input[name='numPrefix']"
+    num_level: "select[name='numLevel']"
+
+# 5. 路由配置
+route_config:
+  route:
+    url: "/pbx/views/routeConfig/routeConfig"
+    add_btn: "button:has-text('添加路由'), button:has-text('添加')"
+    query_btn: "#selectBtn, button:has-text('筛选')"
+    name_input: "input[name='routeName']"
+    query_input: "input[name='routeName']"
+  route_group:
+    url: "/pbx/views/routeConfig/routeGroupConfig"
+    add_btn: "button:has-text('添加'), .layui-btn:has-text('添加')"
+    query_input: "input[name='searchName'], input[name='groupName'], #searchName"
+    query_btn: "#selectBtn, button:has-text('筛选'), button:has-text('搜索'), button:has-text('查询')"
+  route_plan:
+    url: "/pbx/views/routeConfig/routePlanConfig"
+    # 2026-11-26 实机：页面按钮为「添加」；弹层标题「信息」第一步仅 name。
+    add_btn: "button:has-text('添加'), .layui-btn:has-text('添加')"
+  black_white_list:
+    url: "/pbx/views/routeConfig/BlackAndWhiteList"
+    # 2026-11-26 实机（198.51.100.6 升级后固件）：页面为三个区块
+    # 号码黑名单/号码白名单/IP黑名单，每块有 添加/导出/导入/应用/刪除/清空/搜索。
+    # 搜索按钮 id：selectBlackNumber / selectWhiteNumber / selectIpNumber。
+    add_btn: "button:has-text('添加'), .layui-btn:has-text('添加')"
+    search_btn: "#selectBlackNumber, #selectWhiteNumber, #selectIpNumber"
+    pattern_type: ".layui-layer select[name='patternType']"
+    pattern_number: ".layui-layer input[name='patternNumber']"
+    affect_side: ".layui-layer select[name='affectSide']"
+    confirm_btn: ".layui-layer button:has-text('确定'), .layui-layer .layui-btn:has-text('确定')"
+    delete_action: "tbody a[lay-event='delete'], tbody a[lay-event='del'], tbody a:has-text('删除')"
+    apply_btn: "button:has-text('应用'), .layui-btn:has-text('应用')"
+# 6. 中继配置
+trunk_config:
+  dt_trunk_signalling:
+    url: "/pbx/views/trunkConfig/DtTrunkSignalling"
+  trunk_cic_group:
+    url: "/pbx/views/trunkConfig/trunkCicGroup"
+  trunk_fxo:
+    url: "/pbx/views/trunkConfig/trunkFxo"
+    query_btn: "#selectBtn, button:has-text('筛选'), button:has-text('搜索'), button:has-text('查询')"
+  trunk_ss7_opc:
+    url: "/pbx/views/trunkConfig/trunkSs7Opc"
+
+# 7. AA 配置
+aa_config:
+  holiday:
+    url: "/pbx/views/aaConfig/holidayConfig"
+    add_btn: "button:has-text('添加')"
+    name_input: "input[name='holidayName']"
+    start_date: "input[name='startDate']"
+    end_date: "input[name='endDate']"
+  aa_config:
+    url: "/pbx/views/aaConfig/aaConfig"
+    add_btn: "button:has-text('添加')"
+    aa_number_input: "input[name='aaNumber']"
+    script_select: "select[name='scriptId']"
+  script_config:
+    url: "/pbx/views/aaConfig/scriptConfig"
+    # .218 实机：按钮文本可能为"添加"、"新建"、"创建"、"添加脚本"等
+    add_btn: "button:has-text('添加脚本'), a:has-text('添加脚本'), button.layui-btn[lay-event='add']:has-text('添加'), button[lay-event='add']:has-text('添加'), button[lay-event='add'], a[lay-event='add'], [lay-event='add'], button:has-text('新建'), a:has-text('新建'), button:has-text('新增'), a:has-text('新增'), button:has-text('创建'), a:has-text('创建'), button:has-text('增加'), a:has-text('增加'), .layui-btn:has-text('添加'), .layui-btn:has-text('新建'), [title='添加'], [title='新增']"
+    add_btn_fallback: "button:has-text('添加'), a:has-text('添加'), button:has-text('新建'), a:has-text('新建'), button:has-text('新增'), a:has-text('新增'), button:has-text('创建'), a:has-text('创建'), button:has-text('增加'), a:has-text('增加')"
+    name_input: "input[name='scriptName'], input[name='name'], .layui-layer input[name='scriptName']"
+
+# 8. 安全配置
+security_config:
+  admin_group:
+    url: "/pbx/views/securityConfig/sysAdminGroupConfig"
+    add_btn: "button:has-text('添加')"
+  admin_user:
+    url: "/pbx/views/securityConfig/sysAdminUserConfig"
+    add_btn: "button:has-text('添加')"
+    username_input: "input[name='username']"
+    password_input: "input[name='password']"
+    password_confirm: "input[name='passwordConfirm']"
+    group_select: "select[name='groupId']"
+    enable_switch: "input[name='enable'][type='checkbox']"
+  remote_config:
+    url: "/pbx/views/securityConfig/remoteConfig"
+    http_port: "input[name='portHttp']"
+    https_port: "input[name='portHttps']"
+    wss_port: "input[name='portWss']"
+    ws_port: "input[name='portWs']"
+    session_timeout: "input[name='maxAgeSession']"
+    ssh_switch: "input[name='sshEnable'][type='checkbox']"
+    ssh_port: "input[name='sshPort']"
+    needs_reboot: true
+  access_white_list:
+    url: "/pbx/views/securityConfig/sysAccessWhiteList"
+    add_btn: "button:has-text('添加')"
+    ip_start: "input[name='ipStart']"
+    ip_end: "input[name='ipEnd']"
+    enable_switch: "input[name='on'][type='checkbox']"
+  firewall_config:
+    url: "/pbx/views/securityConfig/sysFirewallConfig"
+    enable_switch: "input[name='firewallEnable'][type='checkbox'], input[name='enable'][type='checkbox']"
+    add_btn: "button:has-text('添加'), button:has-text('添加规则'), .layui-btn:has-text('添加')"
+    save_btn: "button:has-text('保存'), .layui-btn:has-text('保存'), button:has-text('确定'), .layui-layer-btn0"
+    delete_action: "删除"
+
+# 9. 系统工具
+sys_tools:
+  network_diagnose:
+    url: "/pbx/views/sysTools/networkDiagnose"
+    ping_btn: "#pingBtn, button:has-text('PING'), input[type='button'][value*='PING'], button:has-text('开始'), button:has-text('Ping'), input[type='button'][value*='开始'], input[type='button'][value*='Ping'], button:has-text('诊断'), button:has-text('测试'), button:has-text('发送'), input[type='button'][value*='诊断'], input[type='button'][value*='测试'], input[type='button'][value*='发送'], button.layui-btn.layui-btn-normal, button.layui-btn, input[type='submit'], button[type='submit']"
+    traceroute_btn: "#tracerouteBtn, button:has-text('TRACEROUTE'), button:has-text('路由追踪'), input[type='button'][value*='TRACEROUTE'], button:has-text('路由'), button:has-text('Traceroute')"
+    # .218 字段名与旧设计不同，保留常见 name/id 回退。
+    target_ip: "input[name='targetIp'], input[name='targetIP'], input[name='ipAddress'], input[name='ipAddr'], input[name='ip'], #targetIp, #ipAddress, #ip, input[name='target'], .layui-form-item input[name='targetIp']"
+    result_area: ".ping-result, .diagnose-result, #pingResult, #diagnoseResult, #result, textarea, pre"
+  system_timing:
+    url: "/pbx/views/sysTools/systemTiming"
+    sync_btn: "#syncBtn, #syncTime, #btnSync, button:has-text('同步时间'), a:has-text('同步时间'), button:has-text('同步PC时间'), a:has-text('同步PC时间'), button:has-text('同步本机时间'), a:has-text('同步本机时间'), button:has-text('PC同步'), a:has-text('PC同步'), button:has-text('立即同步'), a:has-text('立即同步'), button:has-text('同步'), a:has-text('同步'), .layui-btn:has-text('同步'), input[type='button'][value*='同步'], button:has-text('开始同步'), input[type='button'][value*='开始同步'], [lay-filter*='sync'], [onclick*='sync']"
+    ntp_switch: "input[name='ntpEnable'][type='checkbox'], input[name='ntp'][type='checkbox'], input[name='ntpEnable']"
+    ntp_server: "input[name='ntpServer'], input[name='ntpIp'], input[name='server'], input[name='ntpServerAddress']"
+    current_time: "input[name='currentTime'], input[name='sysTime'], input[name='deviceTime'], input[name='time'], #currentTime, #sysTime, #deviceTime, .device-time, .current-time, .layui-form-item:has-text('当前时间'), .layui-form-item:has-text('设备时间'), .layui-form-item:has-text('系统时间')"
+  else_tools:
+    url: "/pbx/views/sysTools/Else"
+
+# 10. 日志查询
+logging:
+  alarm_log:
+    url: "/pbx/views/logging/logAlarm"
+    type_select: "input[name='inputAlarmTypeSelect'], select[name='alarmType']"
+    level_select: "select[name='alarmLevel']"
+    query_btn: "#selectBtn, button:has-text('筛选')"
+    acknowledge_btn: "button:has-text('确认告警'), button:has-text('全部确认')"
+    export_btn: "button:has-text('导出'), a:has-text('导出')"
+  operation_log:
+    url: "/pbx/views/logging/operationLog"
+    user_select: "select[name='operator'], input[name='operator']"
+    time_start: "input[name='mcuTime'], input[name='startTime'], input[name='createTimes']"
+    time_end: "input[name='endTime'], input[name='createTimee']"
+    query_btn: "#selectBtn, button:has-text('筛选'), button:has-text('搜索'), button:has-text('查询')"
+    export_btn: "button:has-text('导出'), a:has-text('导出')"
+  cdr_log:
+    url: "/pbx/views/logging/callerCDRLog"
+    caller_input: "input[name='Caller'], input[name='caller']"
+    callee_input: "input[name='Callee'], input[name='callee']"
+    time_start: "input[name='createTimes'], input[name='startTime']"
+    time_end: "input[name='createTimee'], input[name='endTime']"
+    query_btn: "#selectBtn, button:has-text('搜索')"
+    export_btn: "button:has-text('导出'), a:has-text('导出')"
+
+# 11. 设备维护
+maintenance:
+  data_recovery:
+    url: "/pbx/views/maintenanceManage/DataRecovery"
+    backup_btn: "button:has-text('备份')"
+    restore_btn: "button:has-text('恢复')"
+    file_input: "input[type='file']"
+  user_line_test:
+    url: "/pbx/views/maintenanceManage/userLineTest"
+  ss7_maintenance:
+    url: "/pbx/views/maintenanceManage/ss7Maintenance"
+  call_statistic:
+    url: "/pbx/views/maintenanceManage/callStatistic"

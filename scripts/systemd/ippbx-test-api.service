@@ -1,0 +1,35 @@
+[Unit]
+Description=IPPBX Test Platform API Server
+After=network.target postgresql.service redis.service
+Requires=postgresql.service redis.service
+
+[Service]
+Type=exec
+User=ippbx
+Group=ippbx
+WorkingDirectory=/opt/AutoTestForIPPBX
+Environment="PATH=/opt/AutoTestForIPPBX/venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONPATH=/opt/AutoTestForIPPBX"
+Environment="PGSSLMODE=disable"
+Environment="IPPBX_METRICS_SNAPSHOT_DIR=/opt/AutoTestForIPPBX/data/metrics"
+EnvironmentFile=/etc/sysconfig/ippbx-test
+ExecStart=/opt/AutoTestForIPPBX/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8003 --workers 4 --log-level info
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+# 服务加固（T-G-OPS-3）
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/opt/AutoTestForIPPBX/data /run/sipp /var/log
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

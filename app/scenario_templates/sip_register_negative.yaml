@@ -1,0 +1,39 @@
+id: sip.register_negative
+version: 1
+category: sip
+display_name: SIP 错误凭据注册负向（401/403/407，无 200）
+applicability:
+  modules: [辅助功能]
+  interface_pairs: [[IP用户(SIP), SIP中继]]
+slots:
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_register_negative
+    action: sipp
+    description: "SIPp 错误凭据注册负向：${slots.local.account} → ${slots.peer.ip}:${slots.peer.port}"
+    params:
+      scenario_id: sip_register_negative
+      scenario_file: sipp/register_negative_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.local.account}"
+        auth_username: "${slots.local.account}"
+        auth_password: "${slots.local.password}"
+assertions:
+  - id: register_rejected
+    type: sip_signal
+    require:
+      response: ["401", "403", "407"]
+      response_absent: ["200"]
+      header_checks:
+        - {direction: sent, method: REGISTER, header: "CSeq", contains: REGISTER}
+        - {direction: sent, method: REGISTER, header: "Contact", present: true}
+evidence:
+  required: [register_rejected]

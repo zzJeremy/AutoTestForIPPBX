@@ -1,0 +1,40 @@
+[Unit]
+Description=IPPBX Test Platform Celery Worker
+After=network.target redis.service
+Requires=redis.service
+
+[Service]
+Type=exec
+User=ippbx
+Group=ippbx
+WorkingDirectory=/opt/AutoTestForIPPBX
+Environment="PATH=/opt/AutoTestForIPPBX/venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONPATH=/opt/AutoTestForIPPBX"
+Environment="PGSSLMODE=disable"
+Environment="IPPBX_METRICS_SNAPSHOT_DIR=/opt/AutoTestForIPPBX/data/metrics"
+Environment="IPPBX_TRACING_ENABLED=true"
+Environment="IPPBX_TRACE_LOG_PATH=/opt/AutoTestForIPPBX/data/logs/traces.jsonl"
+EnvironmentFile=/etc/sysconfig/ippbx-test
+ExecStart=/opt/AutoTestForIPPBX/venv/bin/celery -A app.workers.celery_app worker --loglevel=info --concurrency=16 -Q test,default
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+# 服务加固（T-G-OPS-3）
+# SignalingTrace 抓包需要 CAP_NET_RAW/CAP_NET_ADMIN；NoNewPrivileges 下文件
+# capabilities 不生效，必须由 systemd 以 ambient 方式授予（仅 worker 需要）。
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/opt/AutoTestForIPPBX/data /run/sipp /var/log
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

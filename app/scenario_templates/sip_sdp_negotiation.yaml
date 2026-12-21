@@ -1,0 +1,44 @@
+id: sip.sdp_negotiation
+version: 1
+category: sip
+display_name: SIP SDP Offer/Answer 与 200 协商一致性
+applicability:
+  modules: [基本呼叫]
+  interface_pairs: [[IP用户(SIP), IP用户(SIP)], [IP用户(SIP), SIP中继]]
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_sdp_negotiation
+    action: sipp
+    description: "SIPp SDP Offer/Answer：${slots.caller.number} → ${slots.callee.number}"
+    params:
+      scenario_id: sip_sdp_negotiation
+      scenario_file: sipp/uac_sdp_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.caller.number}"
+        field1: "${slots.callee.number}"
+assertions:
+  - id: sdp_negotiation
+    type: sip_signal
+    require_sequence: [INVITE, "200", ACK, BYE, "200"]
+    require:
+      final_status: "200"
+      response_absent: ["488", "500", "503"]
+      sdp_contains: ["m=audio", "a=rtpmap"]
+      sdp_codecs: ["PCMA"]
+      header_checks:
+        - {direction: sent, method: INVITE, header: "Content-Type", contains: application/sdp}
+        - {direction: sent, method: INVITE, header: "Content-Length", present: true}
+        - {direction: received, status_code: "200", header: "Content-Type", contains: application/sdp}
+evidence:
+  required: [sdp_negotiation]

@@ -1,0 +1,38 @@
+id: sip.register
+version: 1
+category: sip
+display_name: SIP 注册/鉴权/注销
+applicability:
+  modules: [辅助功能]
+  interface_pairs: [[IP用户(SIP), SIP中继]]
+slots:
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+  - {name: scenario_file, kind: literal, required: false, default: sipp/register_auth_param.xml}
+  - {name: expect_status, kind: enum, values: ["200", "401", "403"], required: false, default: "200"}
+  - {name: expect_failure, kind: bool, required: false, default: false}
+steps:
+  - name: run_register
+    action: sipp
+    description: "SIPp 注册：${slots.local.account} → ${slots.peer.ip}:${slots.peer.port}"
+    params:
+      scenario_id: sip_register
+      scenario_file: "${slots.scenario_file}"
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      expect_failure: "${slots.expect_failure}"
+      parameters:
+        field0: "${slots.local.account}"
+        auth_username: "${slots.local.account}"
+        auth_password: "${slots.local.password}"
+assertions:
+  - {id: register_status, type: sip_signal, require: {final_status: "${slots.expect_status}"}}
+  - {id: register_visible, type: device_config, require: {number: "${slots.local.number}", registered: true}}
+evidence:
+  required: [register_status]
+  optional: [register_visible]

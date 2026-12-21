@@ -1,0 +1,36 @@
+id: sip.call_basic
+version: 1
+category: sip
+display_name: SIP 基本呼叫（INVITE/180/200/ACK/BYE）
+applicability:
+  modules: [基本呼叫]
+  interface_pairs: [[IP用户(SIP), IP用户(SIP)], [IP用户(SIP), SIP中继]]
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+  - {name: talk_duration, kind: duration, required: false, default: 3}
+steps:
+  - name: run_call
+    action: sipp
+    description: "SIPp 呼叫 ${slots.caller.number} → ${slots.callee.number}"
+    params:
+      scenario_id: sip_call_basic
+      scenario_file: sipp/uac_basic_auth_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.caller.number}"
+        field1: "${slots.callee.number}"
+assertions:
+  - {id: signaling_complete, type: sip_signal, require_sequence: [INVITE, "100", "180", "200", ACK, BYE]}
+  - {id: cdr_exists, type: cdr, require: {caller: "${slots.caller.number}", callee: "${slots.callee.number}", min_records: 1}}
+evidence:
+  required: [signaling_complete]
+  optional: [cdr_exists]

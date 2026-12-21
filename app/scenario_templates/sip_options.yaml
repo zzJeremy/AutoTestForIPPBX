@@ -1,0 +1,30 @@
+id: sip.options
+version: 1
+category: sip
+display_name: SIP OPTIONS 能力查询
+applicability:
+  modules: [辅助功能]
+  interface_pairs: [[IP用户(SIP), SIP中继]]
+slots:
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_options
+    action: sipp
+    description: "向 ${slots.peer.ip}:${slots.peer.port} 发送 OPTIONS"
+    params:
+      scenario_id: sip_options
+      scenario_file: sipp/uac_options.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 30
+      parameters:
+        field0: "${slots.local.account}"
+assertions:
+  - {id: options_ok, type: sip_signal, require: {response: "200"}}
+evidence:
+  required: [options_ok]

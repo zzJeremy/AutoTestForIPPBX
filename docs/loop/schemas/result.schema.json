@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autotestforippbx.local/loop/result.schema.json",
+  "title": "Loop fixer result（opencode → /opt/loop/runs/<run_id>/result.json）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "loop_id", "disposition", "summary", "files", "tests_run"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "run_id": {"type": "string", "minLength": 1, "maxLength": 80},
+    "loop_id": {"type": "string", "pattern": "^LOOP-\\d{3,}$"},
+    "disposition": {
+      "enum": ["fixed", "not_a_bug", "not_reproducible", "env_issue", "test_issue", "duplicate", "blocked", "needs_human"]
+    },
+    "summary": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "root_cause": {"type": "string", "maxLength": 2000},
+    "fix_notes": {"type": "string", "maxLength": 4000},
+    "files": {"type": "array", "maxItems": 30, "items": {"type": "string", "minLength": 1, "maxLength": 300}},
+    "tests_added": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 300}},
+    "tests_run": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cmd", "result"],
+        "properties": {
+          "cmd": {"type": "string", "minLength": 1, "maxLength": 300},
+          "result": {"enum": ["pass", "fail", "skipped"]}
+        }
+      }
+    },
+    "remaining_risk": {"type": "string", "maxLength": 2000},
+    "needs_human": {"type": "string", "maxLength": 2000}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"disposition": {"const": "fixed"}}, "required": ["disposition"]},
+      "then": {
+        "required": ["root_cause", "fix_notes"],
+        "properties": {"files": {"minItems": 1}}
+      },
+      "else": {
+        "properties": {"files": {"maxItems": 0}}
+      }
+    }
+  ]
+}

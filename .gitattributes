@@ -1,0 +1,10 @@
+# 在 Windows 上提交时保持 Linux 部署/CI 需要的换行符
+*.sh            text eol=lf
+*.py            text eol=lf
+*.service       text eol=lf
+*.yml           text eol=lf
+*.yaml          text eol=lf
+Dockerfile      text eol=lf
+.cnb.yml        text eol=lf
+*.xlsx          binary
+*.png           binary

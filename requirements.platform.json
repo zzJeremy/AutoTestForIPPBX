@@ -1,0 +1,6682 @@
+{
+  "blocked_environments": {},
+  "coverage": {
+    "platform_specific_pins": 27,
+    "pure_python_pins": 89,
+    "total_pins": 116,
+    "wheel_pins": 116
+  },
+  "environment_markers": {
+    "darwin": {
+      "notes": "pure-Python pins are portable; platform-specific pins need macOS wheels/hashes (macosx_11_0_arm64 supported via cp312-macosx_11_0_arm64)",
+      "supported": true,
+      "wheel_tags": [
+        "any",
+        "macosx*"
+      ]
+    },
+    "linux": {
+      "notes": "hashed artifacts in requirements.hashes.json target this platform; platform-specific pins need Linux wheels matching their platform tags",
+      "supported": true,
+      "wheel_tags": [
+        "any",
+        "manylinux*"
+      ]
+    },
+    "win32": {
+      "notes": "Windows x64 supported via cp312-win_amd64 with its own marker-aware pin set: uvloop is excluded (upstream marker sys_platform != win32) and Windows conditional dependencies colorama/tzdata are pinned; binary pins use win_amd64 wheels",
+      "supported": true,
+      "wheel_tags": [
+        "any",
+        "win*"
+      ]
+    }
+  },
+  "environments": {
+    "cp312-linux-aarch64": {
+      "coverage": {
+        "platform_specific_pins": 28,
+        "pure_python_pins": 88,
+        "total_pins": 116,
+        "wheel_pins": 116
+      },
+      "hashed_lock": "requirements.cp312-linux-aarch64.hashed.lock",
+      "implementation": "cpython",
+      "machine": "aarch64",
+      "packages": {
+        "aiofiles==25.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "aiomysql==0.3.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "aiosmtplib==5.1.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "alembic==1.20.1": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "tomli"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "amqp==5.4.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "annotated-doc==0.0.7": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "annotated-types==0.8.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "anyio==4.16.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "exceptiongroup>=1.0.2"
+            },
+            {
+              "marker": "python_version < \"3.15\"",
+              "requirement": "typing_extensions>=4.16.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "asyncpg==0.32.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11.0\"",
+              "requirement": "async_timeout>=4.0.3"
+            }
+          ],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9.0"
+        },
+        "asyncssh==2.24.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "bcrypt==4.3.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8"
+        },
+        "billiard==4.3.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "boolean-py==5.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": null
+        },
+        "brotli==1.2.1": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": null
+        },
+        "cachecontrol==0.15.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "celery==5.7.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "exceptiongroup>=1.3.1"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "certifi==2026.11.20": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.7"
+        },
+        "cffi==2.1.1": {
+          "conditional_requirements": [
+            {
+              "marker": "implementation_name != \"PyPy\"",
+              "requirement": "pycparser"
+            }
+          ],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "charset-normalizer==3.5.3": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.7"
+        },
+        "click-didyoumean==0.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.6.2"
+        },
+        "click-plugins==1.1.1.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": null
+        },
+        "click-repl==0.4.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "click==8.5.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "coverage==7.17.4": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "cryptography==50.0.2": {
+          "conditional_requirements": [
+            {
+              "marker": "implementation_name != 'pypy'",
+              "requirement": "cffi>=2.0.0"
+            },
+            {
+              "marker": "python_full_version < '3.11'",
+              "requirement": "typing-extensions>=4.13.2"
+            }
+          ],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9, !=3.9.0, !=3.9.1"
+        },
+        "cssselect2==0.10.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "cyclonedx-python-lib==11.12.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.13\"",
+              "requirement": "typing_extensions (>=4.6,<5.0)"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9,<4.0"
+        },
+        "defusedxml==0.7.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*"
+        },
+        "et-xmlfile==2.0.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "fastapi==0.165.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "filelock==4.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "fonttools==4.68.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "greenlet==3.5.6": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_24_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "grpcio==1.86.1": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "h11==0.16.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "httpcore==1.0.9": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "httptools==0.9.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9"
+        },
+        "httpx==0.28.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "idna==3.20": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "iniconfig==2.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "invoke==3.0.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "jinja2==3.1.6": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.7"
+        },
+        "kombu==5.7.0": {
+          "conditional_requirements": [
+            {
+              "marker": "sys_platform == \"win32\"",
+              "requirement": "tzdata>=2026.2"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "license-expression==30.4.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "mako==1.4.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "markdown-it-py==4.3.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "markupsafe==3.0.4": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9"
+        },
+        "mdurl==0.1.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.7"
+        },
+        "msgpack==1.2.4": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "openpyxl==3.1.5": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "opentelemetry-api==1.45.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "opentelemetry-proto==1.45.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "packageurl-python==0.17.6": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "packaging==26.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "paramiko==5.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "passlib==1.9.5": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pillow==13.0.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_27_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "pip-api==0.0.35": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pip-audit==2.10.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pip-requirements-parser==32.0.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.6.0"
+        },
+        "platformdirs==4.14.8": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "playwright==1.61.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "pluggy==1.7.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "prompt-toolkit==3.0.53": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "protobuf==7.37.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "psycopg-pool==3.3.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "psycopg2-binary==2.9.13": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_27_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">= 3.10"
+        },
+        "psycopg==3.3.9": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.13\"",
+              "requirement": "typing-extensions>=4.6"
+            },
+            {
+              "marker": "sys_platform == \"win32\"",
+              "requirement": "tzdata"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "py-cpuinfo2==10.1.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "py-serializable==2.2.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8,<4.0"
+        },
+        "pycparser==3.12": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pydantic-core==2.50.5": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "pydantic-settings==2.16.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pydantic==2.14.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pydyf==0.13.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pyee==13.0.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "pygments==2.21.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pyjwt==2.15.1": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "typing_extensions>=4.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pymysql==1.2.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pynacl==1.6.2": {
+          "conditional_requirements": [
+            {
+              "marker": "implementation_name != \"pypy\" and python_version < \"3.9\"",
+              "requirement": "cffi>=1.4.1"
+            },
+            {
+              "marker": "implementation_name != \"pypy\" and python_version >= \"3.9\"",
+              "requirement": "cffi>=2.0.0"
+            }
+          ],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_26_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8"
+        },
+        "pyparsing==3.3.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pyphen==0.18.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pytest-asyncio==1.5.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "backports-asyncio-runner<2,>=1.1"
+            },
+            {
+              "marker": "python_version < \"3.13\"",
+              "requirement": "typing-extensions>=4.12"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pytest-benchmark==5.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pytest-cov==7.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pytest==9.2.0": {
+          "conditional_requirements": [
+            {
+              "marker": "sys_platform == \"win32\"",
+              "requirement": "colorama>=0.4"
+            },
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "exceptiongroup>=1"
+            },
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "tomli>=2"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "python-dateutil==2.9.0.post0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
+        },
+        "python-dotenv==1.2.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "python-multipart==0.0.34": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pyyaml==6.0.4": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "redis==8.2.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_full_version < '3.11.3'",
+              "requirement": "async-timeout>=4.0.3"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "requests==2.34.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "rich==15.0.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9.0"
+        },
+        "ruff==0.17.6": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.7"
+        },
+        "six==1.17.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*"
+        },
+        "sortedcontainers==2.4.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": null
+        },
+        "sqlalchemy==2.1.9": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "starlette==1.10.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < '3.13'",
+              "requirement": "typing-extensions>=4.10.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "tinycss2==1.5.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "tinyhtml5==2.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "tomli-w==1.2.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "tomli==2.5.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8"
+        },
+        "typing-extensions==4.16.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "typing-inspection==0.4.5": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "tzlocal==5.4.5": {
+          "conditional_requirements": [
+            {
+              "marker": "platform_system == \"Windows\"",
+              "requirement": "tzdata"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "urllib3==2.8.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "uvicorn==0.54.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < '3.11'",
+              "requirement": "typing-extensions>=4.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "uvloop==0.23.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8.1"
+        },
+        "vine==5.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.6"
+        },
+        "vulture==2.16": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "tomli>=1.1.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "watchfiles==1.3.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "wcwidth==0.9.5": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9"
+        },
+        "weasyprint==70.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "webencodings==0.6.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "websockets==17.4": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_aarch64",
+            "manylinux_2_17_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "zopfli==0.4.3": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_24_aarch64",
+            "manylinux_2_28_aarch64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        }
+      },
+      "pins": {
+        "aiofiles": "25.1.0",
+        "aiomysql": "0.3.2",
+        "aiosmtplib": "5.1.3",
+        "alembic": "1.20.1",
+        "amqp": "5.4.2",
+        "annotated-doc": "0.0.7",
+        "annotated-types": "0.8.0",
+        "anyio": "4.16.0",
+        "asyncpg": "0.32.0",
+        "asyncssh": "2.24.1",
+        "bcrypt": "4.3.0",
+        "billiard": "4.3.2",
+        "boolean-py": "5.0",
+        "brotli": "1.2.1",
+        "cachecontrol": "0.15.0",
+        "celery": "5.7.0",
+        "certifi": "2026.11.20",
+        "cffi": "2.1.1",
+        "charset-normalizer": "3.5.3",
+        "click": "8.5.1",
+        "click-didyoumean": "0.3.1",
+        "click-plugins": "1.1.1.2",
+        "click-repl": "0.4.1",
+        "coverage": "7.17.4",
+        "cryptography": "50.0.2",
+        "cssselect2": "0.10.1",
+        "cyclonedx-python-lib": "11.12.0",
+        "defusedxml": "0.7.1",
+        "et-xmlfile": "2.0.0",
+        "fastapi": "0.165.0",
+        "filelock": "4.3.1",
+        "fonttools": "4.68.0",
+        "greenlet": "3.5.6",
+        "grpcio": "1.86.1",
+        "h11": "0.16.0",
+        "httpcore": "1.0.9",
+        "httptools": "0.9.0",
+        "httpx": "0.28.1",
+        "idna": "3.20",
+        "iniconfig": "2.3.1",
+        "invoke": "3.0.3",
+        "jinja2": "3.1.6",
+        "kombu": "5.7.0",
+        "license-expression": "30.4.4",
+        "mako": "1.4.3",
+        "markdown-it-py": "4.3.0",
+        "markupsafe": "3.0.4",
+        "mdurl": "0.1.2",
+        "msgpack": "1.2.4",
+        "openpyxl": "3.1.5",
+        "opentelemetry-api": "1.45.2",
+        "opentelemetry-proto": "1.45.2",
+        "packageurl-python": "0.17.6",
+        "packaging": "26.3",
+        "paramiko": "5.1.0",
+        "passlib": "1.9.5",
+        "pillow": "13.0.0",
+        "pip-api": "0.0.35",
+        "pip-audit": "2.10.1",
+        "pip-requirements-parser": "32.0.1",
+        "platformdirs": "4.14.8",
+        "playwright": "1.61.0",
+        "pluggy": "1.7.0",
+        "prompt-toolkit": "3.0.53",
+        "protobuf": "7.37.0",
+        "psycopg": "3.3.9",
+        "psycopg-pool": "3.3.3",
+        "psycopg2-binary": "2.9.13",
+        "py-cpuinfo2": "10.1.1",
+        "py-serializable": "2.2.0",
+        "pycparser": "3.12",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "pydantic-settings": "2.16.3",
+        "pydyf": "0.13.0",
+        "pyee": "13.0.1",
+        "pygments": "2.21.0",
+        "pyjwt": "2.15.1",
+        "pymysql": "1.2.4",
+        "pynacl": "1.6.2",
+        "pyparsing": "3.3.3",
+        "pyphen": "0.18.1",
+        "pytest": "9.2.0",
+        "pytest-asyncio": "1.5.0",
+        "pytest-benchmark": "5.3.1",
+        "pytest-cov": "7.1.0",
+        "python-dateutil": "2.9.0.post0",
+        "python-dotenv": "1.2.4",
+        "python-multipart": "0.0.34",
+        "pyyaml": "6.0.4",
+        "redis": "8.2.0",
+        "requests": "2.34.2",
+        "rich": "15.0.0",
+        "ruff": "0.17.6",
+        "six": "1.17.0",
+        "sortedcontainers": "2.4.0",
+        "sqlalchemy": "2.1.9",
+        "starlette": "1.10.0",
+        "tinycss2": "1.5.1",
+        "tinyhtml5": "2.1.0",
+        "tomli": "2.5.0",
+        "tomli-w": "1.2.0",
+        "typing-extensions": "4.16.0",
+        "typing-inspection": "0.4.5",
+        "tzlocal": "5.4.5",
+        "urllib3": "2.8.0",
+        "uvicorn": "0.54.0",
+        "uvloop": "0.23.0",
+        "vine": "5.1.0",
+        "vulture": "2.16",
+        "watchfiles": "1.3.0",
+        "wcwidth": "0.9.5",
+        "weasyprint": "70.0",
+        "webencodings": "0.6.1",
+        "websockets": "17.4",
+        "zopfli": "0.4.3"
+      },
+      "platform": "linux",
+      "platform_specific_packages": [
+        "asyncpg==0.32.0",
+        "bcrypt==4.3.0",
+        "brotli==1.2.1",
+        "cffi==2.1.1",
+        "charset-normalizer==3.5.3",
+        "coverage==7.17.4",
+        "cryptography==50.0.2",
+        "fonttools==4.68.0",
+        "greenlet==3.5.6",
+        "grpcio==1.86.1",
+        "httptools==0.9.0",
+        "markupsafe==3.0.4",
+        "msgpack==1.2.4",
+        "pillow==13.0.0",
+        "playwright==1.61.0",
+        "protobuf==7.37.0",
+        "psycopg2-binary==2.9.13",
+        "pydantic-core==2.50.5",
+        "pynacl==1.6.2",
+        "pyyaml==6.0.4",
+        "ruff==0.17.6",
+        "sqlalchemy==2.1.9",
+        "tomli==2.5.0",
+        "uvloop==0.23.0",
+        "watchfiles==1.3.0",
+        "wcwidth==0.9.5",
+        "websockets==17.4",
+        "zopfli==0.4.3"
+      ],
+      "platform_tags": [
+        "linux_aarch64",
+        "manylinux2014_aarch64",
+        "manylinux_2_17_aarch64",
+        "manylinux_2_28_aarch64"
+      ],
+      "python_version": "3.12",
+      "requires_python": ">=3.12,<3.13"
+    },
+    "cp312-linux-x86_64": {
+      "coverage": {
+        "platform_specific_pins": 27,
+        "pure_python_pins": 89,
+        "total_pins": 116,
+        "wheel_pins": 116
+      },
+      "hashed_lock": "requirements.hashed.lock",
+      "implementation": "cpython",
+      "machine": "x86_64",
+      "packages": {
+        "aiofiles==25.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "aiomysql==0.3.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "aiosmtplib==5.1.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "alembic==1.20.1": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "tomli"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "amqp==5.4.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "annotated-doc==0.0.7": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "annotated-types==0.8.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "anyio==4.16.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "exceptiongroup>=1.0.2"
+            },
+            {
+              "marker": "python_version < \"3.15\"",
+              "requirement": "typing_extensions>=4.16.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "asyncpg==0.32.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11.0\"",
+              "requirement": "async_timeout>=4.0.3"
+            }
+          ],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_28_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9.0"
+        },
+        "asyncssh==2.24.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "bcrypt==4.3.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_34_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8"
+        },
+        "billiard==4.3.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "boolean-py==5.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": null
+        },
+        "brotli==1.2.1": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": null
+        },
+        "cachecontrol==0.15.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "celery==5.7.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "exceptiongroup>=1.3.1"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "certifi==2026.11.20": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.7"
+        },
+        "cffi==2.1.1": {
+          "conditional_requirements": [
+            {
+              "marker": "implementation_name != \"PyPy\"",
+              "requirement": "pycparser"
+            }
+          ],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "charset-normalizer==3.5.3": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux1_x86_64",
+            "manylinux_2_28_x86_64",
+            "manylinux_2_5_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.7"
+        },
+        "click-didyoumean==0.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.6.2"
+        },
+        "click-plugins==1.1.1.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": null
+        },
+        "click-repl==0.4.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "click==8.5.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "coverage==7.17.4": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux1_x86_64",
+            "manylinux_2_28_x86_64",
+            "manylinux_2_5_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "cryptography==50.0.2": {
+          "conditional_requirements": [
+            {
+              "marker": "implementation_name != 'pypy'",
+              "requirement": "cffi>=2.0.0"
+            },
+            {
+              "marker": "python_full_version < '3.11'",
+              "requirement": "typing-extensions>=4.13.2"
+            }
+          ],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_34_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9, !=3.9.0, !=3.9.1"
+        },
+        "cssselect2==0.10.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "cyclonedx-python-lib==11.12.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.13\"",
+              "requirement": "typing_extensions (>=4.6,<5.0)"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9,<4.0"
+        },
+        "defusedxml==0.7.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*"
+        },
+        "et-xmlfile==2.0.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "fastapi==0.165.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "filelock==4.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "fonttools==4.68.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "greenlet==3.5.6": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_24_x86_64",
+            "manylinux_2_28_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "grpcio==1.86.1": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "h11==0.16.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "httpcore==1.0.9": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "httptools==0.9.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux1_x86_64",
+            "manylinux_2_28_x86_64",
+            "manylinux_2_5_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9"
+        },
+        "httpx==0.28.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "idna==3.20": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "iniconfig==2.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "invoke==3.0.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "jinja2==3.1.6": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.7"
+        },
+        "kombu==5.7.0": {
+          "conditional_requirements": [
+            {
+              "marker": "sys_platform == \"win32\"",
+              "requirement": "tzdata>=2026.2"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "license-expression==30.4.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "mako==1.4.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "markdown-it-py==4.3.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "markupsafe==3.0.4": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64",
+            "manylinux_2_28_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9"
+        },
+        "mdurl==0.1.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.7"
+        },
+        "msgpack==1.2.4": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64",
+            "manylinux_2_28_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "openpyxl==3.1.5": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "opentelemetry-api==1.45.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "opentelemetry-proto==1.45.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "packageurl-python==0.17.6": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "packaging==26.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "paramiko==5.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "passlib==1.9.5": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pillow==13.0.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_27_x86_64",
+            "manylinux_2_28_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "pip-api==0.0.35": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pip-audit==2.10.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pip-requirements-parser==32.0.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.6.0"
+        },
+        "platformdirs==4.14.8": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "playwright==1.61.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pluggy==1.7.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "prompt-toolkit==3.0.53": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "protobuf==7.37.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "psycopg-pool==3.3.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "psycopg2-binary==2.9.13": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">= 3.10"
+        },
+        "psycopg==3.3.9": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.13\"",
+              "requirement": "typing-extensions>=4.6"
+            },
+            {
+              "marker": "sys_platform == \"win32\"",
+              "requirement": "tzdata"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "py-cpuinfo2==10.1.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "py-serializable==2.2.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8,<4.0"
+        },
+        "pycparser==3.12": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pydantic-core==2.50.5": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "pydantic-settings==2.16.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pydantic==2.14.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pydyf==0.13.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pyee==13.0.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "pygments==2.21.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pyjwt==2.15.1": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "typing_extensions>=4.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pymysql==1.2.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pynacl==1.6.2": {
+          "conditional_requirements": [
+            {
+              "marker": "implementation_name != \"pypy\" and python_version < \"3.9\"",
+              "requirement": "cffi>=1.4.1"
+            },
+            {
+              "marker": "implementation_name != \"pypy\" and python_version >= \"3.9\"",
+              "requirement": "cffi>=2.0.0"
+            }
+          ],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux_2_34_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8"
+        },
+        "pyparsing==3.3.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pyphen==0.18.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pytest-asyncio==1.5.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "backports-asyncio-runner<2,>=1.1"
+            },
+            {
+              "marker": "python_version < \"3.13\"",
+              "requirement": "typing-extensions>=4.12"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pytest-benchmark==5.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pytest-cov==7.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pytest==9.2.0": {
+          "conditional_requirements": [
+            {
+              "marker": "sys_platform == \"win32\"",
+              "requirement": "colorama>=0.4"
+            },
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "exceptiongroup>=1"
+            },
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "tomli>=2"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "python-dateutil==2.9.0.post0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
+        },
+        "python-dotenv==1.2.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "python-multipart==0.0.34": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pyyaml==6.0.4": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64",
+            "manylinux_2_28_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "redis==8.2.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_full_version < '3.11.3'",
+              "requirement": "async-timeout>=4.0.3"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "requests==2.34.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "rich==15.0.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9.0"
+        },
+        "ruff==0.17.6": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.7"
+        },
+        "six==1.17.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*"
+        },
+        "sortedcontainers==2.4.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": null
+        },
+        "sqlalchemy==2.1.9": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64",
+            "manylinux_2_28_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "starlette==1.10.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < '3.13'",
+              "requirement": "typing-extensions>=4.10.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "tinycss2==1.5.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "tinyhtml5==2.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "tomli-w==1.2.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "tomli==2.5.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64",
+            "manylinux_2_28_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8"
+        },
+        "typing-extensions==4.16.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "typing-inspection==0.4.5": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "tzlocal==5.4.5": {
+          "conditional_requirements": [
+            {
+              "marker": "platform_system == \"Windows\"",
+              "requirement": "tzdata"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "urllib3==2.8.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "uvicorn==0.54.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < '3.11'",
+              "requirement": "typing-extensions>=4.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "uvloop==0.23.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64",
+            "manylinux_2_28_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8.1"
+        },
+        "vine==5.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.6"
+        },
+        "vulture==2.16": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "tomli>=1.1.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "watchfiles==1.3.0": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "wcwidth==0.9.5": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9"
+        },
+        "weasyprint==70.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "webencodings==0.6.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "websockets==17.4": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux1_x86_64",
+            "manylinux_2_28_x86_64",
+            "manylinux_2_5_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "zopfli==0.4.3": {
+          "conditional_requirements": [],
+          "environment": "linux",
+          "platform_tags": [
+            "manylinux2014_x86_64",
+            "manylinux_2_17_x86_64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        }
+      },
+      "pins": {
+        "aiofiles": "25.1.0",
+        "aiomysql": "0.3.2",
+        "aiosmtplib": "5.1.3",
+        "alembic": "1.20.1",
+        "amqp": "5.4.2",
+        "annotated-doc": "0.0.7",
+        "annotated-types": "0.8.0",
+        "anyio": "4.16.0",
+        "asyncpg": "0.32.0",
+        "asyncssh": "2.24.1",
+        "bcrypt": "4.3.0",
+        "billiard": "4.3.2",
+        "boolean-py": "5.0",
+        "brotli": "1.2.1",
+        "cachecontrol": "0.15.0",
+        "celery": "5.7.0",
+        "certifi": "2026.11.20",
+        "cffi": "2.1.1",
+        "charset-normalizer": "3.5.3",
+        "click": "8.5.1",
+        "click-didyoumean": "0.3.1",
+        "click-plugins": "1.1.1.2",
+        "click-repl": "0.4.1",
+        "coverage": "7.17.4",
+        "cryptography": "50.0.2",
+        "cssselect2": "0.10.1",
+        "cyclonedx-python-lib": "11.12.0",
+        "defusedxml": "0.7.1",
+        "et-xmlfile": "2.0.0",
+        "fastapi": "0.165.0",
+        "filelock": "4.3.1",
+        "fonttools": "4.68.0",
+        "greenlet": "3.5.6",
+        "grpcio": "1.86.1",
+        "h11": "0.16.0",
+        "httpcore": "1.0.9",
+        "httptools": "0.9.0",
+        "httpx": "0.28.1",
+        "idna": "3.20",
+        "iniconfig": "2.3.1",
+        "invoke": "3.0.3",
+        "jinja2": "3.1.6",
+        "kombu": "5.7.0",
+        "license-expression": "30.4.4",
+        "mako": "1.4.3",
+        "markdown-it-py": "4.3.0",
+        "markupsafe": "3.0.4",
+        "mdurl": "0.1.2",
+        "msgpack": "1.2.4",
+        "openpyxl": "3.1.5",
+        "opentelemetry-api": "1.45.2",
+        "opentelemetry-proto": "1.45.2",
+        "packageurl-python": "0.17.6",
+        "packaging": "26.3",
+        "paramiko": "5.1.0",
+        "passlib": "1.9.5",
+        "pillow": "13.0.0",
+        "pip-api": "0.0.35",
+        "pip-audit": "2.10.1",
+        "pip-requirements-parser": "32.0.1",
+        "platformdirs": "4.14.8",
+        "playwright": "1.61.0",
+        "pluggy": "1.7.0",
+        "prompt-toolkit": "3.0.53",
+        "protobuf": "7.37.0",
+        "psycopg": "3.3.9",
+        "psycopg-pool": "3.3.3",
+        "psycopg2-binary": "2.9.13",
+        "py-cpuinfo2": "10.1.1",
+        "py-serializable": "2.2.0",
+        "pycparser": "3.12",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "pydantic-settings": "2.16.3",
+        "pydyf": "0.13.0",
+        "pyee": "13.0.1",
+        "pygments": "2.21.0",
+        "pyjwt": "2.15.1",
+        "pymysql": "1.2.4",
+        "pynacl": "1.6.2",
+        "pyparsing": "3.3.3",
+        "pyphen": "0.18.1",
+        "pytest": "9.2.0",
+        "pytest-asyncio": "1.5.0",
+        "pytest-benchmark": "5.3.1",
+        "pytest-cov": "7.1.0",
+        "python-dateutil": "2.9.0.post0",
+        "python-dotenv": "1.2.4",
+        "python-multipart": "0.0.34",
+        "pyyaml": "6.0.4",
+        "redis": "8.2.0",
+        "requests": "2.34.2",
+        "rich": "15.0.0",
+        "ruff": "0.17.6",
+        "six": "1.17.0",
+        "sortedcontainers": "2.4.0",
+        "sqlalchemy": "2.1.9",
+        "starlette": "1.10.0",
+        "tinycss2": "1.5.1",
+        "tinyhtml5": "2.1.0",
+        "tomli": "2.5.0",
+        "tomli-w": "1.2.0",
+        "typing-extensions": "4.16.0",
+        "typing-inspection": "0.4.5",
+        "tzlocal": "5.4.5",
+        "urllib3": "2.8.0",
+        "uvicorn": "0.54.0",
+        "uvloop": "0.23.0",
+        "vine": "5.1.0",
+        "vulture": "2.16",
+        "watchfiles": "1.3.0",
+        "wcwidth": "0.9.5",
+        "weasyprint": "70.0",
+        "webencodings": "0.6.1",
+        "websockets": "17.4",
+        "zopfli": "0.4.3"
+      },
+      "platform": "linux",
+      "platform_specific_packages": [
+        "asyncpg==0.32.0",
+        "bcrypt==4.3.0",
+        "brotli==1.2.1",
+        "cffi==2.1.1",
+        "charset-normalizer==3.5.3",
+        "coverage==7.17.4",
+        "cryptography==50.0.2",
+        "fonttools==4.68.0",
+        "greenlet==3.5.6",
+        "grpcio==1.86.1",
+        "httptools==0.9.0",
+        "markupsafe==3.0.4",
+        "msgpack==1.2.4",
+        "pillow==13.0.0",
+        "protobuf==7.37.0",
+        "psycopg2-binary==2.9.13",
+        "pydantic-core==2.50.5",
+        "pynacl==1.6.2",
+        "pyyaml==6.0.4",
+        "ruff==0.17.6",
+        "sqlalchemy==2.1.9",
+        "tomli==2.5.0",
+        "uvloop==0.23.0",
+        "watchfiles==1.3.0",
+        "wcwidth==0.9.5",
+        "websockets==17.4",
+        "zopfli==0.4.3"
+      ],
+      "platform_tags": [
+        "linux_x86_64",
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64",
+        "manylinux_2_28_x86_64",
+        "manylinux_2_34_x86_64"
+      ],
+      "python_version": "3.12",
+      "requires_python": ">=3.12,<3.13"
+    },
+    "cp312-macosx_11_0_arm64": {
+      "coverage": {
+        "platform_specific_pins": 28,
+        "pure_python_pins": 88,
+        "total_pins": 116,
+        "wheel_pins": 116
+      },
+      "hashed_lock": "requirements.cp312-macosx_11_0_arm64.hashed.lock",
+      "implementation": "cpython",
+      "machine": "arm64",
+      "packages": {
+        "aiofiles==25.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "aiomysql==0.3.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "aiosmtplib==5.1.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "alembic==1.20.1": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "tomli"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "amqp==5.4.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "annotated-doc==0.0.7": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "annotated-types==0.8.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "anyio==4.16.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "exceptiongroup>=1.0.2"
+            },
+            {
+              "marker": "python_version < \"3.15\"",
+              "requirement": "typing_extensions>=4.16.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "asyncpg==0.32.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11.0\"",
+              "requirement": "async_timeout>=4.0.3"
+            }
+          ],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9.0"
+        },
+        "asyncssh==2.24.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "bcrypt==4.3.0": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_10_12_universal2"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8"
+        },
+        "billiard==4.3.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "boolean-py==5.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": null
+        },
+        "brotli==1.2.1": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_10_13_universal2"
+          ],
+          "pure_python": false,
+          "requires_python": null
+        },
+        "cachecontrol==0.15.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "celery==5.7.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "exceptiongroup>=1.3.1"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "certifi==2026.11.20": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.7"
+        },
+        "cffi==2.1.1": {
+          "conditional_requirements": [
+            {
+              "marker": "implementation_name != \"PyPy\"",
+              "requirement": "pycparser"
+            }
+          ],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "charset-normalizer==3.5.3": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_10_13_universal2"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.7"
+        },
+        "click-didyoumean==0.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.6.2"
+        },
+        "click-plugins==1.1.1.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": null
+        },
+        "click-repl==0.4.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "click==8.5.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "coverage==7.17.4": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "cryptography==50.0.2": {
+          "conditional_requirements": [
+            {
+              "marker": "implementation_name != 'pypy'",
+              "requirement": "cffi>=2.0.0"
+            },
+            {
+              "marker": "python_full_version < '3.11'",
+              "requirement": "typing-extensions>=4.13.2"
+            }
+          ],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9, !=3.9.0, !=3.9.1"
+        },
+        "cssselect2==0.10.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "cyclonedx-python-lib==11.12.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.13\"",
+              "requirement": "typing_extensions (>=4.6,<5.0)"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9,<4.0"
+        },
+        "defusedxml==0.7.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*"
+        },
+        "et-xmlfile==2.0.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "fastapi==0.165.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "filelock==4.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "fonttools==4.68.0": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_10_13_universal2"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "greenlet==3.5.6": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_universal2"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "grpcio==1.86.1": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_universal2"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "h11==0.16.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "httpcore==1.0.9": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "httptools==0.9.0": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9"
+        },
+        "httpx==0.28.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "idna==3.20": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "iniconfig==2.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "invoke==3.0.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "jinja2==3.1.6": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.7"
+        },
+        "kombu==5.7.0": {
+          "conditional_requirements": [
+            {
+              "marker": "sys_platform == \"win32\"",
+              "requirement": "tzdata>=2026.2"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "license-expression==30.4.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "mako==1.4.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "markdown-it-py==4.3.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "markupsafe==3.0.4": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9"
+        },
+        "mdurl==0.1.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.7"
+        },
+        "msgpack==1.2.4": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "openpyxl==3.1.5": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "opentelemetry-api==1.45.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "opentelemetry-proto==1.45.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "packageurl-python==0.17.6": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "packaging==26.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "paramiko==5.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "passlib==1.9.5": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pillow==13.0.0": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "pip-api==0.0.35": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pip-audit==2.10.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pip-requirements-parser==32.0.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.6.0"
+        },
+        "platformdirs==4.14.8": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "playwright==1.61.0": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "pluggy==1.7.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "prompt-toolkit==3.0.53": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "protobuf==7.37.0": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_10_9_universal2"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "psycopg-pool==3.3.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "psycopg2-binary==2.9.13": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">= 3.10"
+        },
+        "psycopg==3.3.9": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.13\"",
+              "requirement": "typing-extensions>=4.6"
+            },
+            {
+              "marker": "sys_platform == \"win32\"",
+              "requirement": "tzdata"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "py-cpuinfo2==10.1.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "py-serializable==2.2.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8,<4.0"
+        },
+        "pycparser==3.12": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pydantic-core==2.50.5": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "pydantic-settings==2.16.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pydantic==2.14.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pydyf==0.13.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pyee==13.0.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "pygments==2.21.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pyjwt==2.15.1": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "typing_extensions>=4.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pymysql==1.2.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pynacl==1.6.2": {
+          "conditional_requirements": [
+            {
+              "marker": "implementation_name != \"pypy\" and python_version < \"3.9\"",
+              "requirement": "cffi>=1.4.1"
+            },
+            {
+              "marker": "implementation_name != \"pypy\" and python_version >= \"3.9\"",
+              "requirement": "cffi>=2.0.0"
+            }
+          ],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_10_10_universal2"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8"
+        },
+        "pyparsing==3.3.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pyphen==0.18.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pytest-asyncio==1.5.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "backports-asyncio-runner<2,>=1.1"
+            },
+            {
+              "marker": "python_version < \"3.13\"",
+              "requirement": "typing-extensions>=4.12"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pytest-benchmark==5.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pytest-cov==7.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pytest==9.2.0": {
+          "conditional_requirements": [
+            {
+              "marker": "sys_platform == \"win32\"",
+              "requirement": "colorama>=0.4"
+            },
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "exceptiongroup>=1"
+            },
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "tomli>=2"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "python-dateutil==2.9.0.post0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
+        },
+        "python-dotenv==1.2.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "python-multipart==0.0.34": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pyyaml==6.0.4": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "redis==8.2.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_full_version < '3.11.3'",
+              "requirement": "async-timeout>=4.0.3"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "requests==2.34.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "rich==15.0.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9.0"
+        },
+        "ruff==0.17.6": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.7"
+        },
+        "six==1.17.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*"
+        },
+        "sortedcontainers==2.4.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": null
+        },
+        "sqlalchemy==2.1.9": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "starlette==1.10.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < '3.13'",
+              "requirement": "typing-extensions>=4.10.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "tinycss2==1.5.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "tinyhtml5==2.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "tomli-w==1.2.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "tomli==2.5.0": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8"
+        },
+        "typing-extensions==4.16.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "typing-inspection==0.4.5": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "tzlocal==5.4.5": {
+          "conditional_requirements": [
+            {
+              "marker": "platform_system == \"Windows\"",
+              "requirement": "tzdata"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "urllib3==2.8.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "uvicorn==0.54.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < '3.11'",
+              "requirement": "typing-extensions>=4.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "uvloop==0.23.0": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_10_13_universal2"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8.1"
+        },
+        "vine==5.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.6"
+        },
+        "vulture==2.16": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "tomli>=1.1.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "watchfiles==1.3.0": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "wcwidth==0.9.5": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9"
+        },
+        "weasyprint==70.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "webencodings==0.6.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "websockets==17.4": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_11_0_arm64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "zopfli==0.4.3": {
+          "conditional_requirements": [],
+          "environment": "darwin",
+          "platform_tags": [
+            "macosx_10_9_universal2"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        }
+      },
+      "pins": {
+        "aiofiles": "25.1.0",
+        "aiomysql": "0.3.2",
+        "aiosmtplib": "5.1.3",
+        "alembic": "1.20.1",
+        "amqp": "5.4.2",
+        "annotated-doc": "0.0.7",
+        "annotated-types": "0.8.0",
+        "anyio": "4.16.0",
+        "asyncpg": "0.32.0",
+        "asyncssh": "2.24.1",
+        "bcrypt": "4.3.0",
+        "billiard": "4.3.2",
+        "boolean-py": "5.0",
+        "brotli": "1.2.1",
+        "cachecontrol": "0.15.0",
+        "celery": "5.7.0",
+        "certifi": "2026.11.20",
+        "cffi": "2.1.1",
+        "charset-normalizer": "3.5.3",
+        "click": "8.5.1",
+        "click-didyoumean": "0.3.1",
+        "click-plugins": "1.1.1.2",
+        "click-repl": "0.4.1",
+        "coverage": "7.17.4",
+        "cryptography": "50.0.2",
+        "cssselect2": "0.10.1",
+        "cyclonedx-python-lib": "11.12.0",
+        "defusedxml": "0.7.1",
+        "et-xmlfile": "2.0.0",
+        "fastapi": "0.165.0",
+        "filelock": "4.3.1",
+        "fonttools": "4.68.0",
+        "greenlet": "3.5.6",
+        "grpcio": "1.86.1",
+        "h11": "0.16.0",
+        "httpcore": "1.0.9",
+        "httptools": "0.9.0",
+        "httpx": "0.28.1",
+        "idna": "3.20",
+        "iniconfig": "2.3.1",
+        "invoke": "3.0.3",
+        "jinja2": "3.1.6",
+        "kombu": "5.7.0",
+        "license-expression": "30.4.4",
+        "mako": "1.4.3",
+        "markdown-it-py": "4.3.0",
+        "markupsafe": "3.0.4",
+        "mdurl": "0.1.2",
+        "msgpack": "1.2.4",
+        "openpyxl": "3.1.5",
+        "opentelemetry-api": "1.45.2",
+        "opentelemetry-proto": "1.45.2",
+        "packageurl-python": "0.17.6",
+        "packaging": "26.3",
+        "paramiko": "5.1.0",
+        "passlib": "1.9.5",
+        "pillow": "13.0.0",
+        "pip-api": "0.0.35",
+        "pip-audit": "2.10.1",
+        "pip-requirements-parser": "32.0.1",
+        "platformdirs": "4.14.8",
+        "playwright": "1.61.0",
+        "pluggy": "1.7.0",
+        "prompt-toolkit": "3.0.53",
+        "protobuf": "7.37.0",
+        "psycopg": "3.3.9",
+        "psycopg-pool": "3.3.3",
+        "psycopg2-binary": "2.9.13",
+        "py-cpuinfo2": "10.1.1",
+        "py-serializable": "2.2.0",
+        "pycparser": "3.12",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "pydantic-settings": "2.16.3",
+        "pydyf": "0.13.0",
+        "pyee": "13.0.1",
+        "pygments": "2.21.0",
+        "pyjwt": "2.15.1",
+        "pymysql": "1.2.4",
+        "pynacl": "1.6.2",
+        "pyparsing": "3.3.3",
+        "pyphen": "0.18.1",
+        "pytest": "9.2.0",
+        "pytest-asyncio": "1.5.0",
+        "pytest-benchmark": "5.3.1",
+        "pytest-cov": "7.1.0",
+        "python-dateutil": "2.9.0.post0",
+        "python-dotenv": "1.2.4",
+        "python-multipart": "0.0.34",
+        "pyyaml": "6.0.4",
+        "redis": "8.2.0",
+        "requests": "2.34.2",
+        "rich": "15.0.0",
+        "ruff": "0.17.6",
+        "six": "1.17.0",
+        "sortedcontainers": "2.4.0",
+        "sqlalchemy": "2.1.9",
+        "starlette": "1.10.0",
+        "tinycss2": "1.5.1",
+        "tinyhtml5": "2.1.0",
+        "tomli": "2.5.0",
+        "tomli-w": "1.2.0",
+        "typing-extensions": "4.16.0",
+        "typing-inspection": "0.4.5",
+        "tzlocal": "5.4.5",
+        "urllib3": "2.8.0",
+        "uvicorn": "0.54.0",
+        "uvloop": "0.23.0",
+        "vine": "5.1.0",
+        "vulture": "2.16",
+        "watchfiles": "1.3.0",
+        "wcwidth": "0.9.5",
+        "weasyprint": "70.0",
+        "webencodings": "0.6.1",
+        "websockets": "17.4",
+        "zopfli": "0.4.3"
+      },
+      "platform": "darwin",
+      "platform_specific_packages": [
+        "asyncpg==0.32.0",
+        "bcrypt==4.3.0",
+        "brotli==1.2.1",
+        "cffi==2.1.1",
+        "charset-normalizer==3.5.3",
+        "coverage==7.17.4",
+        "cryptography==50.0.2",
+        "fonttools==4.68.0",
+        "greenlet==3.5.6",
+        "grpcio==1.86.1",
+        "httptools==0.9.0",
+        "markupsafe==3.0.4",
+        "msgpack==1.2.4",
+        "pillow==13.0.0",
+        "playwright==1.61.0",
+        "protobuf==7.37.0",
+        "psycopg2-binary==2.9.13",
+        "pydantic-core==2.50.5",
+        "pynacl==1.6.2",
+        "pyyaml==6.0.4",
+        "ruff==0.17.6",
+        "sqlalchemy==2.1.9",
+        "tomli==2.5.0",
+        "uvloop==0.23.0",
+        "watchfiles==1.3.0",
+        "wcwidth==0.9.5",
+        "websockets==17.4",
+        "zopfli==0.4.3"
+      ],
+      "platform_tags": [
+        "macosx_11_0_arm64",
+        "macosx_11_0_universal2"
+      ],
+      "python_version": "3.12",
+      "requires_python": ">=3.12,<3.13"
+    },
+    "cp312-win_amd64": {
+      "coverage": {
+        "platform_specific_pins": 27,
+        "pure_python_pins": 90,
+        "total_pins": 117,
+        "wheel_pins": 117
+      },
+      "hashed_lock": "requirements.cp312-win_amd64.hashed.lock",
+      "implementation": "cpython",
+      "machine": "amd64",
+      "packages": {
+        "aiofiles==25.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "aiomysql==0.3.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "aiosmtplib==5.1.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "alembic==1.20.1": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "tomli"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "amqp==5.4.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "annotated-doc==0.0.7": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "annotated-types==0.8.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "anyio==4.16.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "exceptiongroup>=1.0.2"
+            },
+            {
+              "marker": "python_version < \"3.15\"",
+              "requirement": "typing_extensions>=4.16.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "asyncpg==0.32.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11.0\"",
+              "requirement": "async_timeout>=4.0.3"
+            }
+          ],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9.0"
+        },
+        "asyncssh==2.24.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "bcrypt==4.3.0": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8"
+        },
+        "billiard==4.3.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "boolean-py==5.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": null
+        },
+        "brotli==1.2.1": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": null
+        },
+        "cachecontrol==0.15.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "celery==5.7.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "exceptiongroup>=1.3.1"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "certifi==2026.11.20": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.7"
+        },
+        "cffi==2.1.1": {
+          "conditional_requirements": [
+            {
+              "marker": "implementation_name != \"PyPy\"",
+              "requirement": "pycparser"
+            }
+          ],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "charset-normalizer==3.5.3": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.7"
+        },
+        "click-didyoumean==0.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.6.2"
+        },
+        "click-plugins==1.1.1.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": null
+        },
+        "click-repl==0.4.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "click==8.5.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "colorama==0.4.6": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*,!=3.6.*,>=2.7"
+        },
+        "coverage==7.17.4": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "cryptography==50.0.2": {
+          "conditional_requirements": [
+            {
+              "marker": "implementation_name != 'pypy'",
+              "requirement": "cffi>=2.0.0"
+            },
+            {
+              "marker": "python_full_version < '3.11'",
+              "requirement": "typing-extensions>=4.13.2"
+            }
+          ],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9, !=3.9.0, !=3.9.1"
+        },
+        "cssselect2==0.10.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "cyclonedx-python-lib==11.12.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.13\"",
+              "requirement": "typing_extensions (>=4.6,<5.0)"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9,<4.0"
+        },
+        "defusedxml==0.7.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*"
+        },
+        "et-xmlfile==2.0.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "fastapi==0.165.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "filelock==4.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "fonttools==4.68.0": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "greenlet==3.5.6": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "grpcio==1.86.1": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "h11==0.16.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "httpcore==1.0.9": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "httptools==0.9.0": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9"
+        },
+        "httpx==0.28.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "idna==3.20": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "iniconfig==2.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "invoke==3.0.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "jinja2==3.1.6": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.7"
+        },
+        "kombu==5.7.0": {
+          "conditional_requirements": [
+            {
+              "marker": "sys_platform == \"win32\"",
+              "requirement": "tzdata>=2026.2"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "license-expression==30.4.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "mako==1.4.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "markdown-it-py==4.3.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "markupsafe==3.0.4": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9"
+        },
+        "mdurl==0.1.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.7"
+        },
+        "msgpack==1.2.4": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "openpyxl==3.1.5": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "opentelemetry-api==1.45.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "opentelemetry-proto==1.45.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "packageurl-python==0.17.6": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "packaging==26.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "paramiko==5.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "passlib==1.9.5": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pillow==13.0.0": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "pip-api==0.0.35": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pip-audit==2.10.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pip-requirements-parser==32.0.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.6.0"
+        },
+        "platformdirs==4.14.8": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "playwright==1.61.0": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "pluggy==1.7.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "prompt-toolkit==3.0.53": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "protobuf==7.37.0": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "psycopg-pool==3.3.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "psycopg2-binary==2.9.13": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">= 3.10"
+        },
+        "psycopg==3.3.9": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.13\"",
+              "requirement": "typing-extensions>=4.6"
+            },
+            {
+              "marker": "sys_platform == \"win32\"",
+              "requirement": "tzdata"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "py-cpuinfo2==10.1.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "py-serializable==2.2.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8,<4.0"
+        },
+        "pycparser==3.12": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pydantic-core==2.50.5": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "pydantic-settings==2.16.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pydantic==2.14.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pydyf==0.13.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pyee==13.0.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.8"
+        },
+        "pygments==2.21.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pyjwt==2.15.1": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "typing_extensions>=4.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pymysql==1.2.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pynacl==1.6.2": {
+          "conditional_requirements": [
+            {
+              "marker": "implementation_name != \"pypy\" and python_version < \"3.9\"",
+              "requirement": "cffi>=1.4.1"
+            },
+            {
+              "marker": "implementation_name != \"pypy\" and python_version >= \"3.9\"",
+              "requirement": "cffi>=2.0.0"
+            }
+          ],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8"
+        },
+        "pyparsing==3.3.3": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pyphen==0.18.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pytest-asyncio==1.5.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "backports-asyncio-runner<2,>=1.1"
+            },
+            {
+              "marker": "python_version < \"3.13\"",
+              "requirement": "typing-extensions>=4.12"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pytest-benchmark==5.3.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "pytest-cov==7.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "pytest==9.2.0": {
+          "conditional_requirements": [
+            {
+              "marker": "sys_platform == \"win32\"",
+              "requirement": "colorama>=0.4"
+            },
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "exceptiongroup>=1"
+            },
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "tomli>=2"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "python-dateutil==2.9.0.post0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
+        },
+        "python-dotenv==1.2.4": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "python-multipart==0.0.34": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "pyyaml==6.0.4": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "redis==8.2.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_full_version < '3.11.3'",
+              "requirement": "async-timeout>=4.0.3"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "requests==2.34.2": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "rich==15.0.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9.0"
+        },
+        "ruff==0.17.6": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.7"
+        },
+        "six==1.17.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*"
+        },
+        "sortedcontainers==2.4.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": null
+        },
+        "sqlalchemy==2.1.9": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "starlette==1.10.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < '3.13'",
+              "requirement": "typing-extensions>=4.10.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.11"
+        },
+        "tinycss2==1.5.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "tinyhtml5==2.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "tomli-w==1.2.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "tomli==2.5.0": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.8"
+        },
+        "typing-extensions==4.16.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "typing-inspection==0.4.5": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "tzdata==2026.6": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=2"
+        },
+        "tzlocal==5.4.5": {
+          "conditional_requirements": [
+            {
+              "marker": "platform_system == \"Windows\"",
+              "requirement": "tzdata"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "urllib3==2.8.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "uvicorn==0.54.0": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < '3.11'",
+              "requirement": "typing-extensions>=4.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "vine==5.1.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.6"
+        },
+        "vulture==2.16": {
+          "conditional_requirements": [
+            {
+              "marker": "python_version < \"3.11\"",
+              "requirement": "tomli>=1.1.0"
+            }
+          ],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.9"
+        },
+        "watchfiles==1.3.0": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        },
+        "wcwidth==0.9.5": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.9"
+        },
+        "weasyprint==70.0": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "webencodings==0.6.1": {
+          "conditional_requirements": [],
+          "environment": "any",
+          "platform_tags": [
+            "any"
+          ],
+          "pure_python": true,
+          "requires_python": ">=3.10"
+        },
+        "websockets==17.4": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.11"
+        },
+        "zopfli==0.4.3": {
+          "conditional_requirements": [],
+          "environment": "win32",
+          "platform_tags": [
+            "win_amd64"
+          ],
+          "pure_python": false,
+          "requires_python": ">=3.10"
+        }
+      },
+      "pins": {
+        "aiofiles": "25.1.0",
+        "aiomysql": "0.3.2",
+        "aiosmtplib": "5.1.3",
+        "alembic": "1.20.1",
+        "amqp": "5.4.2",
+        "annotated-doc": "0.0.7",
+        "annotated-types": "0.8.0",
+        "anyio": "4.16.0",
+        "asyncpg": "0.32.0",
+        "asyncssh": "2.24.1",
+        "bcrypt": "4.3.0",
+        "billiard": "4.3.2",
+        "boolean-py": "5.0",
+        "brotli": "1.2.1",
+        "cachecontrol": "0.15.0",
+        "celery": "5.7.0",
+        "certifi": "2026.11.20",
+        "cffi": "2.1.1",
+        "charset-normalizer": "3.5.3",
+        "click": "8.5.1",
+        "click-didyoumean": "0.3.1",
+        "click-plugins": "1.1.1.2",
+        "click-repl": "0.4.1",
+        "colorama": "0.4.6",
+        "coverage": "7.17.4",
+        "cryptography": "50.0.2",
+        "cssselect2": "0.10.1",
+        "cyclonedx-python-lib": "11.12.0",
+        "defusedxml": "0.7.1",
+        "et-xmlfile": "2.0.0",
+        "fastapi": "0.165.0",
+        "filelock": "4.3.1",
+        "fonttools": "4.68.0",
+        "greenlet": "3.5.6",
+        "grpcio": "1.86.1",
+        "h11": "0.16.0",
+        "httpcore": "1.0.9",
+        "httptools": "0.9.0",
+        "httpx": "0.28.1",
+        "idna": "3.20",
+        "iniconfig": "2.3.1",
+        "invoke": "3.0.3",
+        "jinja2": "3.1.6",
+        "kombu": "5.7.0",
+        "license-expression": "30.4.4",
+        "mako": "1.4.3",
+        "markdown-it-py": "4.3.0",
+        "markupsafe": "3.0.4",
+        "mdurl": "0.1.2",
+        "msgpack": "1.2.4",
+        "openpyxl": "3.1.5",
+        "opentelemetry-api": "1.45.2",
+        "opentelemetry-proto": "1.45.2",
+        "packageurl-python": "0.17.6",
+        "packaging": "26.3",
+        "paramiko": "5.1.0",
+        "passlib": "1.9.5",
+        "pillow": "13.0.0",
+        "pip-api": "0.0.35",
+        "pip-audit": "2.10.1",
+        "pip-requirements-parser": "32.0.1",
+        "platformdirs": "4.14.8",
+        "playwright": "1.61.0",
+        "pluggy": "1.7.0",
+        "prompt-toolkit": "3.0.53",
+        "protobuf": "7.37.0",
+        "psycopg": "3.3.9",
+        "psycopg-pool": "3.3.3",
+        "psycopg2-binary": "2.9.13",
+        "py-cpuinfo2": "10.1.1",
+        "py-serializable": "2.2.0",
+        "pycparser": "3.12",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "pydantic-settings": "2.16.3",
+        "pydyf": "0.13.0",
+        "pyee": "13.0.1",
+        "pygments": "2.21.0",
+        "pyjwt": "2.15.1",
+        "pymysql": "1.2.4",
+        "pynacl": "1.6.2",
+        "pyparsing": "3.3.3",
+        "pyphen": "0.18.1",
+        "pytest": "9.2.0",
+        "pytest-asyncio": "1.5.0",
+        "pytest-benchmark": "5.3.1",
+        "pytest-cov": "7.1.0",
+        "python-dateutil": "2.9.0.post0",
+        "python-dotenv": "1.2.4",
+        "python-multipart": "0.0.34",
+        "pyyaml": "6.0.4",
+        "redis": "8.2.0",
+        "requests": "2.34.2",
+        "rich": "15.0.0",
+        "ruff": "0.17.6",
+        "six": "1.17.0",
+        "sortedcontainers": "2.4.0",
+        "sqlalchemy": "2.1.9",
+        "starlette": "1.10.0",
+        "tinycss2": "1.5.1",
+        "tinyhtml5": "2.1.0",
+        "tomli": "2.5.0",
+        "tomli-w": "1.2.0",
+        "typing-extensions": "4.16.0",
+        "typing-inspection": "0.4.5",
+        "tzdata": "2026.6",
+        "tzlocal": "5.4.5",
+        "urllib3": "2.8.0",
+        "uvicorn": "0.54.0",
+        "vine": "5.1.0",
+        "vulture": "2.16",
+        "watchfiles": "1.3.0",
+        "wcwidth": "0.9.5",
+        "weasyprint": "70.0",
+        "webencodings": "0.6.1",
+        "websockets": "17.4",
+        "zopfli": "0.4.3"
+      },
+      "platform": "win32",
+      "platform_specific_packages": [
+        "asyncpg==0.32.0",
+        "bcrypt==4.3.0",
+        "brotli==1.2.1",
+        "cffi==2.1.1",
+        "charset-normalizer==3.5.3",
+        "coverage==7.17.4",
+        "cryptography==50.0.2",
+        "fonttools==4.68.0",
+        "greenlet==3.5.6",
+        "grpcio==1.86.1",
+        "httptools==0.9.0",
+        "markupsafe==3.0.4",
+        "msgpack==1.2.4",
+        "pillow==13.0.0",
+        "playwright==1.61.0",
+        "protobuf==7.37.0",
+        "psycopg2-binary==2.9.13",
+        "pydantic-core==2.50.5",
+        "pynacl==1.6.2",
+        "pyyaml==6.0.4",
+        "ruff==0.17.6",
+        "sqlalchemy==2.1.9",
+        "tomli==2.5.0",
+        "watchfiles==1.3.0",
+        "wcwidth==0.9.5",
+        "websockets==17.4",
+        "zopfli==0.4.3"
+      ],
+      "platform_tags": [
+        "win_amd64"
+      ],
+      "python_version": "3.12",
+      "requires_python": ">=3.12,<3.13"
+    }
+  },
+  "generated_on": {
+    "implementation": "CPython",
+    "platform": "linux",
+    "python_version": "3.12.3"
+  },
+  "lock_platform_neutral": true,
+  "lockfile": "requirements.lock",
+  "machine": "x86_64",
+  "packages": {
+    "aiofiles==25.1.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "aiomysql==0.3.2": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "aiosmtplib==5.1.3": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "alembic==1.20.1": {
+      "conditional_requirements": [
+        {
+          "marker": "python_version < \"3.11\"",
+          "requirement": "tomli"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "amqp==5.4.2": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "annotated-doc==0.0.7": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.11"
+    },
+    "annotated-types==0.8.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "anyio==4.16.0": {
+      "conditional_requirements": [
+        {
+          "marker": "python_version < \"3.11\"",
+          "requirement": "exceptiongroup>=1.0.2"
+        },
+        {
+          "marker": "python_version < \"3.15\"",
+          "requirement": "typing_extensions>=4.16.0"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "asyncpg==0.32.0": {
+      "conditional_requirements": [
+        {
+          "marker": "python_version < \"3.11.0\"",
+          "requirement": "async_timeout>=4.0.3"
+        }
+      ],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux_2_28_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.9.0"
+    },
+    "asyncssh==2.24.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "bcrypt==4.3.0": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux_2_34_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.8"
+    },
+    "billiard==4.3.2": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "boolean-py==5.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": null
+    },
+    "brotli==1.2.1": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": null
+    },
+    "cachecontrol==0.15.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "celery==5.7.0": {
+      "conditional_requirements": [
+        {
+          "marker": "python_version < \"3.11\"",
+          "requirement": "exceptiongroup>=1.3.1"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "certifi==2026.11.20": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.7"
+    },
+    "cffi==2.1.1": {
+      "conditional_requirements": [
+        {
+          "marker": "implementation_name != \"PyPy\"",
+          "requirement": "pycparser"
+        }
+      ],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.10"
+    },
+    "charset-normalizer==3.5.3": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux1_x86_64",
+        "manylinux_2_28_x86_64",
+        "manylinux_2_5_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.7"
+    },
+    "click-didyoumean==0.3.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.6.2"
+    },
+    "click-plugins==1.1.1.2": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": null
+    },
+    "click-repl==0.4.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "click==8.5.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "coverage==7.17.4": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux1_x86_64",
+        "manylinux_2_28_x86_64",
+        "manylinux_2_5_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.11"
+    },
+    "cryptography==50.0.2": {
+      "conditional_requirements": [
+        {
+          "marker": "implementation_name != 'pypy'",
+          "requirement": "cffi>=2.0.0"
+        },
+        {
+          "marker": "python_full_version < '3.11'",
+          "requirement": "typing-extensions>=4.13.2"
+        }
+      ],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux_2_34_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.9, !=3.9.0, !=3.9.1"
+    },
+    "cssselect2==0.10.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "cyclonedx-python-lib==11.12.0": {
+      "conditional_requirements": [
+        {
+          "marker": "python_version < \"3.13\"",
+          "requirement": "typing_extensions (>=4.6,<5.0)"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9,<4.0"
+    },
+    "defusedxml==0.7.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*"
+    },
+    "et-xmlfile==2.0.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.8"
+    },
+    "fastapi==0.165.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.11"
+    },
+    "filelock==4.3.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.11"
+    },
+    "fonttools==4.68.0": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.11"
+    },
+    "greenlet==3.5.6": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux_2_24_x86_64",
+        "manylinux_2_28_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.10"
+    },
+    "grpcio==1.86.1": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.10"
+    },
+    "h11==0.16.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.8"
+    },
+    "httpcore==1.0.9": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.8"
+    },
+    "httptools==0.9.0": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux1_x86_64",
+        "manylinux_2_28_x86_64",
+        "manylinux_2_5_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.9"
+    },
+    "httpx==0.28.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.8"
+    },
+    "idna==3.20": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "iniconfig==2.3.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "invoke==3.0.3": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "jinja2==3.1.6": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.7"
+    },
+    "kombu==5.7.0": {
+      "conditional_requirements": [
+        {
+          "marker": "sys_platform == \"win32\"",
+          "requirement": "tzdata>=2026.2"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "license-expression==30.4.4": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "mako==1.4.3": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "markdown-it-py==4.3.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "markupsafe==3.0.4": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64",
+        "manylinux_2_28_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.9"
+    },
+    "mdurl==0.1.2": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.7"
+    },
+    "msgpack==1.2.4": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64",
+        "manylinux_2_28_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.10"
+    },
+    "openpyxl==3.1.5": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.8"
+    },
+    "opentelemetry-api==1.45.2": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "opentelemetry-proto==1.45.2": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "packageurl-python==0.17.6": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.8"
+    },
+    "packaging==26.3": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "paramiko==5.1.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "passlib==1.9.5": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.11"
+    },
+    "pillow==13.0.0": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux_2_27_x86_64",
+        "manylinux_2_28_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.11"
+    },
+    "pip-api==0.0.35": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "pip-audit==2.10.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "pip-requirements-parser==32.0.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.6.0"
+    },
+    "platformdirs==4.14.8": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.11"
+    },
+    "playwright==1.61.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "pluggy==1.7.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "prompt-toolkit==3.0.53": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "protobuf==7.37.0": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.10"
+    },
+    "psycopg-pool==3.3.3": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "psycopg2-binary==2.9.13": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">= 3.10"
+    },
+    "psycopg==3.3.9": {
+      "conditional_requirements": [
+        {
+          "marker": "python_version < \"3.13\"",
+          "requirement": "typing-extensions>=4.6"
+        },
+        {
+          "marker": "sys_platform == \"win32\"",
+          "requirement": "tzdata"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "py-cpuinfo2==10.1.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "py-serializable==2.2.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.8,<4.0"
+    },
+    "pycparser==3.12": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.11"
+    },
+    "pydantic-core==2.50.5": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.10"
+    },
+    "pydantic-settings==2.16.3": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.11"
+    },
+    "pydantic==2.14.4": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "pydyf==0.13.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.11"
+    },
+    "pyee==13.0.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.8"
+    },
+    "pygments==2.21.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "pyjwt==2.15.1": {
+      "conditional_requirements": [
+        {
+          "marker": "python_version < \"3.11\"",
+          "requirement": "typing_extensions>=4.0"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "pymysql==1.2.4": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "pynacl==1.6.2": {
+      "conditional_requirements": [
+        {
+          "marker": "implementation_name != \"pypy\" and python_version < \"3.9\"",
+          "requirement": "cffi>=1.4.1"
+        },
+        {
+          "marker": "implementation_name != \"pypy\" and python_version >= \"3.9\"",
+          "requirement": "cffi>=2.0.0"
+        }
+      ],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux_2_34_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.8"
+    },
+    "pyparsing==3.3.3": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "pyphen==0.18.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "pytest-asyncio==1.5.0": {
+      "conditional_requirements": [
+        {
+          "marker": "python_version < \"3.11\"",
+          "requirement": "backports-asyncio-runner<2,>=1.1"
+        },
+        {
+          "marker": "python_version < \"3.13\"",
+          "requirement": "typing-extensions>=4.12"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "pytest-benchmark==5.3.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "pytest-cov==7.1.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "pytest==9.2.0": {
+      "conditional_requirements": [
+        {
+          "marker": "sys_platform == \"win32\"",
+          "requirement": "colorama>=0.4"
+        },
+        {
+          "marker": "python_version < \"3.11\"",
+          "requirement": "exceptiongroup>=1"
+        },
+        {
+          "marker": "python_version < \"3.11\"",
+          "requirement": "tomli>=2"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "python-dateutil==2.9.0.post0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
+    },
+    "python-dotenv==1.2.4": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "python-multipart==0.0.34": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.11"
+    },
+    "pyyaml==6.0.4": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64",
+        "manylinux_2_28_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.10"
+    },
+    "redis==8.2.0": {
+      "conditional_requirements": [
+        {
+          "marker": "python_full_version < '3.11.3'",
+          "requirement": "async-timeout>=4.0.3"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.11"
+    },
+    "requests==2.34.2": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "rich==15.0.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9.0"
+    },
+    "ruff==0.17.6": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.7"
+    },
+    "six==1.17.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*"
+    },
+    "sortedcontainers==2.4.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": null
+    },
+    "sqlalchemy==2.1.9": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64",
+        "manylinux_2_28_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.11"
+    },
+    "starlette==1.10.0": {
+      "conditional_requirements": [
+        {
+          "marker": "python_version < '3.13'",
+          "requirement": "typing-extensions>=4.10.0"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.11"
+    },
+    "tinycss2==1.5.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "tinyhtml5==2.1.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "tomli-w==1.2.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "tomli==2.5.0": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64",
+        "manylinux_2_28_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.8"
+    },
+    "typing-extensions==4.16.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "typing-inspection==0.4.5": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "tzlocal==5.4.5": {
+      "conditional_requirements": [
+        {
+          "marker": "platform_system == \"Windows\"",
+          "requirement": "tzdata"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "urllib3==2.8.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "uvicorn==0.54.0": {
+      "conditional_requirements": [
+        {
+          "marker": "python_version < '3.11'",
+          "requirement": "typing-extensions>=4.0"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "uvloop==0.23.0": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64",
+        "manylinux_2_28_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.8.1"
+    },
+    "vine==5.1.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.6"
+    },
+    "vulture==2.16": {
+      "conditional_requirements": [
+        {
+          "marker": "python_version < \"3.11\"",
+          "requirement": "tomli>=1.1.0"
+        }
+      ],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.9"
+    },
+    "watchfiles==1.3.0": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.10"
+    },
+    "wcwidth==0.9.5": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.9"
+    },
+    "weasyprint==70.0": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "webencodings==0.6.1": {
+      "conditional_requirements": [],
+      "environment": "any",
+      "platform_tags": [
+        "any"
+      ],
+      "pure_python": true,
+      "requires_python": ">=3.10"
+    },
+    "websockets==17.4": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux1_x86_64",
+        "manylinux_2_28_x86_64",
+        "manylinux_2_5_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.11"
+    },
+    "zopfli==0.4.3": {
+      "conditional_requirements": [],
+      "environment": "linux",
+      "platform_tags": [
+        "manylinux2014_x86_64",
+        "manylinux_2_17_x86_64"
+      ],
+      "pure_python": false,
+      "requires_python": ">=3.10"
+    }
+  },
+  "platform": "linux",
+  "platform_specific_packages": [
+    "asyncpg==0.32.0",
+    "bcrypt==4.3.0",
+    "brotli==1.2.1",
+    "cffi==2.1.1",
+    "charset-normalizer==3.5.3",
+    "coverage==7.17.4",
+    "cryptography==50.0.2",
+    "fonttools==4.68.0",
+    "greenlet==3.5.6",
+    "grpcio==1.86.1",
+    "httptools==0.9.0",
+    "markupsafe==3.0.4",
+    "msgpack==1.2.4",
+    "pillow==13.0.0",
+    "protobuf==7.37.0",
+    "psycopg2-binary==2.9.13",
+    "pydantic-core==2.50.5",
+    "pynacl==1.6.2",
+    "pyyaml==6.0.4",
+    "ruff==0.17.6",
+    "sqlalchemy==2.1.9",
+    "tomli==2.5.0",
+    "uvloop==0.23.0",
+    "watchfiles==1.3.0",
+    "wcwidth==0.9.5",
+    "websockets==17.4",
+    "zopfli==0.4.3"
+  ],
+  "primary_environment": "cp312-linux-x86_64",
+  "python_version": "3.12",
+  "required_wheelhouse_actions": {},
+  "requires_python": ">=3.12,<3.13",
+  "schema_version": 2,
+  "supported_environments": [
+    "cp312-linux-aarch64",
+    "cp312-linux-x86_64",
+    "cp312-macosx_11_0_arm64",
+    "cp312-win_amd64"
+  ],
+  "unsupported_platforms_reason": {}
+}

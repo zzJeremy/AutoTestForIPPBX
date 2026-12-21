@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autotestforippbx.local/loop/issue.schema.json",
+  "title": "Loop issue（DSH → /opt/loop/inbox/<round>/issues/<local_id>/issue.json）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "local_id",
+    "title",
+    "severity",
+    "category",
+    "page",
+    "steps",
+    "expected",
+    "actual",
+    "evidence",
+    "tester"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "local_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{2,31}$"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 200},
+    "severity": {"enum": ["blocker", "major", "minor", "trivial"]},
+    "category": {"enum": ["ui", "data", "flow", "auth", "api", "performance", "regression", "env", "security", "unknown"]},
+    "page": {"type": "string", "minLength": 1, "maxLength": 300},
+    "steps": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"type": "string", "minLength": 1, "maxLength": 500}},
+    "expected": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "actual": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "environment": {"type": "object"},
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file"],
+        "properties": {
+          "file": {"type": "string", "pattern": "^evidence/[A-Za-z0-9._/-]+$"},
+          "note": {"type": "string", "maxLength": 300}
+        }
+      }
+    },
+    "reproducibility": {"type": "string", "maxLength": 20},
+    "tester": {"enum": ["dsh-win", "trae-cn", "human"]},
+    "source_hints": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {"type": "string", "pattern": "^[A-Za-z0-9_./-]+:[0-9]+(-[0-9]+)?$", "maxLength": 200}
+    },
+    "related": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 40}},
+    "notes": {"type": "string", "maxLength": 2000}
+  }
+}

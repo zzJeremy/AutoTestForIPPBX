@@ -1,0 +1,46 @@
+line-length = 120
+target-version = "py312"
+
+[lint]
+# 阻断规则（CI 失败即拦截）：E/F/I 基础检查 + TID 分层约束
+select = ["E", "F", "I", "TID"]
+ignore = ["E501"]
+
+# M3 分阶段收紧：以下规则先只报告（scripts/ci/backend-checks.sh 中 --exit-zero），
+# 存量问题清零或用 noqa 建好基线后，再移入上面的 select 变为阻断：
+#   B     flake8-bugbear（可变默认参数、循环变量闭包等真实缺陷）
+#   BLE   blind-except（`except Exception` 吞异常；重新抛出或 logger.exception 的不报）
+#   C901  圈复杂度（阈值见 [lint.mccabe]）
+# 本地查看：ruff check app tests --select B,BLE,C901 --statistics
+
+[lint.mccabe]
+max-complexity = 15
+
+[lint.flake8-bugbear]
+# FastAPI 依赖注入写在参数默认值里是惯用法，不算 B008
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.Query",
+    "fastapi.Path",
+    "fastapi.Body",
+    "fastapi.Header",
+    "fastapi.Cookie",
+    "fastapi.File",
+    "fastapi.Form",
+    "fastapi.Security",
+]
+
+# 分层约束：app 内部模块禁止反向依赖应用入口 app.main（会造成循环导入）。
+# 需要 DB session 请用 app.db.session。完整分层规则见 tests/architecture/test_layering.py。
+[lint.flake8-tidy-imports.banned-api]
+"app.main".msg = "禁止从 app 内部导入 app.main（循环依赖）；DB session 请使用 app.db.session"
+
+[lint.per-file-ignores]
+# 测试需要直接导入 app.main（如 AuthMiddleware / app 实例）
+"tests/*" = ["TID251"]
+"scripts/*" = ["TID251"]
+"app/protocol/sip/*" = ["E402"]
+"app/web/*" = ["E402"]
+
+[format]
+line-ending = "lf"

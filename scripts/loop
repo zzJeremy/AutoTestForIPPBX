@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Loop v1 CLI 入口（docs/loop/README.md）。薄包装，实现见 loopctl/ 包。
+# 用法：scripts/loop init|validate|status|tick|window|pause|resume|retry|close|show|qa-token|install-timer
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PY="$ROOT/venv/bin/python"
+# worktree 无独立 venv 时回退主 checkout 的 venv（181 约定）
+[[ -x "$PY" ]] || PY="/opt/AutoTestForIPPBX/venv/bin/python"
+[[ -x "$PY" ]] || PY="$(command -v python3)"
+cd "$ROOT"
+exec "$PY" -m loopctl "$@"

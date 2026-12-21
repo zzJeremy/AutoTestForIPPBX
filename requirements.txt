@@ -1,0 +1,35 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+sqlalchemy[asyncio]>=2.0.36
+asyncpg>=0.30.0
+alembic>=1.14.0
+celery[redis]>=5.4.0
+redis>=5.2.0
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+httpx>=0.28.0
+playwright==1.61.0
+pyyaml>=6.0.0
+python-multipart>=0.0.18
+websockets>=14.0
+aiofiles>=24.0.0
+jinja2>=3.1.0
+weasyprint>=63.0
+aiomysql>=0.2.0
+# SEC-011/SEC-013 修复：补充缺失的安全相关依赖
+asyncssh>=2.17.0
+openpyxl>=3.1.0
+passlib[bcrypt]>=1.7.4
+# passlib 1.7.4 与 bcrypt 5.x 不兼容：任何密码哈希都会报
+# "password cannot be longer than 72 bytes"，导致新建设备 500
+bcrypt>=4.0,<5.0
+PyJWT>=2.10.0
+cryptography>=43.0.0
+# FB03: 异步邮件发送
+aiosmtplib>=3.0.0
+# N014: 性能基准测试
+pytest-benchmark>=5.0.0
+# R-07: OTLP/gRPC (4317) 导出，仅使用 proto + grpc 客户端（不引入 opentelemetry-sdk）
+grpcio>=1.67.0
+protobuf>=5.28.0
+opentelemetry-proto==1.45.2

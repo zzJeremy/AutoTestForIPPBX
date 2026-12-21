@@ -1,0 +1,53 @@
+id: sip.session_timer_headers
+version: 1
+category: sip
+display_name: SIP Session Timer 协商与刷新头域（Session-Expires/Min-SE/UPDATE）
+applicability:
+  modules: [辅助功能, 基本呼叫]
+  interface_pairs: [[IP用户(SIP), IP用户(SIP)], [IP用户(SIP), SIP中继]]
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_session_timer_full
+    action: sipp
+    description: "SIPp Session Timer 完整协商/刷新：${slots.caller.number} → ${slots.callee.number}"
+    params:
+      scenario_id: sip_session_timer_headers
+      scenario_file: sipp/uac_session_timer_full_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.caller.number}"
+        field1: "${slots.callee.number}"
+assertions:
+  - id: session_timer_conformance
+    type: sip_signal
+    require_sequence: [INVITE, "200", ACK, UPDATE, "200", BYE, "200"]
+    require:
+      final_status: "200"
+      response_absent: ["500", "503"]
+      header_checks:
+        - {direction: sent, method: INVITE, header: "Supported", contains: timer}
+        - {direction: sent, method: INVITE, header: "Session-Expires", contains: "180"}
+        - {direction: sent, method: INVITE, header: "Min-SE", contains: "180"}
+        - {direction: sent, method: UPDATE, header: "CSeq", contains: UPDATE}
+        - {direction: sent, method: UPDATE, header: "Session-Expires", contains: "180"}
+        - {direction: sent, method: UPDATE, header: "Supported", contains: timer}
+        - {direction: sent, method: BYE, header: "CSeq", contains: BYE}
+  - id: session_timer_negotiated
+    type: sip_signal
+    require:
+      header_checks:
+        - {direction: received, status_code: "200", header: "CSeq", contains: INVITE}
+        - {direction: received, status_code: "200", header: [Session-Expires, "X-Session-Expires"], present: true}
+evidence:
+  required: [session_timer_conformance]
+  optional: [session_timer_negotiated]

@@ -1,0 +1,483 @@
+{
+  "plans": [
+    {
+      "case_id": "TC-SCN-001",
+      "case_kind": "functional",
+      "scenario_id": "call.ip_to_ip",
+      "scenario_version": 1,
+      "slots": {
+        "caller": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "callee": {
+          "number": "489995",
+          "account": "489995"
+        },
+        "talk_duration": 5
+      },
+      "coverage": [
+        {
+          "sentence": "1. 主叫489999摘机",
+          "covered_by": "step:off_hook"
+        },
+        {
+          "sentence": "2. 拨号489995",
+          "covered_by": "step:dial"
+        },
+        {
+          "sentence": "3. 被叫振铃后应答",
+          "covered_by": "step:answer"
+        },
+        {
+          "sentence": "4. 双方通话5秒",
+          "covered_by": "step:talk"
+        },
+        {
+          "sentence": "5. 主叫挂机",
+          "covered_by": "step:hangup_caller"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.95,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SCN-002",
+      "case_kind": "functional",
+      "scenario_id": "call.ip_to_ip",
+      "scenario_version": 1,
+      "slots": {
+        "caller": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "callee": {
+          "number": "489995",
+          "account": "489995"
+        },
+        "talk_duration": 10
+      },
+      "coverage": [
+        {
+          "sentence": "1. 主叫489999摘机",
+          "covered_by": "step:off_hook"
+        },
+        {
+          "sentence": "2. 拨号489995",
+          "covered_by": "step:dial"
+        },
+        {
+          "sentence": "3. 被叫振铃后应答",
+          "covered_by": "step:answer"
+        },
+        {
+          "sentence": "4. 双方通话10秒",
+          "covered_by": "step:talk"
+        },
+        {
+          "sentence": "5. 主叫挂机",
+          "covered_by": "step:hangup_caller"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.95,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SCN-003",
+      "case_kind": "functional",
+      "scenario_id": "call.ip_to_ip",
+      "scenario_version": 1,
+      "slots": {
+        "caller": {
+          "number": "489995",
+          "account": "489995"
+        },
+        "callee": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "talk_duration": 5
+      },
+      "coverage": [
+        {
+          "sentence": "1. 主叫489995摘机",
+          "covered_by": "step:off_hook"
+        },
+        {
+          "sentence": "2. 拨号489999",
+          "covered_by": "step:dial"
+        },
+        {
+          "sentence": "3. 被叫振铃后应答",
+          "covered_by": "step:answer"
+        },
+        {
+          "sentence": "4. 双方通话5秒",
+          "covered_by": "step:talk"
+        },
+        {
+          "sentence": "5. 主叫挂机",
+          "covered_by": "step:hangup_caller"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.95,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SCN-004",
+      "case_kind": "functional",
+      "scenario_id": "sup.call_forward",
+      "scenario_version": 1,
+      "slots": {
+        "a": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "b": {
+          "number": "489995",
+          "account": "489995"
+        },
+        "c": {
+          "number": "489994",
+          "account": "489994"
+        },
+        "forward_type": "unconditional",
+        "register_code": "*57*489994#",
+        "cancel_code": "#57#",
+        "skip_cancel": false
+      },
+      "coverage": [
+        {
+          "sentence": "1. A(489999) 注册",
+          "covered_by": "step:register_a"
+        },
+        {
+          "sentence": "2. B(489995) 注册",
+          "covered_by": "step:register_b"
+        },
+        {
+          "sentence": "3. C(489994) 注册",
+          "covered_by": "step:register_c"
+        },
+        {
+          "sentence": "4. A 拨打 *57*489994# 登记无条件前转",
+          "covered_by": "step:enable_forward"
+        },
+        {
+          "sentence": "5. B 呼叫 A，应前转至 C",
+          "covered_by": "assertion:forwarded_to_c"
+        },
+        {
+          "sentence": "6. C 应答并通话 3 秒",
+          "covered_by": "step:c_answers"
+        },
+        {
+          "sentence": "7. B 挂机",
+          "covered_by": "step:hangup_b"
+        },
+        {
+          "sentence": "8. A 拨打 #57# 撤销前转",
+          "covered_by": "step:disable_forward"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.92,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SCN-005",
+      "case_kind": "functional",
+      "scenario_id": "sup.call_forward",
+      "scenario_version": 1,
+      "slots": {
+        "a": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "b": {
+          "number": "489995",
+          "account": "489995"
+        },
+        "c": {
+          "number": "489994",
+          "account": "489994"
+        },
+        "forward_type": "unconditional",
+        "register_code": "*57*489994#",
+        "cancel_code": "#57#",
+        "skip_cancel": true
+      },
+      "coverage": [
+        {
+          "sentence": "1. A(489999) 注册",
+          "covered_by": "step:register_a"
+        },
+        {
+          "sentence": "2. B(489995) 注册",
+          "covered_by": "step:register_b"
+        },
+        {
+          "sentence": "3. C(489994) 注册",
+          "covered_by": "step:register_c"
+        },
+        {
+          "sentence": "4. A 拨打 *57*489994# 登记无条件前转",
+          "covered_by": "step:enable_forward"
+        },
+        {
+          "sentence": "5. B 呼叫 A，应前转至 C",
+          "covered_by": "assertion:forwarded_to_c"
+        },
+        {
+          "sentence": "6. C 应答并通话 3 秒",
+          "covered_by": "step:c_answers"
+        },
+        {
+          "sentence": "7. B 挂机",
+          "covered_by": "step:hangup_b"
+        }
+      ],
+      "uncovered": [
+        "8. A 拨打 #57# 撤销前转"
+      ],
+      "confidence": 0.92,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SCN-006",
+      "case_kind": "functional",
+      "scenario_id": "sup.call_forward",
+      "scenario_version": 1,
+      "slots": {
+        "a": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "b": {
+          "number": "489995",
+          "account": "489995"
+        },
+        "c": {
+          "number": "489994",
+          "account": "489994"
+        },
+        "forward_type": "unconditional",
+        "register_code": "*57*489994#",
+        "cancel_code": "#57#",
+        "skip_cancel": false
+      },
+      "coverage": [
+        {
+          "sentence": "1. A(489999) 注册",
+          "covered_by": "step:register_a"
+        },
+        {
+          "sentence": "2. B(489995) 注册",
+          "covered_by": "step:register_b"
+        },
+        {
+          "sentence": "3. C(489994) 注册",
+          "covered_by": "step:register_c"
+        },
+        {
+          "sentence": "4. A 拨打 *57*489994# 登记无条件前转",
+          "covered_by": "step:enable_forward"
+        },
+        {
+          "sentence": "5. B 呼叫 A，应前转至 C",
+          "covered_by": "assertion:forwarded_to_c"
+        },
+        {
+          "sentence": "6. C 应答并通话 3 秒",
+          "covered_by": "step:c_answers"
+        },
+        {
+          "sentence": "7. B 挂机",
+          "covered_by": "step:hangup_b"
+        },
+        {
+          "sentence": "8. A 拨打 #57# 撤销前转",
+          "covered_by": "step:disable_forward"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.92,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SCN-007",
+      "case_kind": "functional",
+      "scenario_id": "sup.call_forward",
+      "scenario_version": 1,
+      "slots": {
+        "a": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "b": {
+          "number": "489995",
+          "account": "489995"
+        },
+        "c": {
+          "number": "489994",
+          "account": "489994"
+        },
+        "forward_type": "unconditional",
+        "register_code": "*57*489994#",
+        "cancel_code": "#57#",
+        "skip_cancel": false
+      },
+      "coverage": [
+        {
+          "sentence": "1. A(489999) 注册",
+          "covered_by": "step:register_a"
+        },
+        {
+          "sentence": "2. B(489995) 注册",
+          "covered_by": "step:register_b"
+        },
+        {
+          "sentence": "3. C(489994) 注册",
+          "covered_by": "step:register_c"
+        },
+        {
+          "sentence": "4. A 拨打 *57*489994# 登记无条件前转",
+          "covered_by": "step:enable_forward"
+        },
+        {
+          "sentence": "5. B 呼叫 A，应前转至 C",
+          "covered_by": "assertion:forwarded_to_c"
+        },
+        {
+          "sentence": "6. C 应答并通话 3 秒",
+          "covered_by": "step:c_answers"
+        },
+        {
+          "sentence": "7. B 挂机",
+          "covered_by": "step:hangup_b"
+        },
+        {
+          "sentence": "8. A 拨打 #57# 撤销前转",
+          "covered_by": "step:disable_forward"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.92,
+      "needs_review": false
+    },
+    {
+      "case_id": "TC-SCN-008",
+      "case_kind": "functional",
+      "scenario_id": "trunk.sip_outbound",
+      "scenario_version": 1,
+      "slots": {
+        "caller": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "dialed_number": "9489999",
+        "trunk_id": "SIP-TRUNK-1",
+        "transformed_number": "489999",
+        "talk_duration": 3
+      },
+      "coverage": [
+        {
+          "sentence": "1. 主叫489999摘机",
+          "covered_by": "step:register_caller"
+        },
+        {
+          "sentence": "2. 拨号9489999 经 SIP 中继出局",
+          "covered_by": "step:call_out"
+        },
+        {
+          "sentence": "3. 对端应答后通话3秒",
+          "covered_by": "step:talk"
+        },
+        {
+          "sentence": "4. 主叫挂机",
+          "covered_by": "step:hangup"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.85,
+      "needs_review": true
+    },
+    {
+      "case_id": "TC-SCN-009",
+      "case_kind": "functional",
+      "scenario_id": "trunk.sip_outbound",
+      "scenario_version": 1,
+      "slots": {
+        "caller": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "dialed_number": "9489995",
+        "trunk_id": "SIP-TRUNK-1",
+        "transformed_number": "489995",
+        "talk_duration": 3
+      },
+      "coverage": [
+        {
+          "sentence": "1. 主叫489999摘机",
+          "covered_by": "step:register_caller"
+        },
+        {
+          "sentence": "2. 拨号9489995 经 SIP 中继出局",
+          "covered_by": "step:call_out"
+        },
+        {
+          "sentence": "3. 对端应答后通话3秒",
+          "covered_by": "step:talk"
+        },
+        {
+          "sentence": "4. 主叫挂机",
+          "covered_by": "step:hangup"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.85,
+      "needs_review": true
+    },
+    {
+      "case_id": "TC-SCN-010",
+      "case_kind": "functional",
+      "scenario_id": "trunk.sip_outbound",
+      "scenario_version": 1,
+      "slots": {
+        "caller": {
+          "number": "489999",
+          "account": "489999"
+        },
+        "dialed_number": "9489994",
+        "trunk_id": "SIP-TRUNK-1",
+        "transformed_number": "489994",
+        "talk_duration": 3
+      },
+      "coverage": [
+        {
+          "sentence": "1. 主叫489999摘机",
+          "covered_by": "step:register_caller"
+        },
+        {
+          "sentence": "2. 拨号9489994 经 SIP 中继出局",
+          "covered_by": "step:call_out"
+        },
+        {
+          "sentence": "3. 对端应答后通话3秒",
+          "covered_by": "step:talk"
+        },
+        {
+          "sentence": "4. 主叫挂机",
+          "covered_by": "step:hangup"
+        }
+      ],
+      "uncovered": [],
+      "confidence": 0.85,
+      "needs_review": true
+    }
+  ]
+}

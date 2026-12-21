@@ -1,0 +1,54 @@
+id: sip.invite_headers
+version: 1
+category: sip
+display_name: SIP INVITE 全消息头与呼叫释放一致性
+applicability:
+  modules: [基本呼叫, 辅助功能]
+  interface_pairs: [[IP用户(SIP), IP用户(SIP)], [IP用户(SIP), SIP中继]]
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_invite_headers
+    action: sipp
+    description: "SIPp INVITE 头域一致性：${slots.caller.number} → ${slots.callee.number}"
+    params:
+      scenario_id: sip_invite_headers
+      scenario_file: sipp/uac_invite_headers_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.caller.number}"
+        field1: "${slots.callee.number}"
+assertions:
+  - id: invite_conformance
+    type: sip_signal
+    require_sequence: [INVITE, "200", ACK, BYE, "200"]
+    require:
+      final_status: "200"
+      response_absent: ["500", "503"]
+      invite_request_uri_equals: "${slots.callee.number}"
+      header_checks:
+        - {direction: sent, method: INVITE, header: "Via", present: true}
+        - {direction: sent, method: INVITE, header: "From", present: true}
+        - {direction: sent, method: INVITE, header: "To", present: true}
+        - {direction: sent, method: INVITE, header: "Call-ID", present: true}
+        - {direction: sent, method: INVITE, header: "CSeq", contains: "INVITE"}
+        - {direction: sent, method: INVITE, header: "Contact", present: true}
+        - {direction: sent, method: INVITE, header: "Max-Forwards", equals: "70"}
+        - {direction: sent, method: INVITE, header: "Supported", contains: timer}
+        - {direction: sent, method: INVITE, header: "Allow", contains: INVITE}
+        - {direction: sent, method: INVITE, header: "Content-Type", contains: application/sdp}
+        - {direction: received, status_code: "200", header: "CSeq", contains: INVITE}
+        - {direction: received, status_code: "200", header: "Content-Type", contains: application/sdp}
+        - {direction: sent, method: ACK, header: "CSeq", contains: ACK}
+        - {direction: sent, method: BYE, header: "CSeq", contains: BYE}
+evidence:
+  required: [invite_conformance]

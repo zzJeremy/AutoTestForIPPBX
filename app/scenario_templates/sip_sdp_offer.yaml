@@ -1,0 +1,33 @@
+id: sip.sdp_offer
+version: 1
+category: sip
+display_name: SIP SDP 编解码协商（183 早期媒体）
+applicability:
+  modules: [基本呼叫]
+  interface_pairs: [[IP用户(SIP), IP用户(SIP)], [IP用户(SIP), SIP中继]]
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: local, kind: peer, required: true}
+  - {name: peer, kind: peer, required: true}
+steps:
+  - name: run_sdp_offer
+    action: sipp
+    description: "SIPp SDP offer/answer：${slots.caller.number} → ${slots.callee.number}"
+    params:
+      scenario_id: sip_sdp_offer
+      scenario_file: sipp/uac_session_timer_param.xml
+      target_ip: "${slots.peer.ip}"
+      target_port: "${slots.peer.port}"
+      local_ip: "${slots.local.ip}"
+      local_port: "${slots.local.port}"
+      max_calls: 1
+      call_rate: 1
+      timeout: 60
+      parameters:
+        field0: "${slots.caller.number}"
+        field1: "${slots.callee.number}"
+assertions:
+  - {id: sdp_answer, type: sip_signal, require_sequence: [INVITE, "183"], require: {sdp_contains: ["m=audio"], sdp_codecs: ["PCMA"]}}
+evidence:
+  required: [sdp_answer]

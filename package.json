@@ -1,0 +1,9 @@
+{
+  "name": "ippx-test-root",
+  "private": true,
+  "scripts": {
+    "test": "bash scripts/test-unit.sh",
+    "test:e2e": "cd web && npx playwright test",
+    "test:e2e:list": "cd web && npx playwright test --list"
+  }
+}

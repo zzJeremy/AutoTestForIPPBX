@@ -1,0 +1,25 @@
+id: sip.dtmf
+version: 1
+category: sip
+display_name: SIP DTMF 收发（RFC4733）
+applicability:
+  modules: [辅助功能]
+  interface_pairs: [[IP用户(SIP), IP用户(SIP)]]
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: digits, kind: literal, required: false, default: "1234"}
+  - {name: talk_duration, kind: duration, required: false, default: 2}
+steps:
+  - {name: register_caller, action: register, params: {extension: "${slots.caller.account}"}}
+  - {name: register_callee, action: register, params: {extension: "${slots.callee.account}"}}
+  - {name: call, action: call, params: {from_ua: "${slots.caller.number}", callee: "${slots.callee.number}"}}
+  - {name: answer, action: answer, params: {ua_id: "${slots.callee.number}"}}
+  - {name: settle, action: wait, params: {duration: "${slots.talk_duration}"}}
+  - {name: send_dtmf, action: dtmf, params: {ua_id: "${slots.caller.number}", digits: "${slots.digits}"}}
+  - {name: hold_on, action: wait, params: {duration: 1}}
+  - {name: hangup, action: hangup, params: {ua_id: "${slots.caller.number}"}}
+assertions:
+  - {id: dtmf_sent, type: phone_status, require: {dtmf_sent: "${slots.digits}"}}
+evidence:
+  required: [dtmf_sent]

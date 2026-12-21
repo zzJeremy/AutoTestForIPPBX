@@ -1,0 +1,137 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite3
+
+# Environment
+.env
+.env.local
+
+# Node
+node_modules/
+web/node_modules
+web/dist
+
+# OCR sessions
+.ocr/sessions/
+
+# Test runtime screenshots
+data/screenshots/
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Alembic
+alembic.ini
+
+# Build artifacts / third-party source (downloaded, not authored)
+pjproject-2.17/
+pjproject-2.17.tar.gz
+
+# Test artifacts
+test-results/
+test_results/
+web/test-results/
+web/playwright-report/
+celerybeat-schedule
+
+# AI tooling config (local only)
+.assistant/
+.codegraph/
+.cursor/
+.workbench/
+.mcp.json
+# Large binary reference docs (PDFs, images) — not source code
+references/*.pdf
+references/*.png
+
+# Vendor device documentation (binary docs + bundled third-party source, not authored code)
+IPPBX设备文档/
+
+# Extracted doc text (reference material, not source code)
+.doc_extract/
+
+# Backup files
+*.bak_*
+*.bak
+
+.ocr/commands/
+.ocr/cli-config.json
+.ocr/reviewers-meta.json
+.ocr/skills/
+
+# ── 181 dev-site one-off artifacts (not product source) ──
+# Root-level diagnostic scripts / outputs. Product source lives under app/,
+# official scripts under scripts/, docs are .md — so root .py/.sh/.txt are scratch.
+/*.py
+/*.sh
+/*.js
+/*.ps1
+/*.sql
+/*.txt
+/*.bak.*
+/*.bak.
+/*.tmp
+# Backup / temp variants in any directory.
+*.bak.*
+*.bak.
+*.tmp
+*.empty_bak
+*.remote_fetched.to_delete
+# Local scratch dirs from on-device debugging.
+.ssh_helper/
+/_tmp_deploy/
+/_trash/
+/data/.pw-browsers/
+# PBX 日志 spool / 证据 / 设备 conf 备份（本地运行产物）
+/data/pbx_log/
+
+# Local database/case-library backups (may contain credentials or user data).
+/data/backups/
+# SIPp 运行产物（注入/统计 CSV、messages/screen 日志），由运行期生成，不入库。
+/data/sipp_logs/
+# 浸泡测试运行产物（jsonl），由运行期生成，不入库。
+/data/soak/
+# 覆盖率报告与用例导入中转文件（构建/运行产物）。
+/coverage.xml
+/cases_imported_from_cm.json
+# opencode 本地会话/工具目录。
+/.opencode/
+# 导出的用例/证据 Excel（本地审核用，不入库）
+/data/exports/
+# 测试台对端 SSH 私钥（只留本机运行目录，不入库）
+/data/keys/
+# Zero-byte accident files / pip output / scratch text anywhere.
+/.trae_permission_check_*
+/3.0
+/,\ r);*
+**/_test_write.txt
+# OCR local model aliases (machine-specific, never commit).
+.ocr/config.yaml

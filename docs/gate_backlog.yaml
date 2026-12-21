@@ -1,0 +1,172 @@
+# 门禁固化台账（gate backlog）——机器可读事实源
+# 规格：docs/design/workbench-design-autotest-for-ippbx.md §4.5 / §4.10
+# 纪律：写类别不写实例；写入前查重；处置三态封闭（converted/convertible/not-convertible），不允许"忘了"。
+# 审计：python3 scripts/gate-audit.py（报告模式，M3 先报告后阻断）
+schema_version: 1
+# 此日期之前关闭的缺陷不追溯门禁处置（约定生效日，见 docs/bug_tracker.md 门禁处置约定节）
+exempt_before: "2026-11-26"
+
+items:
+  - id: B1
+    class: "except Exception: pass 静默吞异常"
+    sources: [FUNC-013]
+    form: lint            # ruff BLE 阻断
+    layer: static
+    disposition: convertible
+    note: "已在 M3 收紧计划（backend-checks.sh --exit-zero 报告中）；燃尽计划 docs/gate_baseline_plan.md（BLE001 422 条，目标 2027-01-31）"
+    created: "2026-11-26"
+
+  - id: B2
+    class: "Repository 在 CRUD 内 commit 破坏事务原子性"
+    sources: [DEBT-002]
+    form: arch-test       # AST 检查 app/repositories/ 禁 session.commit()
+    layer: static
+    disposition: convertible
+    created: "2026-11-26"
+
+  - id: B3
+    class: "mock 对象进入生产代码"
+    sources: [FUNC-012]
+    form: lint            # TID banned-api：app/** 禁导入 unittest.mock
+    layer: static
+    disposition: convertible
+    created: "2026-11-26"
+
+  - id: B4
+    class: "Playwright 从错误目录运行导致缓存副本冲突"
+    sources: [TEST-001]
+    form: cli-gate        # atip e2e 封装正确 cwd
+    layer: entry
+    disposition: converted
+    check_ref: "atip/cli.py cmd_e2e --web（cwd=web/ + 本地二进制）；tests/test_atip_phase1b.py"
+    recurrence_patterns: ["(?i)playwright.*(cwd|目录|缓存副本)", "(?i)e2e.*(cwd|目录)"]
+    converted_at: "2026-11-26"
+    created: "2026-11-26"
+
+  - id: B5
+    class: "SIP 账号/号码混用导致 403/404"
+    sources: [automation_workflow-1.1]
+    form: type            # SipAccount/SipNumber NewType + API 签名强制
+    layer: architecture
+    disposition: convertible
+    note: "invite 参数已区分 caller_account/callee_number，补类型层"
+    created: "2026-11-26"
+
+  - id: B6
+    class: "高频查询远程设备触发 sshd MaxSessions=1"
+    sources: [AGENTS-rule-6]
+    form: mechanism       # SshPlugin 节流+ControlMaster 复用；shell ssh/plink 路径 runtime 包装同样节流
+    layer: architecture
+    disposition: convertible
+    note: "v1.1 扩展：必须覆盖 app 内与 agent shell 直连两条路径；连接复用优先于限频"
+    created: "2026-11-26"
+
+  - id: B7
+    class: "前端枚举与后端不同步"
+    sources: [automation_workflow-1.2]
+    form: lint            # 后端枚举生成前端 TS + CI drift 检查
+    layer: static
+    disposition: convertible
+    created: "2026-11-26"
+
+  - id: B8
+    class: "E2E 测试只查 UI 元素不查数据（waitForResponse 缺失）"
+    sources: [automation_workflow-1.2]
+    form: arch-test       # spec 校验脚本：无 waitForResponse/数据断言的 spec 报错
+    layer: verify
+    disposition: convertible
+    created: "2026-11-26"
+
+  - id: B9
+    class: "真实设备写操作无备份/清理"
+    sources: [AGENTS-rule-3, TESTING_POLICY-1.4]
+    form: mechanism       # 写操作 API 强制 backup_token + atip evidence 校验清理段
+    layer: architecture
+    disposition: convertible
+    created: "2026-11-26"
+
+  - id: B10
+    class: "命令注入（SIPp 参数 / SSH 命令）"
+    sources: [SEC-004, SEC-005]
+    form: arch-test       # 白名单校验器加固 + security 标记测试套阻断
+    layer: verify
+    disposition: convertible
+    note: "v1.1 更正：SEC-004/005 已于 2026-07-10 修复（正则/命令安全验证）；剩余为防回归加固"
+    created: "2026-11-26"
+
+  - id: B11
+    class: "测试代码 time.sleep 非确定性等待"
+    sources: [automation_workflow-1.2]
+    form: lint            # sleep 需附 # wait-for: 事件标记；合法 sleep 走 allowlist
+    layer: static
+    disposition: convertible
+    note: "先报告后阻断（M3）"
+    created: "2026-11-26"
+
+  - id: B12
+    class: "密钥/私有配置入库"
+    sources: [COLLABORATION-7, opencode-global-config-plaintext-2026-11-26]
+    form: lint            # secret scan：已知密钥值精确匹配 + gitleaks 兜底 + pre-commit
+    layer: static
+    disposition: convertible
+    note: "规则集覆盖 agent 配置模板；现成反例：181 全局 opencode.jsonc 明文 provider 凭据应 {env:...}"
+    created: "2026-11-26"
+
+  - id: B13
+    class: "文档幻影引用/漂移（指向不存在的文件、命令与实际工具不符）"
+    sources: [workbench-review-2026-11-26, AGENTS-ocr-block, automation_workflow-flake8]
+    form: doc-lint        # md 相对引用存在性校验 + 文档命令与 CI 工具一致性
+    layer: static
+    disposition: convertible
+    note: "Phase 0 存量清理：flake8→ruff 漂移已修（2026-11-26，ci-pipeline.sh + automation_workflow 4 处）；剩 .ocr/skills/SKILL.md 幻影引用（OCR 管理块须由 ocr init 侧处理，勿手改）；doc-lint 脚本待做"
+    created: "2026-11-26"
+
+  - id: B14
+    class: "真机排他资源无锁（markdown 预约表并发竞态）"
+    sources: [workbench-review-2026-11-26]
+    form: mechanism       # atip lease flock 原子锁 + TTL/心跳；范围含 soak/SIPp 压测
+    layer: architecture
+    disposition: converted
+    check_ref: "atip/lease.py（mkdir 原子 + TTL 回收）+ atip live/e2e/soak 内建 require；tests/test_atip_phase1b.py TestLease"
+    recurrence_patterns: ["(?i)(lease|设备预约).*(竞态|并发|冲突|锁)", "(?i)(竞态|并发).*(预约|lease)"]
+    converted_at: "2026-11-26"
+    created: "2026-11-26"
+
+  - id: B15
+    class: "SIPp XML 不查 catalog 直接重写"
+    sources: [AGENTS-rule-1]
+    form: cli-gate        # sipp-mcp catalog 查询前置 + 写 XML 前命中检查
+    layer: entry
+    disposition: convertible
+    created: "2026-11-26"
+
+  - id: B16
+    class: "Python 依赖已知漏洞未纳入门禁"
+    sources: [techstack-gate-2026-11-26]
+    form: cli-gate        # pip-audit 收编 atip audit
+    layer: static
+    disposition: converted
+    check_ref: "atip/audit.py（pip-audit --local + secret scan）+ tests/test_atip_audit.py + cron 每周一 06:20"
+    note: "2026-11-26 手工 pip-audit：python-jose/ecdsa 无修复版本 + pip 24.0 漏洞；已迁移 PyJWT 2.15.1、pip 26.3，复扫 0 漏洞"
+    converted_at: "2026-11-26"
+    created: "2026-11-26"
+
+  - id: B17
+    class: "前端依赖漏洞无可用审计通道"
+    sources: [techstack-gate-2026-11-26]
+    form: cli-gate        # npm audit 收编 atip audit --web（通道可用后）
+    layer: entry
+    disposition: convertible
+    note: "已接入 atip audit --web；npmmirror 未实现 audit 端点（NOT_IMPLEMENTED）、官方 registry 超时 → 如实 blocked；通道可用后自动转 pass"
+    created: "2026-11-26"
+
+  - id: B18
+    class: "用例无判断面（预期结果/验证点/验证方式空或占位，PBX 用例缺结构/代称/验收判据）"
+    sources: [docs/pbx 测试方案§1.5, 产品技术规范及验收准则§3.4]
+    form: cli-gate       # atip gate case <json|xlsx>：fail 阻断 / warn 报告
+    layer: verify
+    disposition: converted
+    check_ref: "atip/case_gate.py + atip/cli.py cmd_gate_case + tests/test_atip_case_gate.py；cases_PBX/cases/cases_WEB 三库实测 0 fail"
+    recurrence_patterns: ["(?i)(预期结果|验证点|verify_points).*(空|见测试过程记录|正常|不符合)", "(?i)(用例|case).*(无判据|不可判定|占位)"]
+    converted_at: "2026-11-27"
+    created: "2026-11-27"

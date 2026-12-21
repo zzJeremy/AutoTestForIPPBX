@@ -1,0 +1,34 @@
+[Unit]
+Description=IPPBX Test Platform Celery Beat Scheduler
+After=network.target redis.service
+Requires=redis.service
+
+[Service]
+Type=exec
+User=ippbx
+Group=ippbx
+WorkingDirectory=/opt/AutoTestForIPPBX
+Environment="PATH=/opt/AutoTestForIPPBX/venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONPATH=/opt/AutoTestForIPPBX"
+Environment="PGSSLMODE=disable"
+EnvironmentFile=/etc/sysconfig/ippbx-test
+ExecStart=/opt/AutoTestForIPPBX/venv/bin/celery -A app.workers.celery_app beat --loglevel=info
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+# 服务加固（T-G-OPS-3）
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/opt/AutoTestForIPPBX/data /run/sipp /var/log
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

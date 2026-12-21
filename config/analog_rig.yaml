@@ -1,0 +1,218 @@
+# FXS/FXO 环回测试台（Analog Rig）拓扑配置
+#
+# 物理：MIU 的 FXO 0-9 与本板 FXS 16-25 逐口对接。
+# 映射：fxs_port = (board - 1) * 128 + fxs_line
+#
+# 号码独占：reserved_numbers 内的号码只允许本测试台使用，
+# 用例号码自动填充/修复必须跳过（见 app/services/analog_loop/config.py）。
+
+device_host: 198.51.100.6
+board: 6
+fxs_line_start: 16
+fxo_line_start: 0
+port_count: 10
+
+# FXS 号码 = fxs_number_start + i
+fxs_number_start: 486016
+# 应答端 IP 用户 = answer_number_start + i（每口一个，act_num 指向它）
+answer_number_start: 489980
+# 模拟主叫（呼叫 FXS 时使用的 origination caller id）
+caller_number: 489992
+# 本局 IP 主叫（注册到设备 internal profile，用于 IP→FXS / IP→PRI 场景）
+ip_caller: 489999
+# 前转矩阵：本局 IP 目标 / 主叫 / 占线主叫
+forward_ip_target: 489995
+forward_caller: 489994
+forward_occupy_caller: 489993
+
+# 局向/出局字冠（FXO 线 -> 局向）
+station_by_fxo_line:
+  0: 16
+  1: 16
+  2: 16
+  3: 16
+  4: 16
+  5: 16
+  6: 16
+  7: 16
+  8: 254
+  9: 254
+prefix_by_station:
+  16: "76"
+  254: "79"
+gateway_by_station:
+  16: GW16
+  254: huanlu_2
+
+# 期望定时器（来自 call_timer，秒）
+timers:
+  inter_digit: 5
+  no_answer: 60
+
+# 保留号段（本测试台独占）
+reserved_numbers:
+  - "486016"
+  - "486017"
+  - "486018"
+  - "486019"
+  - "486020"
+  - "486021"
+  - "486022"
+  - "486023"
+  - "486024"
+  - "486025"
+  - "489975"
+  - "489976"
+  - "489977"
+  - "489978"
+  - "489979"
+  - "489980"
+  - "489981"
+  - "489982"
+  - "489983"
+  - "489984"
+  - "489985"
+  - "489986"
+  - "489987"
+  - "489988"
+  - "489989"
+  - "489990"
+  - "489991"
+  - "489992"
+  - "489993"
+
+# ---------- 中继扩展（FXS 终端 → 数字中继 / SIP 中继，出入局真机验证） ----------
+# 不修改设备配置：仅引用设备已存在的 route_list/call_gateway 与对端。
+trunks:
+  # SIP 中继出局：FXS 终端拨 <prefix>+<号码> → route 369 (87@) → gw255 AST_1181_15082
+  sip_out:
+    kind: sip
+    direction: out
+    station: 255
+    prefix: "87"
+    gateway: AST_1181_15082
+    peer: "198.51.100.9:15082"
+    test_number: "871001"
+    require_peer: true
+  # SIP 中继入局：中继侧 SIP 终端（测试主机 Asterisk trunk peer）→ 设备 5090 → 呼 FXS 号码
+  # 前提预置规则：设备按"已配置的 SIP 中继对端"识别呼入（gw255 AST_1181_15082
+  # 的 outbound_proxy=198.51.100.9 ip_port=15082），因此入局必须由监听
+  # 198.51.100.9:15082 的 Asterisk 发起（AMI Originate），不能是随机源端口的裸 UAC。
+  sip_in:
+    kind: sip
+    direction: in
+    station: 255
+    listen: "198.51.100.20:5090"
+    peer: "198.51.100.9:15082"
+    local_ip: "198.51.100.9"
+    peer_control: asterisk_trunk
+    ami_host: "127.0.0.1"
+    ami_port: 5038
+    ami_user: "autotest"
+    ami_conf: "/opt/autotest-trunk-peer/conf/manager.conf"
+    ami_endpoint: "dut-in"
+    # 中继侧主叫（外部号码），与出局用例的 87 字冠无关
+    caller_number: "6801200"
+    require_peer: true
+  # 数字中继 PRI(USR) 出局：FXS 终端拨 <prefix>+<号码> → route 4 (25@) → gw104
+  pri_out:
+    kind: pri
+    direction: out
+    station: 104
+    prefix: "25"
+    gateway: PRI_USR_OUT_PEERGW_104
+    peer: "198.51.100.13"
+    # 前提预置规则：被叫必须是 PEERGW 号段内 IP 用户，并在 198.51.100.10:5060 注册；
+    # 接听/挂机由测试侧 SIPp UAS 控制（不拨未注册的模拟用户号）。
+    test_number: "6801601"
+    peer_control: peergw_ip
+    peer_host_ssh: "198.51.100.11"
+    # 平台 worker 以 ippbx 运行且 ProtectHome=true，不能用 ~/.ssh；用专用密钥（已授权到对端）
+    peer_ssh_key: "/opt/AutoTestForIPPBX/data/keys/rig_peer"
+    peer_sip_host: "198.51.100.10"
+    peer_sip_port: 5060
+    peer_local_ip: "198.51.100.12"
+    peer_listen_port: 5391
+    peer_talk_seconds: 8
+    # PEERGW 侧 IP 主叫/被叫（SipManager 注册到 198.51.100.10:5060，无需 SIPp 对端）
+    peer_caller: "6801200"
+    peer_caller_password: "ExampleSipPass01"
+    peer_callee_password: "ExampleSipPass01"
+    # PRI 前置检查 E1 链路 state_pri_link（不依赖 PEERGW 管理 IP 可达）
+    require_peer: false
+  # 数字中继信令扩展：同一 PEERGW IP 被叫（6801601），仅换出局字冠/信令
+  tup_out:
+    kind: pri
+    direction: out
+    station: 252
+    prefix: "61"
+    gateway: TUP_PEERGW_252
+    peer: "198.51.100.13"
+    test_number: "6801601"
+    peer_control: peergw_ip
+    peer_host_ssh: "198.51.100.11"
+    peer_ssh_key: "/opt/AutoTestForIPPBX/data/keys/rig_peer"
+    peer_sip_host: "198.51.100.10"
+    peer_sip_port: 5060
+    peer_local_ip: "198.51.100.12"
+    peer_listen_port: 5391
+    peer_talk_seconds: 8
+    peer_caller: "6801200"
+    peer_caller_password: "ExampleSipPass01"
+    peer_callee_password: "ExampleSipPass01"
+    require_peer: false
+  isup_out:
+    kind: pri
+    direction: out
+    station: 1
+    prefix: "62"
+    gateway: ISUP_PEERGW_1
+    peer: "198.51.100.13"
+    test_number: "6801601"
+    peer_control: peergw_ip
+    peer_host_ssh: "198.51.100.11"
+    peer_ssh_key: "/opt/AutoTestForIPPBX/data/keys/rig_peer"
+    peer_sip_host: "198.51.100.10"
+    peer_sip_port: 5060
+    peer_local_ip: "198.51.100.12"
+    peer_listen_port: 5391
+    peer_talk_seconds: 8
+    peer_caller: "6801200"
+    peer_caller_password: "ExampleSipPass01"
+    peer_callee_password: "ExampleSipPass01"
+    require_peer: false
+  no1_out:
+    kind: pri
+    direction: out
+    station: 135
+    prefix: "64"
+    gateway: NO1_OUT_PEERGW_135
+    peer: "198.51.100.13"
+    test_number: "6801601"
+    peer_control: peergw_ip
+    peer_host_ssh: "198.51.100.11"
+    peer_ssh_key: "/opt/AutoTestForIPPBX/data/keys/rig_peer"
+    peer_sip_host: "198.51.100.10"
+    peer_sip_port: 5060
+    peer_local_ip: "198.51.100.12"
+    peer_listen_port: 5391
+    peer_talk_seconds: 8
+    peer_caller: "6801200"
+    peer_caller_password: "ExampleSipPass01"
+    peer_callee_password: "ExampleSipPass01"
+    require_peer: false
+  # 数字中继 PRI(USR) 入局：PEERGW → PRI station 197 → 呼 FXS 号码
+  # 数字中继 PRI(USR) 入局：PEERGW 侧 IP 主叫拨 35+被叫 → PRI-NET → station 197
+  # 已在 2026-12-03 真机验证 35486016 可令 FXS 16 振铃（35 字冠由主控剥除）。
+  pri_in:
+    kind: pri
+    direction: in
+    station: 197
+    gateway: PRI_USR_IN_PEERGW_197
+    peer: "198.51.100.13"
+    peer_sip_host: "198.51.100.10"
+    peer_sip_port: 5060
+    peer_caller: "6801200"
+    peer_caller_password: "ExampleSipPass01"
+    peer_in_prefix: "35"
+    require_peer: false

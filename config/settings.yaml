@@ -1,0 +1,70 @@
+# IPPBX 自动化测试平台配置文件
+# 环境变量优先级高于此文件 (前缀: IPPBX_)
+# 注意: 敏感信息（密码、密钥等）应通过环境变量或 .env 文件设置
+
+app_name: "IPPBX AutoTest Platform"
+debug: false
+
+# 服务
+host: "127.0.0.1"
+port: 8003
+
+# 数据库（生产环境必须通过 IPPBX_DATABASE_URL 环境变量设置）
+database_url: ""
+
+# Redis
+redis_url: "redis://localhost:6379/0"
+
+# Celery
+celery_broker_url: "redis://localhost:6379/1"
+celery_result_backend: "redis://localhost:6379/2"
+
+# SIP 配置（生产环境必须通过环境变量设置）
+sip_socket_path: "/run/sipp/manager.sock"
+sip_registrar: "198.51.100.1"
+sip_extension_range_start: 633000
+sip_extension_range_end: 634999
+sip_account_range_start: 7633000
+sip_account_range_end: 7634999
+# SEC-012 修复：密码改为环境变量占位，不再硬编码明文
+sip_password: "${IPPBX_SIP_PASSWORD}"
+
+# IPPBX 被测设备（生产环境必须通过环境变量设置）
+ippbx_web_url: "http://198.51.100.1"
+# SEC-012 修复：用户名/密码改为环境变量占位
+ippbx_web_user: "${IPPBX_IPPBX_WEB_USER}"
+ippbx_web_password: "${IPPBX_IPPBX_WEB_PASSWORD}"
+
+# SIP 中继
+trunk_peer_ip: "198.51.100.2"
+trunk_peer_port: 5080
+
+# 文件存储
+data_dir: "data"
+pcap_dir: "data/pcap"
+screenshot_dir: "data/screenshots"
+report_dir: "data/reports"
+
+# Playwright
+playwright_headless: true
+browser_pool_size: 4
+
+# IPPBX MySQL CDR 数据库（话单采集）
+ippbx_mysql_host: "198.51.100.1"
+ippbx_mysql_port: 3306
+# SEC-012 修复：用户名/密码改为环境变量占位
+ippbx_mysql_user: "${IPPBX_IPPBX_MYSQL_USER}"
+ippbx_mysql_password: "${IPPBX_IPPBX_MYSQL_PASSWORD}"
+ippbx_mysql_database: "ippbx"
+ippbx_cdr_table_prefix: "cdr"
+ippbx_cdr_lookback_days: 2
+
+# 性能优化配置
+pjsip_thread_pool_size: 1  # PJSIP 线程池大小（必须为1，PJSIP 要求单线程调用）
+batch_register_concurrency: 50  # 批量注册并发数
+sip_client_pool_size: 10  # IPC 连接池大小
+max_concurrent_tests: 20  # 最大并发测试数
+sip_max_clients: 1000  # SipManager 最大客户端数
+celery_concurrency: 16  # Celery Worker 并发数
+db_pool_size: 20  # DB 连接池大小
+db_max_overflow: 40  # DB 连接池溢出大小

@@ -1,0 +1,414 @@
+version: 1
+title: IPPBX 固定测试场景映射表
+source:
+  - "PBX 测试方案V1.5#61 局内呼叫"
+  - "PBX 测试方案V1.5#62-67 基本语音业务与汇接"
+  - "PBX 测试方案V1.5#68-76 号码变换、字冠路由、局向与链路"
+  - "PBX 测试方案V1.5#205-207 协议一致性"
+  - "PBX 测试方案V1.5#219-228 中国一号信令"
+
+endpoint_types:
+  fxs:
+    label: FXS模拟用户
+    aliases: [FXS模拟用户, FXS, 模拟话机, 模拟用户]
+  ip:
+    label: IP用户(SIP)
+    aliases: [IP用户(SIP), IP用户, SIP用户, IP电话, 软电话, IAD]
+  digital_trunk:
+    label: E1数字中继
+    aliases: [E1数字中继, 数字中继, ISUP中继, DSS1中继, 中国1号, 中国一号信令, SS7, PRI]
+  sip_trunk:
+    label: SIP中继
+    aliases: [SIP中继, SIP Trunk, ALTPBX中继]
+  fxo_trunk:
+    label: FXO中继
+    aliases: [FXO中继, 环路中继]
+  ims_trunk:
+    label: IMS中继
+    aliases: [IMS中继, IMS]
+
+observations:
+  ringing:
+    label: 被叫振铃
+    description: 主叫侧听到回铃音，被叫侧进入振铃态；SIP 180/ALERTING 或 PSTN ACM 与真实振铃一致。
+    evidence: [信令跟踪, 话机状态, 用户端口状态]
+  calling_line_id:
+    label: 显号
+    description: 主叫号码按配置显示/限制，入局与出局均核对主叫号码、显示位和隐私限制。
+    evidence: [信令请求中的主叫号码, 被叫终端显示, CDR]
+  media:
+    label: 媒体语音
+    description: 应答后双向 RTP 存在，编解码协商正确，无单向无声、异常静音或明显回声。
+    evidence: [RTP/RTCP, getStreamStat, 音频质量/MOS]
+  hold:
+    label: 通话保持
+    description: 保持后媒体按策略暂停/改向，恢复后继续双向媒体，电路与用户状态保持正确。
+    evidence: [保持信令, RTP变化, 用户状态, 电路状态]
+  release_media:
+    label: 媒体资源释放
+    description: 挂机/失败后 RTP 停止，媒体端口与会话资源返回空闲，无残留媒体会话。
+    evidence: [RTP停止, 媒体端口/会话计数, 资源快照差]
+  release_circuit:
+    label: 电路资源释放
+    description: 数字中继时隙/话路释放，主被叫方向均回到空闲，无忙时隙残留或双占。
+    evidence: [电路状态, 话务统计, 时隙占用差]
+  release_sip:
+    label: SIP会话释放
+    description: BYE/200 或 CANCEL/487 完整，SIP 会话与注册状态按预期恢复。
+    evidence: [SIP消息跟踪, SIP会话状态]
+  user_state:
+    label: 用户状态恢复
+    description: 主被叫摘挂机/振铃/通话状态与真实话机一致，结束后回到空闲。
+    evidence: [话机状态, 用户端口状态]
+  cdr:
+    label: 话单与结果
+    description: CDR 主被叫、路由、释放原因、时长和计费信正确；失败呼叫有对应原因。
+    evidence: [CDR, 呼叫记录, 计费信]
+  signaling_flow:
+    label: 信令流程
+    description: 呼叫各阶段消息顺序、方向、地址/号码/原因值符合协议与场景预期。
+    evidence: [SIPp消息, SIP跟踪, PSTN信令跟踪, 抓包]
+  alarm:
+    label: 告警与报告
+    description: 异常场景产生预期告警/报告，恢复后告警清除，无伪告警或漏报。
+    evidence: [告警日志, 系统报告]
+
+call_paths:
+  - id: local.fxs_fxs.same_board
+    caller: fxs
+    callee: fxs
+    direction: local
+    scope: same_board
+    protocols: [不适用]
+    required_observations: [ringing, calling_line_id, media, release_media, user_state, cdr]
+    recommended_observations: [hold]
+    source: [V1.5#61, V1.5#75]
+  - id: local.fxs_fxs.cross_board
+    caller: fxs
+    callee: fxs
+    direction: local
+    scope: cross_board
+    protocols: [不适用]
+    required_observations: [ringing, calling_line_id, media, release_media, user_state, cdr]
+    recommended_observations: [hold]
+    source: [V1.5#61, V1.5#75]
+  - id: local.ip_ip
+    caller: ip
+    callee: ip
+    direction: local
+    protocols: [SIP]
+    required_observations: [ringing, calling_line_id, media, release_media, release_sip, user_state, cdr]
+    recommended_observations: [hold]
+    source: [V1.5#61]
+  - id: local.fxs_ip
+    caller: fxs
+    callee: ip
+    direction: local
+    protocols: [SIP]
+    required_observations: [ringing, calling_line_id, media, release_media, release_sip, user_state, cdr]
+    recommended_observations: [hold]
+    source: [V1.5#61]
+  - id: local.ip_fxs
+    caller: ip
+    callee: fxs
+    direction: local
+    protocols: [SIP]
+    required_observations: [ringing, calling_line_id, media, release_media, release_sip, user_state, cdr]
+    recommended_observations: [hold]
+    source: [V1.5#61]
+  - id: trunk.fxs_digital.outbound
+    caller: fxs
+    callee: digital_trunk
+    direction: outbound
+    protocols: [SS7(ISUP/TUP), PRI(DSS1), 中国1号]
+    required_observations: [ringing, calling_line_id, media, release_media, release_circuit, user_state, cdr, signaling_flow]
+    recommended_observations: [hold, alarm]
+    source: [V1.5#64, V1.5#65, V1.5#219-228]
+  - id: trunk.digital_fxs.inbound
+    caller: digital_trunk
+    callee: fxs
+    direction: inbound
+    protocols: [SS7(ISUP/TUP), PRI(DSS1), 中国1号]
+    required_observations: [ringing, calling_line_id, media, release_media, release_circuit, user_state, cdr, signaling_flow]
+    recommended_observations: [hold, alarm]
+    source: [V1.5#64, V1.5#65, V1.5#219-228]
+  - id: trunk.ip_digital.outbound
+    caller: ip
+    callee: digital_trunk
+    direction: outbound
+    protocols: [SS7(ISUP/TUP), PRI(DSS1), 中国1号]
+    required_observations: [ringing, calling_line_id, media, release_media, release_circuit, release_sip, user_state, cdr, signaling_flow]
+    recommended_observations: [hold, alarm]
+    source: [V1.5#64, V1.5#65, V1.5#67]
+  - id: trunk.digital_ip.inbound
+    caller: digital_trunk
+    callee: ip
+    direction: inbound
+    protocols: [SS7(ISUP/TUP), PRI(DSS1), 中国1号]
+    required_observations: [ringing, calling_line_id, media, release_media, release_circuit, release_sip, user_state, cdr, signaling_flow]
+    recommended_observations: [hold, alarm]
+    source: [V1.5#64, V1.5#65, V1.5#67]
+  - id: trunk.fxs_sip.outbound
+    caller: fxs
+    callee: sip_trunk
+    direction: outbound
+    protocols: [SIP]
+    required_observations: [ringing, calling_line_id, media, release_media, release_sip, user_state, cdr, signaling_flow]
+    recommended_observations: [hold, alarm]
+    source: [V1.5#63]
+  - id: trunk.sip_fxs.inbound
+    caller: sip_trunk
+    callee: fxs
+    direction: inbound
+    protocols: [SIP]
+    required_observations: [ringing, calling_line_id, media, release_media, release_sip, user_state, cdr, signaling_flow]
+    recommended_observations: [hold, alarm]
+    source: [V1.5#63]
+  - id: trunk.ip_sip.outbound
+    caller: ip
+    callee: sip_trunk
+    direction: outbound
+    protocols: [SIP]
+    required_observations: [ringing, calling_line_id, media, release_media, release_sip, user_state, cdr, signaling_flow]
+    recommended_observations: [hold, alarm]
+    source: [V1.5#63]
+  - id: trunk.sip_ip.inbound
+    caller: sip_trunk
+    callee: ip
+    direction: inbound
+    protocols: [SIP]
+    required_observations: [ringing, calling_line_id, media, release_media, release_sip, user_state, cdr, signaling_flow]
+    recommended_observations: [hold, alarm]
+    source: [V1.5#63]
+  - id: trunk.fxs_fxo.outbound
+    caller: fxs
+    callee: fxo_trunk
+    direction: outbound
+    protocols: [不适用]
+    required_observations: [ringing, calling_line_id, media, release_media, release_circuit, user_state, cdr]
+    recommended_observations: [hold]
+    source: [V1.5#66]
+  - id: trunk.fxo_fxs.inbound
+    caller: fxo_trunk
+    callee: fxs
+    direction: inbound
+    protocols: [不适用]
+    required_observations: [ringing, calling_line_id, media, release_media, release_circuit, user_state, cdr]
+    recommended_observations: [hold]
+    source: [V1.5#66]
+  - id: transit.sip_digital
+    caller: sip_trunk
+    callee: digital_trunk
+    direction: transit
+    protocols: [SIP, SS7(ISUP/TUP), PRI(DSS1), 中国1号]
+    required_observations: [ringing, calling_line_id, media, release_media, release_circuit, release_sip, cdr, signaling_flow]
+    recommended_observations: [hold, alarm]
+    source: [V1.5#67, V1.5#222]
+  - id: transit.digital_sip
+    caller: digital_trunk
+    callee: sip_trunk
+    direction: transit
+    protocols: [SIP, SS7(ISUP/TUP), PRI(DSS1), 中国1号]
+    required_observations: [ringing, calling_line_id, media, release_media, release_circuit, release_sip, cdr, signaling_flow]
+    recommended_observations: [hold, alarm]
+    source: [V1.5#67, V1.5#222]
+
+call_flows:
+  - id: normal.caller_hangup
+    outcome: connected
+    terminate_by: caller
+    keywords: [主叫挂机, 主叫先挂机, 主叫控制释放]
+    expected: 正常建立通话后主叫挂机，双方按释放策略正确释放，资源恢复空闲。
+    required_observations: [ringing, calling_line_id, media, release_media, user_state, cdr]
+    source: [V1.5#62-67]
+  - id: normal.callee_hangup
+    outcome: connected
+    terminate_by: callee
+    keywords: [被叫挂机, 被叫先挂机, 被叫控制释放]
+    expected: 正常建立通话后被叫挂机，双方按释放策略正确释放，资源恢复空闲。
+    required_observations: [ringing, calling_line_id, media, release_media, user_state, cdr]
+    source: [V1.5#62-67, V1.5#219-221]
+  - id: abnormal.caller_cancel_ringing
+    outcome: not_connected
+    keywords: [主叫振铃中途挂机, 振铃时主叫挂机, 振铃时挂机, 振铃中途挂机]
+    expected: 振铃阶段主叫取消，被叫停止振铃，SIP CANCEL/487 或 PSTN 释放流程完整，无残留会话/电路。
+    required_observations: [signaling_flow, release_media, release_sip, release_circuit, user_state, cdr]
+    source: [V1.5#62-67, V1.5#222]
+  - id: abnormal.caller_abort_dialing
+    outcome: not_connected
+    keywords: [主叫拨号中途挂机, 拨号时挂机, 久不拨号]
+    expected: 拨号阶段主叫挂机/超时，呼叫停止，播放/告警与释放流程正确，无残留资源。
+    required_observations: [signaling_flow, release_media, release_sip, release_circuit, user_state, cdr]
+    source: [V1.5#62-67, V1.5#222]
+  - id: abnormal.callee_unallocated
+    outcome: not_connected
+    keywords: [空号, 空错号, 未分配号码]
+    expected: 未分配/空号按协议与配置返回预期失败原因，听提示音并正确释放。
+    required_observations: [signaling_flow, release_media, release_sip, release_circuit, user_state, cdr]
+    source: [V1.5#62-67, V1.5#222]
+  - id: abnormal.callee_busy
+    outcome: not_connected
+    keywords: [被叫忙, 正在通话中, 遇忙]
+    expected: 被叫忙时返回忙/486 或对应 PSTN 原因，主叫听忙音，资源释放。
+    required_observations: [signaling_flow, release_media, release_sip, release_circuit, user_state, cdr]
+    source: [V1.5#62-67, V1.5#222]
+  - id: abnormal.callee_no_answer
+    outcome: not_connected
+    keywords: [被叫无应答, 久叫不应, 振铃超时不摘机, 无应答超时]
+    expected: 被叫振铃超时不摘机，按定时器失败释放，主叫听提示/忙音，资源恢复。
+    required_observations: [ringing, signaling_flow, release_media, release_sip, release_circuit, user_state, cdr]
+    source: [V1.5#62-67, V1.5#222]
+  - id: abnormal.callee_reject
+    outcome: not_connected
+    keywords: [被叫拒接, 拒接]
+    expected: 被叫主动拒接，失败原因值正确，主被叫状态与资源正确恢复。
+    required_observations: [signaling_flow, release_media, release_sip, release_circuit, user_state, cdr]
+    source: [V1.5#62-67]
+  - id: abnormal.callee_dnd
+    outcome: not_connected
+    keywords: [被叫免打扰, 免打扰]
+    expected: DND 触发时按业务配置拒绝/前转，信令原因、提示音和释放正确。
+    required_observations: [signaling_flow, release_media, release_sip, release_circuit, user_state, cdr]
+    source: [V1.5#62-67]
+  - id: abnormal.callee_unregistered
+    outcome: not_connected
+    applies_to_callee: [ip, sip_trunk, ims_trunk]
+    keywords: [被叫未注册, 未注册, 注册失效]
+    expected: 未注册终端不可达，返回协议预期失败原因，不产生假接通。
+    required_observations: [signaling_flow, release_media, release_sip, user_state, cdr]
+    source: [V1.5#62-67]
+  - id: abnormal.callee_absent
+    outcome: not_connected
+    keywords: [被叫缺席, 缺席用户]
+    expected: 缺席业务按配置触发，接续结果、提示音和释放正确。
+    required_observations: [signaling_flow, release_media, release_sip, release_circuit, user_state, cdr]
+    source: [V1.5#62-67]
+  - id: abnormal.callee_blocked
+    outcome: not_connected
+    keywords: [被叫封锁, 封锁开放, 用户封锁]
+    expected: 封锁用户不可达，失败原因与释放正确；恢复开放后再次呼叫成功。
+    required_observations: [signaling_flow, release_media, release_sip, release_circuit, user_state, cdr, alarm]
+    source: [V1.5#62-67]
+  - id: abnormal.call_restricted
+    outcome: not_connected
+    keywords: [呼叫受限, 呼出权限, 路由权限, 权限不足]
+    expected: 无权限呼叫被拒绝，原因值/提示音正确，不占用中继话路。
+    required_observations: [signaling_flow, release_media, release_sip, release_circuit, user_state, cdr]
+    source: [V1.5#62-67, V1.5#72]
+
+signaling_scenarios:
+  - id: sig.digital.outbound
+    protocols: [SS7(ISUP/TUP), PRI(DSS1), 中国1号]
+    direction: outbound
+    expected_messages: [呼叫建立, 地址/号码, 应答, 释放]
+    required_observations: [signaling_flow, release_circuit]
+    source: [V1.5#64-65, V1.5#205-207, V1.5#225]
+  - id: sig.digital.inbound
+    protocols: [SS7(ISUP/TUP), PRI(DSS1), 中国1号]
+    direction: inbound
+    expected_messages: [呼叫建立, 地址/号码, 应答, 释放]
+    required_observations: [signaling_flow, release_circuit]
+    source: [V1.5#64-65, V1.5#205-207, V1.5#225]
+  - id: sig.transit.sip_to_digital
+    protocols: [SIP, SS7(ISUP/TUP), PRI(DSS1), 中国1号]
+    direction: transit
+    expected_messages: [SIP入局, PSTN出局, 号码映射, 释放]
+    required_observations: [signaling_flow, release_media, release_circuit, release_sip]
+    source: [V1.5#67, V1.5#222]
+  - id: sig.transit.digital_to_sip
+    protocols: [SIP, SS7(ISUP/TUP), PRI(DSS1), 中国1号]
+    direction: transit
+    expected_messages: [PSTN入局, SIP出局, 号码映射, 释放]
+    required_observations: [signaling_flow, release_media, release_circuit, release_sip]
+    source: [V1.5#67, V1.5#222]
+  - id: sig.double_grab.bidirectional
+    protocols: [SS7(ISUP/TUP), PRI(DSS1), 中国1号]
+    direction: bidirectional
+    keywords: [同抢, 同时出局, 同时入局, 双向电路, 双占]
+    expected: 双向电路同时被出局和入局选中时，只允许一侧成功占用；失败侧返回忙/释放，禁止交叉接通、双占或资源泄漏。
+    required_observations: [signaling_flow, release_circuit, user_state, cdr, alarm]
+    source: [用户补充场景, V1.5#75, V1.5#228]
+  - id: sig.release.caller_control
+    protocols: [中国1号]
+    direction: outbound
+    keywords: [主叫控制释放, 主叫先挂机]
+    expected: 主叫控制释放方式下，主被叫挂机顺序与重摘机行为符合配置。
+    required_observations: [signaling_flow, release_circuit, user_state, cdr]
+    source: [V1.5#219]
+  - id: sig.release.callee_control
+    protocols: [中国1号]
+    direction: outbound
+    keywords: [被叫控制释放, 被叫先挂机]
+    expected: 被叫控制释放方式下，主被叫挂机顺序与重摘机行为符合配置。
+    required_observations: [signaling_flow, release_circuit, user_state, cdr]
+    source: [V1.5#220]
+  - id: sig.release.mutual
+    protocols: [中国1号]
+    direction: outbound
+    keywords: [互不控制释放, 互不控制]
+    expected: 任一方挂机后双方立即释放，电路与用户状态恢复。
+    required_observations: [signaling_flow, release_circuit, user_state, cdr]
+    source: [V1.5#221]
+  - id: sig.link.changeover
+    protocols: [SS7(ISUP/TUP)]
+    direction: inbound
+    keywords: [Link倒换, 链路倒换, COO, COA]
+    expected: 封锁/断开链路后 COO/COA 与话务迁移正确，原话务不丢、不重、不乱序。
+    required_observations: [signaling_flow, alarm, release_circuit]
+    source: [V1.5#74, V1.5#76]
+
+routing_scenarios:
+  - id: route.prefix.select
+    operation: select_route
+    keywords: [字冠路由, 选路, 路由局向, 局向号]
+    expected: 被叫字冠命中预期路由/局向，信令与 CDR 的目的地一致。
+    required_observations: [signaling_flow, cdr, release_circuit]
+    source: [V1.5#69, V1.5#70]
+  - id: route.number.delete_prefix
+    operation: delete_prefix
+    keywords: [删除前缀, 删除主叫前缀, 删除被叫前缀, 删除前几位, 删前缀]
+    expected: 仅删除配置的主/被叫号码前缀，保存生效与未保存回退行为正确。
+    required_observations: [signaling_flow, cdr]
+    source: [V1.5#68]
+  - id: route.number.delete_suffix
+    operation: delete_suffix
+    keywords: [删除后缀, 删除主叫后缀, 删除被叫后缀, 删除后几位, 删后缀]
+    expected: 仅删除配置的主/被叫号码后缀，长度校验与出局方向正确。
+    required_observations: [signaling_flow, cdr]
+    source: [V1.5#68]
+  - id: route.number.add_prefix
+    operation: add_prefix
+    keywords: [前缀添加, 添加主叫前缀, 添加被叫前缀, 增加前缀, 加前缀]
+    expected: 主/被叫号码按规则添加前缀，超长与未保存场景处理正确。
+    required_observations: [signaling_flow, cdr]
+    source: [V1.5#68]
+  - id: route.number.add_suffix
+    operation: add_suffix
+    keywords: [后缀添加, 添加主叫后缀, 添加被叫后缀, 增加后缀, 加后缀]
+    expected: 主/被叫号码按规则添加后缀，超长与未保存场景处理正确。
+    required_observations: [signaling_flow, cdr]
+    source: [V1.5#68]
+  - id: route.number.match_priority
+    operation: match_priority
+    keywords: [88XXX3, 匹配优先, 最长匹配, 规则优先级]
+    expected: 多条规则命中时按配置优先级/最长匹配选择，禁止随意匹配。
+    required_observations: [signaling_flow, cdr]
+    source: [V1.5#68]
+  - id: route.overflow
+    operation: overflow
+    keywords: [溢出, 迂回路由, 话路占满]
+    expected: 主局向不可用/满时按顺序溢出到迂回局向，全部不可用时正确失败。
+    required_observations: [signaling_flow, cdr, release_circuit]
+    source: [V1.5#70, V1.5#71]
+  - id: route.load_share
+    operation: load_share
+    keywords: [负荷分担, 分担比例, 轮选]
+    expected: 多局向按配置比例/轮选分担，统计与目的地一致。
+    required_observations: [signaling_flow, cdr, release_circuit]
+    source: [V1.5#71]
+  - id: route.permission
+    operation: permission
+    keywords: [呼叫权限, 呼出权限, 路由计划, 路由组]
+    expected: 用户/路由组/时间计划权限正确，未授权呼叫不占用中继。
+    required_observations: [signaling_flow, cdr, release_circuit]
+    source: [V1.5#72]

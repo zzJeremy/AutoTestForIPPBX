@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autotestforippbx.local/loop/round.schema.json",
+  "title": "Loop round（DSH → /opt/loop/inbox/<round>/round.json；先 .tmp 再 rename）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "round_id",
+    "tester",
+    "started_at",
+    "finished_at",
+    "status",
+    "tested_pages",
+    "issues",
+    "retests",
+    "blocked"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "round_id": {"type": "string", "pattern": "^L\\d{8}-\\d{2}$"},
+    "tester": {"enum": ["dsh-win", "trae-cn", "human"]},
+    "started_at": {"type": "string", "minLength": 10, "maxLength": 40},
+    "finished_at": {"type": "string", "minLength": 10, "maxLength": 40},
+    "status": {"enum": ["completed", "aborted"]},
+    "client": {"type": "object"},
+    "release_git": {"type": "string", "maxLength": 40},
+    "tested_pages": {"type": "array", "maxItems": 50, "items": {"type": "string", "maxLength": 300}},
+    "issues": {"type": "array", "maxItems": 50, "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{2,31}$"}},
+    "retests": {"type": "array", "maxItems": 50, "items": {"type": "string", "pattern": "^LOOP-\\d{3,}$"}},
+    "blocked": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item", "reason"],
+        "properties": {
+          "item": {"type": "string", "minLength": 1, "maxLength": 200},
+          "reason": {"type": "string", "minLength": 1, "maxLength": 500}
+        }
+      }
+    },
+    "notes": {"type": "string", "maxLength": 2000}
+  }
+}

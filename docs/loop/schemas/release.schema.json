@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autotestforippbx.local/loop/release.schema.json",
+  "title": "Loop release（scripts/loop_deploy.py / loopctl → /opt/loop/outbox/release.json）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "release_git",
+    "built_at",
+    "dist_sha256",
+    "deployed_components",
+    "services_restarted",
+    "health"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "release_git": {"type": "string", "minLength": 4, "maxLength": 40},
+    "built_at": {"type": "string", "minLength": 10, "maxLength": 40},
+    "dist_sha256": {"type": "string", "minLength": 16, "maxLength": 128},
+    "deployed_components": {"type": "array", "items": {"type": "string", "maxLength": 60}},
+    "services_restarted": {"type": "array", "items": {"type": "string", "maxLength": 60}},
+    "rolled_back_from": {"type": ["string", "null"], "maxLength": 40},
+    "loop_run": {"type": "string", "maxLength": 80},
+    "health": {"enum": ["ok", "failed"]},
+    "baseline": {"type": "boolean"},
+    "prev_dist_snapshot": {"type": "string", "maxLength": 300}
+  }
+}

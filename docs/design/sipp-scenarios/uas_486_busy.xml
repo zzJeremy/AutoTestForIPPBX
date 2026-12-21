@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE scenario SYSTEM "sipp.dtd">
+<!--
+================================================================================
+ 文件名   : uas_486_busy.xml
+ 角色     : UAS 异常流程（被叫侧）
+ 行为     : 收到 INVITE 后回 100 Trying 再回 486 Busy Here
+ 用途     : 验证主叫侧 ON_REJECT 分支对 486 的分类
+ 适用版本 : SIPp 3.7.5
+ 注意     : 注释内禁止连续两个连字符，禁止原始尖括号；timewait 必须放最后
+================================================================================
+-->
+<scenario name="uas_486_busy">
+
+
+  <recv request="INVITE" crlf="true" timeout="20000" ontimeout="CLEANUP"/>
+
+  <send>
+    <![CDATA[
+
+      SIP/2.0 100 Trying
+      [last_Via:]
+      [last_From:]
+      [last_To:]
+      [last_Call-ID:]
+      [last_CSeq:]
+      User-Agent: SIPp-UAS
+      Content-Length: [len]
+
+    ]]>
+  </send>
+
+  <send>
+    <![CDATA[
+
+      SIP/2.0 486 Busy Here
+      [last_Via:]
+      [last_From:]
+      [last_To:];tag=[pid]SIPpTagUAS[call_number]
+      [last_Call-ID:]
+      [last_CSeq:]
+      Contact: <sip:[local_ip]:[local_port];transport=[transport]>
+      User-Agent: SIPp-UAS
+      Content-Length: [len]
+
+    ]]>
+  </send>
+
+  <recv request="ACK" timeout="32000" ontimeout="CLEANUP"/>
+
+
+  <label id="CLEANUP"/>
+  <timewait milliseconds="4000"/>
+
+</scenario>

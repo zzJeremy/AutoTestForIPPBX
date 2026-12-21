@@ -1,0 +1,277 @@
+# =============================================================================
+# IPPBX 自动化测试平台 — Docker Compose 编排
+#
+# 规范部署契约（单一事实源：scripts/systemd/，生产路径）：
+#   5 个常驻应用服务（compose 服务名 ↔ systemd unit，去掉 ippbx-test- 前缀与 .service 后缀）：
+#     api / worker / scheduler / sip / pbx-log-receiver
+#   外加 compose 自身的基础设施与一次性任务（systemd 路径对应宿主机服务 + deploy.sh 迁移步骤）：
+#     postgres / redis（基础设施）、migrate（alembic upgrade head + settings_api --apply）
+#
+# 一致性门禁：tests/scripts/test_deploy_manifest.py（scripts/ci/check-deploy-manifests.sh）。
+# 用法: docker compose up -d
+# =============================================================================
+
+version: "3.9"
+
+services:
+  # ---------------------------------------------------------------------------
+  # PostgreSQL 数据库
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: ippbx-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ippbx_test
+      POSTGRES_USER: ippbx
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ippbx -d ippbx_test"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ippbx-net
+
+  # ---------------------------------------------------------------------------
+  # Redis 缓存与消息队列
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: ippbx-redis
+    restart: always
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ippbx-net
+
+  # ---------------------------------------------------------------------------
+  # 一次性数据库迁移任务（对齐 scripts/deploy.sh 的 alembic + settings_api 步骤）
+  # ---------------------------------------------------------------------------
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ippbx-test:latest
+    container_name: ippbx-migrate
+    restart: "no"
+    command: ["sh", "-c", "alembic upgrade head && python -m app.api.settings_api --apply"]
+    environment:
+      IPPBX_DATABASE_URL: postgresql+asyncpg://ippbx:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/ippbx_test
+      IPPBX_REDIS_URL: redis://redis:6379/0
+      IPPBX_CELERY_BROKER_URL: redis://redis:6379/1
+      IPPBX_CELERY_RESULT_BACKEND: redis://redis:6379/2
+      IPPBX_SETTINGS_ENCRYPTION_KEY: ${IPPBX_SETTINGS_ENCRYPTION_KEY:-}
+      TZ: Asia/Shanghai
+    volumes:
+      - ./data:/opt/AutoTestForIPPBX/data
+      - ./config:/opt/AutoTestForIPPBX/config:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ippbx-net
+
+  # ---------------------------------------------------------------------------
+  # SipManager — SIP 协议栈管理进程（pjsua2）
+  # ---------------------------------------------------------------------------
+  sip:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ippbx-test:latest
+    container_name: ippbx-sip
+    restart: always
+    command: ["python", "-m", "app.protocol.sip.sip_manager"]
+    environment:
+      IPPBX_DATABASE_URL: postgresql+asyncpg://ippbx:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/ippbx_test
+      IPPBX_REDIS_URL: redis://redis:6379/0
+      IPPBX_SIP_SOCKET_PATH: /run/sipp/manager.sock
+      IPPBX_SIP_REGISTRAR: ${IPPBX_SIP_REGISTRAR:-198.51.100.1}
+      IPPBX_SIP_PASSWORD: ${IPPBX_SIP_PASSWORD}
+      TZ: Asia/Shanghai
+    volumes:
+      - sip_socket:/run/sipp
+      - ./data:/opt/AutoTestForIPPBX/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - ippbx-net
+    # SipManager 需要网络权限进行 SIP 信令通信
+    cap_add:
+      - NET_RAW
+
+  # ---------------------------------------------------------------------------
+  # FastAPI — 后端 API 服务
+  # ---------------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ippbx-test:latest
+    container_name: ippbx-api
+    restart: always
+    # 容器内监听所有接口；宿主机端口只发布到 127.0.0.1
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8003", "--workers", "4", "--log-level", "info"]
+    environment:
+      IPPBX_DATABASE_URL: postgresql+asyncpg://ippbx:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/ippbx_test
+      IPPBX_REDIS_URL: redis://redis:6379/0
+      IPPBX_CELERY_BROKER_URL: redis://redis:6379/1
+      IPPBX_CELERY_RESULT_BACKEND: redis://redis:6379/2
+      IPPBX_SIP_SOCKET_PATH: /run/sipp/manager.sock
+      IPPBX_SIP_REGISTRAR: ${IPPBX_SIP_REGISTRAR:-198.51.100.1}
+      IPPBX_SIP_PASSWORD: ${IPPBX_SIP_PASSWORD}
+      IPPBX_IPPBX_WEB_URL: ${IPPBX_IPPBX_WEB_URL:-http://198.51.100.1}
+      IPPBX_IPPBX_WEB_USER: ${IPPBX_IPPBX_WEB_USER}
+      IPPBX_IPPBX_WEB_PASSWORD: ${IPPBX_IPPBX_WEB_PASSWORD}
+      IPPBX_IPPBX_MYSQL_HOST: ${IPPBX_IPPBX_MYSQL_HOST:-198.51.100.1}
+      IPPBX_IPPBX_MYSQL_USER: ${IPPBX_IPPBX_MYSQL_USER}
+      IPPBX_IPPBX_MYSQL_PASSWORD: ${IPPBX_IPPBX_MYSQL_PASSWORD}
+      IPPBX_METRICS_SNAPSHOT_DIR: /opt/AutoTestForIPPBX/data/metrics
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:8003:8003"
+    volumes:
+      - sip_socket:/run/sipp
+      - ./data:/opt/AutoTestForIPPBX/data
+      - ./config:/opt/AutoTestForIPPBX/config:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      sip:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    networks:
+      - ippbx-net
+
+  # ---------------------------------------------------------------------------
+  # Celery Worker — 异步测试执行
+  # ---------------------------------------------------------------------------
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ippbx-test:latest
+    container_name: ippbx-worker
+    restart: always
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=info", "--concurrency=16", "-Q", "test,default"]
+    environment:
+      IPPBX_DATABASE_URL: postgresql+asyncpg://ippbx:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/ippbx_test
+      IPPBX_REDIS_URL: redis://redis:6379/0
+      IPPBX_CELERY_BROKER_URL: redis://redis:6379/1
+      IPPBX_CELERY_RESULT_BACKEND: redis://redis:6379/2
+      IPPBX_SIP_SOCKET_PATH: /run/sipp/manager.sock
+      IPPBX_SIP_REGISTRAR: ${IPPBX_SIP_REGISTRAR:-198.51.100.1}
+      IPPBX_SIP_PASSWORD: ${IPPBX_SIP_PASSWORD}
+      IPPBX_METRICS_SNAPSHOT_DIR: /opt/AutoTestForIPPBX/data/metrics
+      IPPBX_TRACING_ENABLED: "true"
+      IPPBX_TRACE_LOG_PATH: /opt/AutoTestForIPPBX/data/logs/traces.jsonl
+      TZ: Asia/Shanghai
+    volumes:
+      - sip_socket:/run/sipp
+      - ./data:/opt/AutoTestForIPPBX/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      sip:
+        condition: service_started
+    networks:
+      - ippbx-net
+
+  # ---------------------------------------------------------------------------
+  # Celery Beat Scheduler — 定时任务调度
+  # ---------------------------------------------------------------------------
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ippbx-test:latest
+    container_name: ippbx-scheduler
+    restart: always
+    command: ["celery", "-A", "app.workers.celery_app", "beat", "--loglevel=info"]
+    environment:
+      IPPBX_DATABASE_URL: postgresql+asyncpg://ippbx:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/ippbx_test
+      IPPBX_REDIS_URL: redis://redis:6379/0
+      IPPBX_CELERY_BROKER_URL: redis://redis:6379/1
+      IPPBX_CELERY_RESULT_BACKEND: redis://redis:6379/2
+      TZ: Asia/Shanghai
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - ippbx-net
+
+  # ---------------------------------------------------------------------------
+  # PBX 日志 UDP 接收端 — 对齐 scripts/systemd/ippbx-test-pbx-log-receiver.service
+  # ---------------------------------------------------------------------------
+  pbx-log-receiver:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ippbx-test:latest
+    container_name: ippbx-pbx-log-receiver
+    restart: always
+    command: ["python", "-m", "app.services.pbx_log.receiver"]
+    environment:
+      IPPBX_DATABASE_URL: postgresql+asyncpg://ippbx:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/ippbx_test
+      IPPBX_REDIS_URL: redis://redis:6379/0
+      IPPBX_PBX_LOG_RECEIVER_HOST: 0.0.0.0
+      IPPBX_PBX_LOG_RECEIVER_PORT: "5515"
+      TZ: Asia/Shanghai
+    ports:
+      - "0.0.0.0:5515:5515/udp"
+    volumes:
+      - ./data:/opt/AutoTestForIPPBX/data
+      - ./config:/opt/AutoTestForIPPBX/config:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - ippbx-net
+
+# =============================================================================
+# 网络与卷
+# =============================================================================
+networks:
+  ippbx-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  sip_socket:

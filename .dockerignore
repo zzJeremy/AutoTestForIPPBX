@@ -1,0 +1,40 @@
+# Git / local credentials
+.git
+.gitignore
+.env
+.env.*
+*.pem
+*.key
+
+# Local virtualenvs and caches
+venv/
+.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Frontend dependencies and local build output
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+node_modules/
+
+# Test and runtime artifacts
+data/
+logs/
+*.log
+test-results/
+test_results/
+cases_imported_from_cm.json
+celerybeat-schedule
+
+# Local tooling / editor state
+.idea/
+.vscode/
+.ocr/
+.codegraph/
+.mcp.json

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!DOCTYPE scenario SYSTEM "sipp.dtd">
+<scenario name="register_auth">
+
+  <!-- 2026-11-19 修复两处缺陷：
+       1. 鉴权重发缺 [authentication] 关键字 —— SIPp 只认该关键字生成
+          Authorization:/Proxy-Authorization: 头（src/call.cpp: E_AT_AUTHENTICATION），
+          -au/-ap 仅提供凭据。原注释称「SIPp auto-adds」是错的，
+          照原版跑任何启用鉴权的服务器都会在第二次 REGISTER 继续被挑战。
+       2. 只处理 401，未处理 407 —— PBX（FreeSWITCH）对 REGISTER 回
+          407 Proxy-Authentication，缺该分支时整个注册场景直接判 unexpected。
+  -->
+
+  <!-- 首轮 REGISTER：不带鉴权 -->
+  <send retrans="500">
+    <![CDATA[
+    REGISTER sip:[remote_ip]:[remote_port] SIP/2.0
+    Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+    From: <sip:[field0]@[remote_ip]>;tag=[call_number]
+    To: <sip:[field0]@[remote_ip]>
+    Call-ID: [call_id]
+    CSeq: 1 REGISTER
+    Contact: <sip:[field0]@[local_ip]:[field1];transport=[transport]>
+    Max-Forwards: 70
+    Expires: 3600
+    User-Agent: SIPp-IPPBX-Test
+    Content-Length: 0
+
+    ]]>
+  </send>
+
+  <!-- 挑战分流：401 与 407 都要有。auth="true" 让 SIPp 记录挑战供后续计算摘要。
+       注意：这串 recv 里必须留一个 mandatory（此处是 200），
+       全 optional 会被 sipp 判 "sequence without a mandatory message" 拒绝加载。 -->
+  <recv response="401" auth="true" optional="true" next="auth" />
+  <recv response="407" auth="true" optional="true" next="auth" />
+  <recv response="200" optional="false" timeout="5000" next="ok" />
+
+  <label id="auth" />
+
+  <!-- 鉴权重发。[authentication] 必须独占一行且不带头名 -->
+  <send retrans="500">
+    <![CDATA[
+    REGISTER sip:[remote_ip]:[remote_port] SIP/2.0
+    Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+    From: <sip:[field0]@[remote_ip]>;tag=[call_number]
+    To: <sip:[field0]@[remote_ip]>
+    Call-ID: [call_id]
+    CSeq: 2 REGISTER
+    Contact: <sip:[field0]@[local_ip]:[field1];transport=[transport]>
+    Max-Forwards: 70
+    Expires: 3600
+    User-Agent: SIPp-IPPBX-Test
+    [authentication]
+    Content-Length: 0
+
+    ]]>
+  </send>
+
+  <!-- Receive 200 OK -->
+  <recv response="200" optional="false" timeout="5000" />
+
+  <label id="ok" />
+  <nop />
+
+</scenario>

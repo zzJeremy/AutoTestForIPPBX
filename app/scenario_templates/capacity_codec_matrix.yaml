@@ -1,0 +1,53 @@
+id: capacity.codec_matrix
+version: 1
+category: capacity
+display_name: 媒体并发编码矩阵（G711 ≥100 / G729、AMR ≥50）
+applicability:
+  modules: [辅助功能]
+slots:
+  - {name: g711_calls, kind: int, required: true, default: 100}
+  - {name: g729_calls, kind: int, required: true, default: 50}
+  - {name: amr_calls, kind: int, required: true, default: 50}
+  - {name: total_calls, kind: int, required: true, default: 200}
+  - {name: g711_concurrency, kind: int, required: true, default: 50}
+  - {name: voice_concurrency, kind: int, required: true, default: 50}
+  - {name: rate, kind: int, required: false, default: 10}
+  - {name: talk_seconds, kind: int, required: false, default: 10}
+steps:
+  - name: load_g711a
+    action: capacity_load
+    description: "G711A 并发：${slots.g711_calls} 呼 / 并发 ${slots.g711_concurrency}"
+    params:
+      codec: g711a
+      ncalls: "${slots.g711_calls}"
+      concurrency: "${slots.g711_concurrency}"
+      rate: "${slots.rate}"
+      talk_seconds: "${slots.talk_seconds}"
+  - name: load_g729
+    action: capacity_load
+    description: "G729 并发：${slots.g729_calls} 呼 / 并发 ${slots.voice_concurrency}"
+    params:
+      codec: g729
+      ncalls: "${slots.g729_calls}"
+      concurrency: "${slots.voice_concurrency}"
+      rate: "${slots.rate}"
+      talk_seconds: "${slots.talk_seconds}"
+  - name: load_amr
+    action: capacity_load
+    description: "AMR 并发：${slots.amr_calls} 呼 / 并发 ${slots.voice_concurrency}"
+    params:
+      codec: amr
+      ncalls: "${slots.amr_calls}"
+      concurrency: "${slots.voice_concurrency}"
+      rate: "${slots.rate}"
+      talk_seconds: "${slots.talk_seconds}"
+assertions:
+  - id: matrix_completed
+    type: capacity
+    require:
+      min_completed: "${slots.total_calls}"
+      max_failed: 0
+      min_success_rate: 1.0
+      verdict: PASS
+evidence:
+  required: [matrix_completed]

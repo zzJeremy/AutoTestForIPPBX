@@ -1,0 +1,54 @@
+id: trunk.sip_outbound
+version: 1
+category: trunk
+display_name: SIP 中继出局（含号码变换校验）
+applicability:
+  modules: [中继对接, 路由呼叫]
+  interface_pairs:
+    - [IP用户(SIP), SIP中继]
+    - [FXS模拟用户, SIP中继]
+  exclude_case_types: [性能测试, 可靠性测试]
+
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: dialed_number, kind: literal, required: true}
+  - {name: trunk_id, kind: literal, required: true}
+  - {name: transformed_number, kind: literal, required: false}
+  - {name: talk_duration, kind: duration, required: false, default: 3, unit: s}
+
+steps:
+  - name: register_caller
+    action: register
+    description: "主叫 ${slots.caller.number} 注册"
+    params: {extension: "${slots.caller.account}"}
+  - name: call_out
+    action: call
+    description: "主叫拨打 ${slots.dialed_number} 经中继 ${slots.trunk_id} 出局"
+    params: {from_ua: "${slots.caller.number}", callee: "${slots.dialed_number}"}
+  - name: talk
+    action: wait
+    description: "通话 ${slots.talk_duration} 秒"
+    params: {duration: "${slots.talk_duration}"}
+  - name: hangup
+    action: hangup
+    description: "主叫挂机"
+    params: {ua_id: "${slots.caller.number}"}
+
+assertions:
+  - id: signaling_complete
+    type: sip_signal
+    require_sequence: [INVITE, "180", "200", ACK, BYE]
+  - id: transformed_number_ok
+    type: sip_signal
+    require:
+      invite_request_uri_equals: "${slots.transformed_number}"
+  - id: cdr_exists
+    type: cdr
+    require:
+      caller: "${slots.caller.number}"
+      callee: "${slots.transformed_number}"
+      min_records: 1
+
+evidence:
+  required: [signaling_complete]
+  optional: [transformed_number_ok, cdr_exists]

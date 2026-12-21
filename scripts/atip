@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# atip 统一验证 CLI 入口（workbench 设计 §4.1）。薄包装，实现见 atip/ 包。
+# 用法：scripts/atip [--json] [--agent NAME] env|check|unit [--ci]
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PY="$ROOT/venv/bin/python"
+# worktree 无独立 venv 时回退主 checkout 的 venv（181 约定）
+[[ -x "$PY" ]] || PY="/opt/AutoTestForIPPBX/venv/bin/python"
+[[ -x "$PY" ]] || PY="$(command -v python3)"
+cd "$ROOT"
+exec "$PY" -m atip "$@"

@@ -1,0 +1,442 @@
+# =============================================================================
+# IPPBX 自动化测试平台 — GitHub Actions CI 流水线
+# 阶段: lint → unit-test → api-loop → frontend-build → e2e → security-audit
+# pjsua2 / 真机集成为默认关闭的手动任务，不参与基础 PR 门禁。
+# =============================================================================
+
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      run_integration:
+        description: "Build pjsua2 and run the opt-in PJSIP stack integration tests"
+        type: boolean
+        default: false
+      run_real_pbx:
+        description: "Also call the configured lab PBX (requires run_integration and repository secrets)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Dependency lock supported matrix (requirements.platform.json, schema v2):
+#   cp312-linux-x86_64 (primary) = CPython 3.12 / linux / x86_64, requires_python >=3.12,<3.13.
+#   cp312-linux-aarch64, cp312-macosx_11_0_arm64, cp312-win_amd64 = cross-platform hashed
+#   lock proofs (requirements.cp312-linux-aarch64.hashed.lock,
+#   requirements.cp312-macosx_11_0_arm64.hashed.lock,
+#   requirements.cp312-win_amd64.hashed.lock).  Windows x64 uses its own marker-aware
+#   pin set (no uvloop; includes colorama/tzdata) and is supported, not blocked.
+# lint-and-test pins ubuntu-24.04 + Python 3.12 so check-deps-lock.sh runs on the
+# primary supported environment and offline-validates every per-env hashed lock;
+# other platforms must pass --env/--platform/--python or set
+# CHECK_DEPS_ALLOW_OTHER_PLATFORM=1 for manifest-only checks.
+# Python dependency installs use the primary hashed lock for cp312-linux-x86_64:
+#   pip install --require-hashes -r requirements.hashed.lock
+# Non-primary environments install their own hashed lock (e.g. requirements.cp312-win_amd64.hashed.lock);
+# regenerate hashes/platform/markers + per-env locks before changing the matrix.
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 阶段 1+2: 代码检查 + 单元测试 + 覆盖率（M16/M17）
+  # 具体步骤见 scripts/ci/backend-checks.sh（与 .cnb.yml 共用），失败即阻断
+  # ---------------------------------------------------------------------------
+  lint-and-test:
+    name: Lint & Unit Tests
+    # Matches supported dependency-lock matrix cp312-linux-x86_64 (ubuntu-24.04 = x86_64).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Supported platform cp312-linux-x86_64: every pin hash is verified.
+          pip install --require-hashes -r requirements.hashed.lock
+
+      - name: Deploy manifest consistency
+        run: bash scripts/ci/check-deploy-manifests.sh
+
+      - name: Dependency lock, hashes and platform manifest consistency
+        # Primary matrix: cp312-linux-x86_64; validates all per-env hashed locks offline
+        # and fails closed on unsupported interpreter/platform.
+        run: bash scripts/ci/check-deps-lock.sh
+
+      - name: OpenAPI types consistency
+        run: bash scripts/ci/check-openapi-types.sh
+
+      - name: Lint, unit tests and coverage
+        run: bash scripts/ci/backend-checks.sh
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # 阶段 3: pjsua2 / 真机集成（仅显式手动触发，默认不运行）
+  # clean ubuntu 没有 pjsua2；真机用例还依赖实验室 PBX 和测试账号。
+  # ---------------------------------------------------------------------------
+  integration-test:
+    name: Integration Tests (Manual Opt-in)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_integration }}
+    # Matches supported dependency-lock matrix cp312-linux-x86_64.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Build pjsua2
+        run: sudo bash scripts/pjsip_build.sh
+
+      - name: Expose pjsua2 to the CI Python
+        run: |
+          set -euo pipefail
+          pjsip_python_path="$(python - <<'PY'
+          from pathlib import Path
+          import sys
+          import sysconfig
+
+          minor = f"{sys.version_info.major}.{sys.version_info.minor}"
+          candidates = [
+              Path(sysconfig.get_path("purelib")),
+              Path("/usr/local/lib") / f"python{minor}" / "site-packages",
+              Path("/usr/local/lib") / f"python{minor}" / "dist-packages",
+          ]
+          for candidate in candidates:
+              if (candidate / "pjsua2.py").is_file() or (candidate / "pjsua2").is_dir():
+                  print(candidate)
+                  break
+          else:
+              raise SystemExit("pjsua2 installation directory not found")
+          PY
+          )"
+          echo "PYTHONPATH=$pjsip_python_path${PYTHONPATH:+:$PYTHONPATH}" >> "$GITHUB_ENV"
+          python -c 'import pjsua2; print("pjsua2 import: OK")'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Supported platform cp312-linux-x86_64: every pin hash is verified.
+          pip install --require-hashes -r requirements.hashed.lock
+
+      - name: Run PJSIP stack integration tests
+        run: |
+          pytest \
+            tests/integration/test_pjsip_account.py \
+            tests/integration/test_pjsip_endpoint.py \
+            tests/integration/test_dual_mode_contract.py \
+            -q
+
+      - name: Run real PBX call tests (explicit opt-in)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_real_pbx }}
+        env:
+          IPPBX_SIP_REGISTRAR: ${{ secrets.IPPBX_SIP_REGISTRAR }}
+          IPPBX_SIP_PASSWORD: ${{ secrets.IPPBX_SIP_PASSWORD }}
+          IPPBX_TEST_CALLER_ACCOUNT: ${{ secrets.IPPBX_TEST_CALLER_ACCOUNT }}
+          IPPBX_TEST_CALLER_NUMBER: ${{ secrets.IPPBX_TEST_CALLER_NUMBER }}
+          IPPBX_TEST_CALLEE_ACCOUNT: ${{ secrets.IPPBX_TEST_CALLEE_ACCOUNT }}
+          IPPBX_TEST_CALLEE_NUMBER: ${{ secrets.IPPBX_TEST_CALLEE_NUMBER }}
+        run: |
+          set -euo pipefail
+          : "${IPPBX_SIP_REGISTRAR:?Set the IPPBX_SIP_REGISTRAR secret as host:port}"
+          : "${IPPBX_SIP_PASSWORD:?Set the IPPBX_SIP_PASSWORD secret}"
+          : "${IPPBX_TEST_CALLER_ACCOUNT:?Set the IPPBX_TEST_CALLER_ACCOUNT secret}"
+          : "${IPPBX_TEST_CALLER_NUMBER:?Set the IPPBX_TEST_CALLER_NUMBER secret}"
+          : "${IPPBX_TEST_CALLEE_ACCOUNT:?Set the IPPBX_TEST_CALLEE_ACCOUNT secret}"
+          : "${IPPBX_TEST_CALLEE_NUMBER:?Set the IPPBX_TEST_CALLEE_NUMBER secret}"
+          case "$IPPBX_SIP_REGISTRAR" in
+            *:*) ;;
+            *) echo "::error::IPPBX_SIP_REGISTRAR must use host:port"; exit 1 ;;
+          esac
+          export PBX_HOST="${IPPBX_SIP_REGISTRAR%:*}"
+          export PBX_PORT="${IPPBX_SIP_REGISTRAR##*:}"
+          export SIP_PASSWORD="$IPPBX_SIP_PASSWORD"
+          export CALLER_ACCOUNT="$IPPBX_TEST_CALLER_ACCOUNT"
+          export CALLER_NUMBER="$IPPBX_TEST_CALLER_NUMBER"
+          export CALLEE_ACCOUNT="$IPPBX_TEST_CALLEE_ACCOUNT"
+          export CALLEE_NUMBER="$IPPBX_TEST_CALLEE_NUMBER"
+          pytest tests/integration/test_pjsip_call.py -q
+
+  # ---------------------------------------------------------------------------
+  # 阶段 4: API 闭环测试（mock 模式，不接触真实设备）
+  # ---------------------------------------------------------------------------
+  api-loop-test:
+    name: API Loop Test (Mock)
+    # Matches supported dependency-lock matrix cp312-linux-x86_64.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Supported platform cp312-linux-x86_64: every pin hash is verified.
+          pip install --require-hashes -r requirements.hashed.lock
+
+      - name: Run API loop test
+        run: |
+          python tests/minimal_closed_loop.py --mode mock
+
+  # ---------------------------------------------------------------------------
+  # 阶段 5: 前端单元测试 + 类型检查 + 构建（M16）
+  # 具体步骤见 scripts/ci/frontend-checks.sh，失败即阻断
+  # ---------------------------------------------------------------------------
+  frontend-build:
+    name: Frontend Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Unit tests, type check and build
+        run: bash scripts/ci/frontend-checks.sh
+
+  # ---------------------------------------------------------------------------
+  # 阶段 6: 前端 E2E（隔离 PostgreSQL/Redis + fail-closed 鉴权 + 临时登录 token）
+  # 只运行无需种子数据、不触发执行/信令/真实设备的安全 UI/CRUD 子集。
+  # ---------------------------------------------------------------------------
+  e2e-test:
+    name: Frontend E2E Tests
+    # Matches supported dependency-lock matrix cp312-linux-x86_64.
+    runs-on: ubuntu-24.04
+    needs: [lint-and-test, frontend-build]
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ippbx
+          POSTGRES_PASSWORD: ippbx
+          POSTGRES_DB: ippbx_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ippbx -d ippbx_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      IPPBX_DEBUG: "false"
+      IPPBX_DATABASE_URL: postgresql+asyncpg://ippbx:ExampleUrlsecret002@127.0.0.1:5432/ippbx_ci
+      IPPBX_REDIS_URL: redis://127.0.0.1:6379/0
+      IPPBX_CELERY_BROKER_URL: redis://127.0.0.1:6379/1
+      IPPBX_CELERY_RESULT_BACKEND: redis://127.0.0.1:6379/2
+      IPPBX_AUTH_ENABLED: "true"
+      IPPBX_ALLOW_AUTH_DISABLED: "false"
+      IPPBX_AUTH_USERNAME: ci-e2e
+      IPPBX_JWT_ALGORITHM: HS256
+      IPPBX_JWT_EXPIRE_MINUTES: "15"
+      IPPBX_ALLOW_MOCK_PLUGINS: "false"
+      # 防止配置回退到 config/settings.yaml 中的实验室设备地址。
+      IPPBX_SIP_REGISTRAR: 127.0.0.1:9
+      IPPBX_IPPBX_WEB_URL: http://127.0.0.1:9
+      IPPBX_IPPBX_MYSQL_HOST: 127.0.0.1
+      IPPBX_IPPBX_MYSQL_PORT: "9"
+      IPPBX_TRUNK_PEER_IP: 127.0.0.1
+      IPPBX_TRUNK_PEER_PORT: "9"
+      IPPBX_E2E_BASE_URL: http://127.0.0.1:8003
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Prepare ephemeral credentials and storage
+        run: |
+          set -euo pipefail
+          jwt_secret="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          auth_password="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          {
+            echo "IPPBX_JWT_SECRET=$jwt_secret"
+            echo "IPPBX_AUTH_PASSWORD=$auth_password"
+            echo "IPPBX_DATA_DIR=$RUNNER_TEMP/ippbx-e2e-data"
+            echo "IPPBX_PCAP_DIR=$RUNNER_TEMP/ippbx-e2e-data/pcap"
+            echo "IPPBX_SCREENSHOT_DIR=$RUNNER_TEMP/ippbx-e2e-data/screenshots"
+            echo "IPPBX_REPORT_DIR=$RUNNER_TEMP/ippbx-e2e-data/reports"
+            echo "IPPBX_SIP_SOCKET_PATH=$RUNNER_TEMP/ippbx-e2e-sip.sock"
+          } >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/ippbx-e2e-data"/{pcap,screenshots,reports}
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Supported platform cp312-linux-x86_64: every pin hash is verified.
+          pip install --require-hashes -r requirements.hashed.lock
+
+      - name: Install frontend dependencies and Chromium
+        working-directory: web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Build frontend
+        working-directory: web
+        run: npm run build
+
+      - name: Apply database migrations
+        run: alembic upgrade head
+
+      - name: Start API and run device-free Playwright subset
+        working-directory: .
+        run: |
+          set -euo pipefail
+          api_log="$RUNNER_TEMP/ippbx-e2e-api.log"
+          uvicorn app.main:app --host 127.0.0.1 --port 8003 >"$api_log" 2>&1 &
+          api_pid=$!
+          cleanup() {
+            kill "$api_pid" 2>/dev/null || true
+            wait "$api_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          api_ready=false
+          for _ in $(seq 1 60); do
+            if ! kill -0 "$api_pid" 2>/dev/null; then
+              echo "::error::API exited before becoming healthy"
+              tail -n 100 "$api_log"
+              exit 1
+            fi
+            if curl -fsS http://127.0.0.1:8003/health >/dev/null; then
+              api_ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$api_ready" != true ]; then
+            echo "::error::API did not become healthy within 60 seconds"
+            tail -n 100 "$api_log"
+            exit 1
+          fi
+
+          # 必须通过真实登录端点签发短时 token；token 仅进入当前步骤环境，不写入文件或日志。
+          e2e_token="$(python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          payload = json.dumps({
+              "username": os.environ["IPPBX_AUTH_USERNAME"],
+              "password": os.environ["IPPBX_AUTH_PASSWORD"],
+          }).encode("utf-8")
+          request = urllib.request.Request(
+              "http://127.0.0.1:8003/api/auth/login",
+              data=payload,
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with urllib.request.urlopen(request, timeout=10) as response:
+              token = json.load(response).get("access_token", "")
+          if not token:
+              raise SystemExit("login response did not contain an access token")
+          print(token, end="")
+          PY
+          )"
+          export IPPBX_E2E_TOKEN="$e2e_token"
+          unset e2e_token
+
+          # 这些用例自行创建/清理数据；排除硬编码 test_case_ids=[1] 的执行链路，
+          # 以及依赖真实信令/设备种子的 signaling、device、settings、full-flow 场景。
+          cd web
+          if ! npx playwright test \
+            tests/simple-test.spec.ts \
+            tests/test-case-list.spec.ts \
+            --grep-invert '触发执行' \
+            --reporter=list; then
+            echo "::error::Playwright failed; API log follows"
+            tail -n 100 "$api_log"
+            exit 1
+          fi
+
+      - name: Upload Playwright results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # 阶段 7: 依赖安全检查
+  # ---------------------------------------------------------------------------
+  security-audit:
+    name: Dependency Security Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: pip-audit (Python dependencies)
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: npm audit (Frontend dependencies)
+        working-directory: web
+        run: npm audit --audit-level=high

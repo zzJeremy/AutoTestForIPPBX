@@ -1,0 +1,71 @@
+id: call.ip_to_ip
+version: 1
+category: call
+display_name: IP-IP 基本呼叫（同局）
+applicability:
+  modules: [基本呼叫]
+  interface_pairs: [[IP用户(SIP), IP用户(SIP)]]
+  protocols: [SIP]
+  exclude_case_types: [性能测试, 可靠性测试]
+  forbid_keywords: [并发, 呼损, BHSA, BHCA, 次/秒, 压力, 吞吐]
+
+slots:
+  - {name: caller, kind: actor, required: true}
+  - {name: callee, kind: actor, required: true}
+  - {name: talk_duration, kind: duration, required: false, default: 5, unit: s}
+
+steps:
+  - name: register_caller
+    action: register
+    description: "主叫 ${slots.caller.number} 注册（账号 ${slots.caller.account}）"
+    params: {extension: "${slots.caller.account}"}
+  - name: register_callee
+    action: register
+    description: "被叫 ${slots.callee.number} 注册（账号 ${slots.callee.account}）"
+    params: {extension: "${slots.callee.account}"}
+  - name: off_hook
+    action: off_hook
+    description: "主叫 ${slots.caller.number} 摘机"
+    params: {from_ua: "${slots.caller.number}"}
+  - name: dial
+    action: call
+    description: "主叫 ${slots.caller.number} 拨号 ${slots.callee.number}"
+    params: {from_ua: "${slots.caller.number}", callee: "${slots.callee.number}"}
+  - name: wait_ringing
+    action: wait
+    description: "等待被叫振铃"
+    params: {duration: 1}
+  - name: answer
+    action: answer
+    description: "被叫 ${slots.callee.number} 摘机应答"
+    params: {ua_id: "${slots.callee.number}"}
+  - name: talk
+    action: wait
+    description: "双方通话 ${slots.talk_duration} 秒"
+    params: {duration: "${slots.talk_duration}"}
+  - name: hangup_caller
+    action: hangup
+    description: "主叫 ${slots.caller.number} 挂机"
+    params: {ua_id: "${slots.caller.number}"}
+  - name: hangup_callee
+    action: hangup
+    description: "被叫 ${slots.callee.number} 挂机"
+    params: {ua_id: "${slots.callee.number}"}
+
+assertions:
+  - id: register_ok
+    type: phone_status
+    require: {registered: true}
+  - id: signaling_complete
+    type: sip_signal
+    require_sequence: [INVITE, "200", ACK, BYE]
+  - id: cdr_exists
+    type: cdr
+    require:
+      caller: "${slots.caller.number}"
+      callee: "${slots.callee.number}"
+      min_records: 1
+
+evidence:
+  required: [register_ok, signaling_complete]
+  optional: [cdr_exists]
